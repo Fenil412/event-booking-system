@@ -1,0 +1,93 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import pinoHttp from 'pino-http';
+import { checkDatabaseHealth } from './config/database.js';
+import env from './config/env.js';
+import logger from './config/logger.js';
+import errorHandler from './middlewares/errorHandler.js';
+import notFound from './middlewares/notFound.js';
+import ApiResponse from './utils/ApiResponse.js';
+import asyncHandler from './utils/asyncHandler.js';
+
+const app = express();
+
+app.set('trust proxy', env.TRUST_PROXY);
+app.disable('x-powered-by');
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:'],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    frameguard: { action: 'deny' },
+    strictTransportSecurity: {
+      maxAge: 31536000,
+      includeSubDomains: true,
+    },
+  })
+);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || env.allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origin not allowed by CORS'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+  })
+);
+
+if (!env.isTest) {
+  app.use(
+    pinoHttp({
+      logger,
+      redact: ['req.headers.authorization', 'req.headers.cookie'],
+    })
+  );
+}
+
+app.use(express.json({ limit: env.REQUEST_BODY_LIMIT }));
+app.use(express.urlencoded({ extended: true, limit: env.REQUEST_BODY_LIMIT }));
+app.use(cookieParser());
+
+app.get(
+  '/api/health',
+  asyncHandler(async (_req, res) => {
+    let database = { status: 'uninitialized', supabaseConfigured: false };
+
+    try {
+      database = await checkDatabaseHealth();
+    } catch (error) {
+      logger.warn({ err: error }, 'Database health check failed');
+      database = { status: 'disconnected', supabaseConfigured: Boolean(env.SUPABASE_URL) };
+    }
+
+    const response = new ApiResponse(200, 'Service is healthy', {
+      status: 'ok',
+      environment: env.NODE_ENV,
+      uptime: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+      database,
+    });
+
+    return res.status(response.statusCode).json(response.toJSON());
+  })
+);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
