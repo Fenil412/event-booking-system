@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { THEME_OPTIONS, THEME_STORAGE_KEY } from '@/utils/constants.js';
 
 export const ThemeContext = createContext(null);
@@ -21,6 +21,8 @@ function readStoredTheme() {
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(readStoredTheme);
   const [systemTheme, setSystemTheme] = useState(getSystemTheme);
+  const mountedRef = useRef(false);
+  const transitionTimerRef = useRef(null);
 
   const resolvedTheme = theme === 'system' ? systemTheme : theme;
 
@@ -38,6 +40,21 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (mountedRef.current && !prefersReduced) {
+      root.classList.add('theme-transitioning');
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+      transitionTimerRef.current = setTimeout(() => {
+        root.classList.remove('theme-transitioning');
+      }, 650);
+    }
+    mountedRef.current = true;
+
     root.classList.remove('light', 'dark');
     root.classList.add(resolvedTheme);
     root.setAttribute('data-theme', resolvedTheme);
@@ -47,6 +64,15 @@ export function ThemeProvider({ children }) {
       meta.setAttribute('content', resolvedTheme === 'dark' ? '#09090B' : '#F8FAFC');
     }
   }, [resolvedTheme]);
+
+  useEffect(
+    () => () => {
+      if (transitionTimerRef.current) {
+        clearTimeout(transitionTimerRef.current);
+      }
+    },
+    []
+  );
 
   const setTheme = useCallback((nextTheme) => {
     if (!THEME_OPTIONS.includes(nextTheme)) return;

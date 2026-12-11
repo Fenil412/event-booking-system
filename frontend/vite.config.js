@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      'lottie-web': 'lottie-web/build/player/lottie_light',
     },
   },
   server: {
@@ -35,6 +36,8 @@ export default defineConfig(({ mode }) => ({
           'query-vendor': ['@tanstack/react-query', 'axios', 'zustand'],
           'motion-vendor': ['framer-motion'],
           'charts-vendor': ['recharts'],
+          'spline-vendor': ['@splinetool/react-spline'],
+          'fx-vendor': ['lottie-web', '@lordicon/react', 'react-snowfall', 'canvas-confetti'],
           'i18n-vendor': ['i18next', 'react-i18next'],
           'ui-vendor': [
             'lucide-react',

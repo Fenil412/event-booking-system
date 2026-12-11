@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,6 +21,7 @@ export function ThemeSwitcher({ variant = 'dropdown', className }) {
   const { t } = useTranslation('common');
 
   const ActiveIcon = theme === 'system' ? Monitor : resolvedTheme === 'dark' ? Moon : Sun;
+  const activeKey = theme === 'system' ? 'system' : resolvedTheme;
 
   if (variant === 'segmented') {
     return (
@@ -41,14 +43,19 @@ export function ThemeSwitcher({ variant = 'dropdown', className }) {
               aria-checked={active}
               onClick={() => setTheme(id)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all',
-                active
-                  ? 'bg-surface-card text-ink-primary shadow-sm'
-                  : 'text-ink-secondary hover:text-ink-primary'
+                'relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                active ? 'text-ink-primary' : 'text-ink-secondary hover:text-ink-primary'
               )}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t(`theme.${id}`)}</span>
+              {active ? (
+                <motion.span
+                  layoutId="theme-segmented-active"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 rounded-lg bg-surface-card shadow-sm"
+                />
+              ) : null}
+              <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+              <span className="relative z-10">{t(`theme.${id}`)}</span>
             </button>
           );
         })}
@@ -63,11 +70,22 @@ export function ThemeSwitcher({ variant = 'dropdown', className }) {
           type="button"
           aria-label={t('theme.label')}
           className={cn(
-            'inline-flex h-9 w-9 items-center justify-center rounded-xl border border-surface-border bg-surface-secondary text-ink-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo',
+            'relative inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-surface-border bg-surface-secondary text-ink-primary transition-colors hover:border-brand-indigo/40 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo',
             className
           )}
         >
-          <ActiveIcon className="h-4 w-4" aria-hidden="true" />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={activeKey}
+              initial={{ opacity: 0, rotate: -35, scale: 0.7 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: 35, scale: 0.7 }}
+              transition={{ duration: 0.22 }}
+              className="inline-flex"
+            >
+              <ActiveIcon className="h-4 w-4" aria-hidden="true" />
+            </motion.span>
+          </AnimatePresence>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
