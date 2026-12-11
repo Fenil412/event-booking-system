@@ -49,6 +49,10 @@ Production-quality REST API backend built with **Node.js (ES Modules)**, **Expre
   - Hardened centralized error handler (`src/middlewares/errorHandler.js`) normalizing Prisma/Zod/CORS/payload/JSON errors without leaking DB internals or stack traces in production
   - Verified Helmet headers, strict CORS preflight/origin rejection, payload limits, and Pino secret redaction
 
+- **Phase 11 — Swagger / OpenAPI Documentation**
+  - OpenAPI 3.0.3 specification (`docs/openapi.js`) documenting all 25 endpoints, cookie-based JWT auth, CSRF header requirements, role permissions, schemas, and error responses
+  - Interactive Swagger UI served at `/api-docs` and raw specification at `/api-docs.json`
+
 ## Connecting Supabase via Prisma ORM
 
 Set your Supabase PostgreSQL URLs in `backend/.env`:

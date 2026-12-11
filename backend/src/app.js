@@ -3,6 +3,8 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
+import swaggerUi from 'swagger-ui-express';
+import openApiSpec from '../docs/openapi.js';
 import { checkDatabaseHealth } from './config/database.js';
 import env from './config/env.js';
 import logger from './config/logger.js';
@@ -75,6 +77,31 @@ app.use(express.json({ limit: env.REQUEST_BODY_LIMIT }));
 app.use(express.urlencoded({ extended: true, limit: env.REQUEST_BODY_LIMIT }));
 app.use(sanitizeInput);
 app.use(cookieParser());
+
+app.get('/api-docs.json', (_req, res) => {
+  res.status(200).json(openApiSpec);
+});
+
+app.use(
+  '/api-docs',
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:'],
+      },
+    },
+  }),
+  swaggerUi.serve,
+  swaggerUi.setup(openApiSpec, {
+    customSiteTitle: 'Event Ticket Booking System API Docs',
+    swaggerOptions: {
+      withCredentials: true,
+    },
+  })
+);
 
 app.use('/api', apiRateLimiter);
 app.use('/api', (req, res, next) => {
