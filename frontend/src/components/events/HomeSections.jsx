@@ -25,6 +25,7 @@ import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import { Input } from '@/components/ui/Input.jsx';
+import { RetroPixelBadge } from '@/components/ui/LibraryShowcasePrimitives.jsx';
 import { EVENT_CATEGORIES } from '@/utils/constants.js';
 import { cn } from '@/utils/cn.js';
 
@@ -362,7 +363,7 @@ export function EventJourneySection() {
         <h2 className="text-xl font-bold text-ink-primary sm:text-2xl">
           {t('sections.howTitle', { defaultValue: 'Your Event Journey' })}
         </h2>
-        <Badge variant="indigo">End-to-End Transactional Flow</Badge>
+        <RetroPixelBadge>Live Transactional Flow</RetroPixelBadge>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
