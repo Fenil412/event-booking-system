@@ -32,3 +32,12 @@ export const getBookingById = asyncHandler(async (req, res) => {
   const response = new ApiResponse(200, 'Booking retrieved successfully', { booking });
   return res.status(response.statusCode).json(response.toJSON());
 });
+
+export const cancelBooking = asyncHandler(async (req, res) => {
+  const booking = await bookingsService.cancelBooking(
+    req.user.id,
+    req.validated.params.id
+  );
+  const response = new ApiResponse(200, 'Booking cancelled successfully', { booking });
+  return res.status(response.statusCode).json(response.toJSON());
+});

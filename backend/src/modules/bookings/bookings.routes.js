@@ -35,6 +35,12 @@ bookingRouter.get(
   bookingsController.getBookingById
 );
 
+bookingRouter.post(
+  '/:id/cancel',
+  validate({ params: bookingIdParamSchema }),
+  bookingsController.cancelBooking
+);
+
 export const adminBookingRouter = Router();
 
 adminBookingRouter.get(
