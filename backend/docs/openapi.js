@@ -174,6 +174,8 @@ const openApiSpec = {
           ticketPrice: { type: 'string', example: '49.99', description: 'Fixed 2-decimal monetary string' },
           totalSeats: { type: 'integer', example: 200 },
           availableSeats: { type: 'integer', example: 175 },
+          imageUrl: { type: 'string', format: 'uri', nullable: true, example: 'https://res.cloudinary.com/demo/image/upload/v1/incubyte/event.webp' },
+          imagePublicId: { type: 'string', nullable: true, example: 'incubyte/event-cover' },
           createdById: { type: 'string', format: 'uuid', nullable: true },
           createdAt: { type: 'string', format: 'date-time' },
           updatedAt: { type: 'string', format: 'date-time' },
@@ -231,8 +233,8 @@ const openApiSpec = {
     '/api/auth/register': {
       post: {
         tags: ['Auth'],
-        summary: 'Register a new USER account',
-        description: 'Public registration. Always assigns role USER; rejects extra fields such as role. Sets HTTP-only accessToken and refreshToken cookies.',
+        summary: 'Register a USER, or key-verified ADMIN / SUPER_ADMIN account',
+        description: 'Public registration defaults to USER. Registering as ADMIN or SUPER_ADMIN requires a matching server-configured registrationKey verified in constant time. Sets HTTP-only accessToken and refreshToken cookies.',
         requestBody: {
           required: true,
           content: {
@@ -244,6 +246,11 @@ const openApiSpec = {
                   name: { type: 'string', example: 'Jane Doe' },
                   email: { type: 'string', format: 'email', example: 'jane@example.com' },
                   password: { type: 'string', minLength: 8, example: 'StrongPassword123!' },
+                  role: { type: 'string', enum: ['USER', 'ADMIN', 'SUPER_ADMIN'], example: 'USER' },
+                  registrationKey: {
+                    type: 'string',
+                    description: 'Required secret authorization key when role is ADMIN or SUPER_ADMIN.',
+                  },
                 },
               },
             },
@@ -251,6 +258,7 @@ const openApiSpec = {
         },
         responses: {
           201: { description: 'User registered successfully' },
+          403: { $ref: '#/components/responses/Forbidden' },
           409: { $ref: '#/components/responses/Conflict' },
           422: { $ref: '#/components/responses/ValidationError' },
           429: { $ref: '#/components/responses/RateLimitExceeded' },

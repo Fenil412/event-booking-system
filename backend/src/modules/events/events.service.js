@@ -1,4 +1,9 @@
 import Decimal from 'decimal.js';
+import {
+  deleteCloudinaryAsset,
+  isCloudinaryConfigured,
+  uploadImageBuffer,
+} from '../../config/cloudinary.js';
 import { getPrismaClient } from '../../config/database.js';
 import logger from '../../config/logger.js';
 import ApiError from '../../utils/ApiError.js';
@@ -10,7 +15,7 @@ export function serializeEvent(event) {
   };
 }
 
-export async function createEvent(actorId, data) {
+export async function createEvent(actorId, data, file = null) {
   const prisma = getPrismaClient();
 
   const existing = await prisma.event.findUnique({
@@ -20,6 +25,17 @@ export async function createEvent(actorId, data) {
 
   if (existing) {
     throw new ApiError(409, 'An event with this eventCode already exists');
+  }
+
+  let uploadedAsset = null;
+  if (file?.buffer) {
+    if (!isCloudinaryConfigured()) {
+      throw new ApiError(
+        503,
+        'Cloudinary image storage is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.'
+      );
+    }
+    uploadedAsset = await uploadImageBuffer(file.buffer);
   }
 
   try {
@@ -35,6 +51,8 @@ export async function createEvent(actorId, data) {
           ticketPrice: data.ticketPrice,
           totalSeats: data.totalSeats,
           availableSeats: data.availableSeats,
+          imageUrl: uploadedAsset?.imageUrl || data.imageUrl || null,
+          imagePublicId: uploadedAsset?.imagePublicId || null,
           createdById: actorId,
         },
       });
@@ -48,6 +66,7 @@ export async function createEvent(actorId, data) {
           metadata: {
             eventCode: event.eventCode,
             totalSeats: event.totalSeats,
+            hasCloudinaryImage: Boolean(uploadedAsset),
           },
         },
       });
@@ -62,6 +81,9 @@ export async function createEvent(actorId, data) {
 
     return serializeEvent(created);
   } catch (error) {
+    if (uploadedAsset?.imagePublicId) {
+      await deleteCloudinaryAsset(uploadedAsset.imagePublicId);
+    }
     if (error?.code === 'P2002') {
       throw new ApiError(409, 'An event with this eventCode already exists');
     }
@@ -196,7 +218,7 @@ export async function getEventById(eventId) {
   return serializeEvent(event);
 }
 
-export async function updateEvent(actorId, eventId, updates) {
+export async function updateEvent(actorId, eventId, updates, file = null) {
   const prisma = getPrismaClient();
 
   const existing = await prisma.event.findUnique({
@@ -230,12 +252,38 @@ export async function updateEvent(actorId, eventId, updates) {
     nextAvailableSeats = updates.totalSeats - bookedSeats;
   }
 
+  const { removeImage, ...cleanUpdates } = updates;
+  let uploadedAsset = null;
+
+  if (file?.buffer) {
+    if (!isCloudinaryConfigured()) {
+      throw new ApiError(
+        503,
+        'Cloudinary image storage is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.'
+      );
+    }
+    uploadedAsset = await uploadImageBuffer(file.buffer);
+  }
+
+  const imageUpdateData = uploadedAsset
+    ? {
+        imageUrl: uploadedAsset.imageUrl,
+        imagePublicId: uploadedAsset.imagePublicId,
+      }
+    : removeImage
+      ? {
+          imageUrl: null,
+          imagePublicId: null,
+        }
+      : {};
+
   try {
     const updated = await prisma.$transaction(async (tx) => {
       const event = await tx.event.update({
         where: { id: eventId },
         data: {
-          ...updates,
+          ...cleanUpdates,
+          ...imageUpdateData,
           ...(nextAvailableSeats !== undefined
             ? { availableSeats: nextAvailableSeats }
             : {}),
@@ -257,9 +305,20 @@ export async function updateEvent(actorId, eventId, updates) {
       return event;
     });
 
+    if (
+      existing.imagePublicId &&
+      (uploadedAsset || removeImage) &&
+      existing.imagePublicId !== uploadedAsset?.imagePublicId
+    ) {
+      await deleteCloudinaryAsset(existing.imagePublicId);
+    }
+
     logger.info({ actorId, eventId }, 'Event updated');
     return serializeEvent(updated);
   } catch (error) {
+    if (uploadedAsset?.imagePublicId) {
+      await deleteCloudinaryAsset(uploadedAsset.imagePublicId);
+    }
     if (error?.code === 'P2002') {
       throw new ApiError(409, 'An event with this eventCode already exists');
     }
@@ -303,6 +362,10 @@ export async function deleteEvent(actorId, eventId) {
         },
       });
     });
+
+    if (existing.imagePublicId) {
+      await deleteCloudinaryAsset(existing.imagePublicId);
+    }
 
     logger.info({ actorId, eventId, eventCode: existing.eventCode }, 'Event deleted');
   } catch (error) {

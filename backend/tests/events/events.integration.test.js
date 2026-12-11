@@ -129,6 +129,54 @@ describe('Phase 5 (Integration): Event CRUD & Search APIs', () => {
 
       expect(dupRes.status).toBe(409);
     });
+
+    it('persists imageUrl on event creation and rejects disallowed non-image file MIME types (422)', async () => {
+      const admin = await createAndLoginUser({
+        name: 'Media Admin',
+        email: 'media.admin@example.com',
+        role: 'ADMIN',
+      });
+
+      const withImageRes = await request(app)
+        .post('/api/events')
+        .set('Cookie', admin.cookies)
+        .set('X-CSRF-Token', admin.csrfToken)
+        .send({
+          eventCode: 'EVT-IMG-2027',
+          name: 'Cloudinary Showcase',
+          description: 'Event with cover image URL',
+          venue: 'Mumbai Hub',
+          category: 'Technology',
+          date: futureIso(10),
+          ticketPrice: '999.00',
+          totalSeats: 100,
+          imageUrl: 'https://res.cloudinary.com/demo/image/upload/incubyte/showcase.webp',
+        });
+
+      expect(withImageRes.status).toBe(201);
+      expect(withImageRes.body.data.event.imageUrl).toBe(
+        'https://res.cloudinary.com/demo/image/upload/incubyte/showcase.webp'
+      );
+
+      const badMimeRes = await request(app)
+        .post('/api/events')
+        .set('Cookie', admin.cookies)
+        .set('X-CSRF-Token', admin.csrfToken)
+        .field('eventCode', 'EVT-BAD-MIME')
+        .field('name', 'Bad File Upload')
+        .field('description', 'Should reject text file')
+        .field('venue', 'Delhi Hall')
+        .field('category', 'Technology')
+        .field('date', futureIso(12))
+        .field('ticketPrice', '500.00')
+        .field('totalSeats', '50')
+        .attach('image', Buffer.from('not an image'), {
+          filename: 'script.txt',
+          contentType: 'text/plain',
+        });
+
+      expect(badMimeRes.status).toBe(422);
+    });
   });
 
   describe('Event Update, Add Seats & Deletion', () => {

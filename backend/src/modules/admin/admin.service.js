@@ -80,6 +80,7 @@ export async function getEventWiseRevenue({
       ticketPrice: true,
       totalSeats: true,
       availableSeats: true,
+      imageUrl: true,
     },
   });
 

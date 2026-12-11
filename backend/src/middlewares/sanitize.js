@@ -1,6 +1,6 @@
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-function sanitizeValue(value) {
+export function sanitizeValue(value) {
   if (typeof value === 'string') {
     return value.replaceAll('\0', '');
   }

@@ -48,6 +48,22 @@ const futureIsoDateSchema = z
     message: 'Event date must be in the future',
   });
 
+const nonNegativeIntSchema = z.preprocess((val) => {
+  if (typeof val === 'string' && /^\d+$/.test(val.trim())) {
+    return Number(val.trim());
+  }
+  return val;
+}, z.number().int('Seat count must be an integer').min(0, 'Seat count must be a non-negative integer').max(1000000));
+
+const optionalImageUrlSchema = z.union([
+  z.string().trim().url('imageUrl must be a valid URL').max(2048),
+  z.literal('').transform(() => undefined),
+]).optional();
+
+const booleanFlagSchema = z
+  .union([z.boolean(), z.enum(['true', 'false'])])
+  .transform((v) => (typeof v === 'boolean' ? v : v === 'true'));
+
 export const eventIdParamSchema = z
   .object({
     id: z.string().uuid('Invalid event ID format'),
@@ -85,13 +101,9 @@ export const createEventSchema = z
       .max(100, 'category cannot exceed 100 characters'),
     date: futureIsoDateSchema,
     ticketPrice: ticketPriceSchema,
-    totalSeats: z.number().int().min(0, 'totalSeats must be a non-negative integer').max(1000000),
-    availableSeats: z
-      .number()
-      .int()
-      .min(0, 'availableSeats must be a non-negative integer')
-      .max(1000000)
-      .optional(),
+    totalSeats: nonNegativeIntSchema,
+    availableSeats: nonNegativeIntSchema.optional(),
+    imageUrl: optionalImageUrlSchema,
   })
   .strict()
   .transform((data, ctx) => {
@@ -129,7 +141,9 @@ export const updateEventSchema = z
     category: z.string().trim().min(2).max(100).optional(),
     date: futureIsoDateSchema.optional(),
     ticketPrice: ticketPriceSchema.optional(),
-    totalSeats: z.number().int().min(0).max(1000000).optional(),
+    totalSeats: nonNegativeIntSchema.optional(),
+    imageUrl: optionalImageUrlSchema.nullable(),
+    removeImage: booleanFlagSchema.optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {

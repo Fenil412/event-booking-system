@@ -48,6 +48,8 @@ model Event {
   ticketPrice    Decimal  @map("ticket_price") @db.Decimal(12, 2)
   totalSeats     Int      @map("total_seats")
   availableSeats Int      @map("available_seats")
+  imageUrl       String?  @map("image_url") @db.Text
+  imagePublicId  String?  @map("image_public_id") @db.VarChar(255)
   createdById    String?  @map("created_by_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)

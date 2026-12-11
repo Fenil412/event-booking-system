@@ -3,7 +3,11 @@ import asyncHandler from '../../utils/asyncHandler.js';
 import * as eventsService from './events.service.js';
 
 export const createEvent = asyncHandler(async (req, res) => {
-  const event = await eventsService.createEvent(req.user.id, req.validated.body);
+  const event = await eventsService.createEvent(
+    req.user.id,
+    req.validated.body,
+    req.file
+  );
   const response = new ApiResponse(201, 'Event created successfully', { event });
   return res.status(response.statusCode).json(response.toJSON());
 });
@@ -30,7 +34,8 @@ export const updateEvent = asyncHandler(async (req, res) => {
   const event = await eventsService.updateEvent(
     req.user.id,
     req.validated.params.id,
-    req.validated.body
+    req.validated.body,
+    req.file
   );
   const response = new ApiResponse(200, 'Event updated successfully', { event });
   return res.status(response.statusCode).json(response.toJSON());

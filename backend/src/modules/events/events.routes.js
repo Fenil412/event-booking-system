@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import authenticate from '../../middlewares/authenticate.js';
 import authorize from '../../middlewares/authorize.js';
+import optionalEventImageUpload from '../../middlewares/upload.js';
 import validate from '../../middlewares/validate.js';
 import * as eventsController from './events.controller.js';
 import {
@@ -36,6 +37,7 @@ router.post(
   '/',
   authenticate,
   authorize('ADMIN', 'SUPER_ADMIN'),
+  optionalEventImageUpload,
   validate({ body: createEventSchema }),
   eventsController.createEvent
 );
@@ -44,6 +46,7 @@ router.put(
   '/:id',
   authenticate,
   authorize('ADMIN', 'SUPER_ADMIN'),
+  optionalEventImageUpload,
   validate({ params: eventIdParamSchema, body: updateEventSchema }),
   eventsController.updateEvent
 );
