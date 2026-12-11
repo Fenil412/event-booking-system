@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, Lock, Mail, Sparkles, User } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Mail, Sparkles, User } from 'lucide-react';
+import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -8,9 +8,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import { SpotlightBackground } from '@/components/animations/MagicEffects.jsx';
+import FormField from '@/components/forms/FormField.jsx';
+import PasswordInput from '@/components/forms/PasswordInput.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
-import { Input, Label } from '@/components/ui/Input.jsx';
+import { Input } from '@/components/ui/Input.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { buildAuthSchemas } from '@/utils/validators.js';
 
@@ -18,7 +20,6 @@ export default function RegisterPage() {
   const { t } = useTranslation(['auth', 'common']);
   const { register: registerAccount } = useAuth();
   const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
 
   const schema = useMemo(() => buildAuthSchemas(t).registerSchema, [t]);
 
@@ -69,9 +70,12 @@ export default function RegisterPage() {
 
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              <div>
-                <Label htmlFor="reg-name">{t('auth:fields.name')}</Label>
-                <div className="relative mt-1.5">
+              <FormField
+                id="reg-name"
+                label={t('auth:fields.name')}
+                error={errors.name?.message}
+              >
+                <div className="relative">
                   <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                   <Input
                     id="reg-name"
@@ -82,14 +86,14 @@ export default function RegisterPage() {
                     {...register('name')}
                   />
                 </div>
-                {errors.name ? (
-                  <p className="mt-1 text-xs text-rose-500">{errors.name.message}</p>
-                ) : null}
-              </div>
+              </FormField>
 
-              <div>
-                <Label htmlFor="reg-email">{t('auth:fields.email')}</Label>
-                <div className="relative mt-1.5">
+              <FormField
+                id="reg-email"
+                label={t('auth:fields.email')}
+                error={errors.email?.message}
+              >
+                <div className="relative">
                   <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                   <Input
                     id="reg-email"
@@ -101,56 +105,35 @@ export default function RegisterPage() {
                     {...register('email')}
                   />
                 </div>
-                {errors.email ? (
-                  <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>
-                ) : null}
-              </div>
+              </FormField>
 
-              <div>
-                <Label htmlFor="reg-password">{t('auth:fields.password')}</Label>
-                <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                  <Input
-                    id="reg-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder={t('auth:fields.passwordPlaceholder')}
-                    className="pl-10 pr-10"
-                    error={errors.password}
-                    {...register('password')}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label="Toggle password visibility"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-                {errors.password ? (
-                  <p className="mt-1 text-xs text-rose-500">{errors.password.message}</p>
-                ) : null}
-              </div>
+              <FormField
+                id="reg-password"
+                label={t('auth:fields.password')}
+                error={errors.password?.message}
+              >
+                <PasswordInput
+                  id="reg-password"
+                  autoComplete="new-password"
+                  placeholder={t('auth:fields.passwordPlaceholder')}
+                  error={errors.password}
+                  {...register('password')}
+                />
+              </FormField>
 
-              <div>
-                <Label htmlFor="reg-confirm">{t('auth:fields.confirmPassword')}</Label>
-                <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                  <Input
-                    id="reg-confirm"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder={t('auth:fields.confirmPlaceholder')}
-                    className="pl-10"
-                    error={errors.confirmPassword}
-                    {...register('confirmPassword')}
-                  />
-                </div>
-                {errors.confirmPassword ? (
-                  <p className="mt-1 text-xs text-rose-500">{errors.confirmPassword.message}</p>
-                ) : null}
-              </div>
+              <FormField
+                id="reg-confirm"
+                label={t('auth:fields.confirmPassword')}
+                error={errors.confirmPassword?.message}
+              >
+                <PasswordInput
+                  id="reg-confirm"
+                  autoComplete="new-password"
+                  placeholder={t('auth:fields.confirmPlaceholder')}
+                  error={errors.confirmPassword}
+                  {...register('confirmPassword')}
+                />
+              </FormField>
 
               <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
                 {isSubmitting ? t('auth:actions.creatingAccount') : t('auth:actions.createAccount')}

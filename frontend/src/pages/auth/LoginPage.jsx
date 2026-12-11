@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Mail, Sparkles } from 'lucide-react';
+import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -8,9 +8,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import { SpotlightBackground } from '@/components/animations/MagicEffects.jsx';
+import FormField from '@/components/forms/FormField.jsx';
+import PasswordInput from '@/components/forms/PasswordInput.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
-import { Input, Label } from '@/components/ui/Input.jsx';
+import { Input } from '@/components/ui/Input.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { ROLES } from '@/utils/constants.js';
 import { buildAuthSchemas } from '@/utils/validators.js';
@@ -22,7 +24,6 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [showPassword, setShowPassword] = useState(false);
 
   const schema = useMemo(() => buildAuthSchemas(t).loginSchema, [t]);
 
@@ -93,9 +94,12 @@ export default function LoginPage() {
 
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              <div>
-                <Label htmlFor="login-email">{t('auth:fields.email')}</Label>
-                <div className="relative mt-1.5">
+              <FormField
+                id="login-email"
+                label={t('auth:fields.email')}
+                error={errors.email?.message}
+              >
+                <div className="relative">
                   <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                   <Input
                     id="login-email"
@@ -107,37 +111,21 @@ export default function LoginPage() {
                     {...register('email')}
                   />
                 </div>
-                {errors.email ? (
-                  <p className="mt-1 text-xs text-rose-500">{errors.email.message}</p>
-                ) : null}
-              </div>
+              </FormField>
 
-              <div>
-                <Label htmlFor="login-password">{t('auth:fields.password')}</Label>
-                <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                  <Input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    placeholder="••••••••"
-                    className="pl-10 pr-10"
-                    error={errors.password}
-                    {...register('password')}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label="Toggle password visibility"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-                {errors.password ? (
-                  <p className="mt-1 text-xs text-rose-500">{errors.password.message}</p>
-                ) : null}
-              </div>
+              <FormField
+                id="login-password"
+                label={t('auth:fields.password')}
+                error={errors.password?.message}
+              >
+                <PasswordInput
+                  id="login-password"
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  error={errors.password}
+                  {...register('password')}
+                />
+              </FormField>
 
               <label className="flex items-center gap-2 text-xs text-ink-secondary">
                 <input
