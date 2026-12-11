@@ -12,6 +12,8 @@ import { AuthProvider } from '@/context/AuthContext.jsx';
 import { ThemeProvider } from '@/context/ThemeContext.jsx';
 import i18n from '@/i18n.js';
 import DigitalTicketPass from '@/components/bookings/DigitalTicketPass.jsx';
+import { EmptyState, ErrorState } from '@/components/common/EmptyState.jsx';
+import { TableSkeleton } from '@/components/ui/Skeleton.jsx';
 import EventDetailsPage from '@/pages/public/EventDetailsPage.jsx';
 import ExploreEventsPage from '@/pages/public/ExploreEventsPage.jsx';
 import HomePage from '@/pages/public/HomePage.jsx';
@@ -293,5 +295,24 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
     expect(screen.getByText('India AI Developers Summit')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /copy pass reference/i }));
     expect(writeTextMock).toHaveBeenCalledWith('bk-pass-99');
+  });
+
+  it('renders shimmer TableSkeleton, contextual EmptyState, and triggers ErrorState retry callback', async () => {
+    const user = userEvent.setup();
+    const retrySpy = vi.fn();
+    authApi.me.mockRejectedValueOnce(new Error('Guest'));
+
+    const { container } = renderApp(
+      <>
+        <TableSkeleton rows={2} />
+        <EmptyState variant="search" title="No matches found" />
+        <ErrorState title="Connection paused" onRetry={retrySpy} />
+      </>
+    );
+
+    expect(container.querySelectorAll('.skeleton-shimmer').length).toBeGreaterThan(0);
+    expect(screen.getByText('No matches found')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /try again/i }));
+    expect(retrySpy).toHaveBeenCalledTimes(1);
   });
 });

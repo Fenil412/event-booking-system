@@ -9,7 +9,7 @@ import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import { eventApi } from '@/api/eventApi.js';
 import AddSeatsDialog from '@/components/admin/AddSeatsDialog.jsx';
 import DeleteEventDialog from '@/components/admin/DeleteEventDialog.jsx';
-import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
+import { EmptyState, ErrorState, Pagination } from '@/components/common/EmptyState.jsx';
 import EventForm from '@/components/forms/EventForm.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
@@ -20,7 +20,7 @@ import {
   DialogTitle,
 } from '@/components/ui/Dialog.jsx';
 import { Input } from '@/components/ui/Input.jsx';
-import Skeleton from '@/components/ui/Skeleton.jsx';
+import { TableSkeleton } from '@/components/ui/Skeleton.jsx';
 import {
   SortableHeaderCell,
   Table,
@@ -77,14 +77,10 @@ export default function AdminEventsPage() {
         ? eventApi.update(editingEvent.id, payload)
         : eventApi.create(payload),
     onSuccess: () => {
-      toast.success(
-        editingEvent ? t('admin:events.updateSuccess') : t('admin:events.createSuccess')
-      );
       invalidateAll();
       setFormOpen(false);
       setEditingEvent(null);
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, t('common:errors.generic'))),
   });
 
   const addSeatsMutation = useMutation({
@@ -113,7 +109,13 @@ export default function AdminEventsPage() {
       date: new Date(values.date).toISOString(),
       totalSeats: Number(values.totalSeats),
     };
-    await saveMutation.mutateAsync(payload);
+    await toast.promise(saveMutation.mutateAsync(payload), {
+      loading: values.imageFile
+        ? 'Uploading cover image & saving event...'
+        : 'Saving event...',
+      success: editingEvent ? t('admin:events.updateSuccess') : t('admin:events.createSuccess'),
+      error: (err) => getApiErrorMessage(err, t('common:errors.generic')),
+    });
   };
 
   const rawEvents = eventsQuery.data?.events || [];
@@ -165,9 +167,11 @@ export default function AdminEventsPage() {
         </div>
 
         {eventsQuery.isLoading ? (
-          <Skeleton className="h-72 w-full" />
+          <TableSkeleton rows={6} />
+        ) : eventsQuery.isError ? (
+          <ErrorState onRetry={() => eventsQuery.refetch()} />
         ) : events.length === 0 ? (
-          <EmptyState title={t('events:explore.emptyTitle')} />
+          <EmptyState variant="events" title={t('events:explore.emptyTitle')} />
         ) : (
           <TableWrapper>
             <Table>

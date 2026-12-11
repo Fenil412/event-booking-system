@@ -5,10 +5,10 @@ import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/api/adminApi.js';
 import CopyButton from '@/components/common/CopyButton.jsx';
-import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
+import { EmptyState, ErrorState, Pagination } from '@/components/common/EmptyState.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import { Input, Label } from '@/components/ui/Input.jsx';
-import Skeleton from '@/components/ui/Skeleton.jsx';
+import { TableSkeleton } from '@/components/ui/Skeleton.jsx';
 import {
   Table,
   TableBody,
@@ -127,9 +127,11 @@ export default function AuditLogsPage() {
         </div>
 
         {query.isLoading ? (
-          <Skeleton className="h-72 w-full" />
+          <TableSkeleton rows={6} />
+        ) : query.isError ? (
+          <ErrorState onRetry={() => query.refetch()} />
         ) : logs.length === 0 ? (
-          <EmptyState icon={ClipboardList} title={t('admin:auditLogs.empty')} />
+          <EmptyState icon={ClipboardList} variant="audit" title={t('admin:auditLogs.empty')} />
         ) : (
           <TableWrapper>
             <Table>

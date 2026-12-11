@@ -110,12 +110,12 @@ This roadmap tracks every requirement from the **Master UI/UX Transformation Pro
 ## Phase 9: Notifications, Shimmer Skeletons, Empty & Error States
 **Objective:** Ensure zero blank loading screens, clear shimmer skeletons, rich notifications, and helpful empty/error states everywhere.
 
+- **Status:** ✅ **Completed**
 - **Completed:**
   - Configured theme-aware `ThemedToaster` (`sonner`) and booking confirmation `canvas-confetti` burst.
-- **Pending Tasks:**
-  - [ ] **Upgrade `Skeleton.jsx` & `EventSkeleton.jsx`:** Add smooth diagonal light-sweep CSS shimmer effect across card, table, chart, and dashboard stat skeletons instead of plain opacity pulsing.
-  - [ ] **Enhance Notifications (`App.jsx` & mutation handlers):** Style Sonner toast icons, theme-matched borders, subtle timer/progress bar indicator, and promise-based loading-to-success toasts where helpful (e.g., uploading Cloudinary image, saving event, cancelling booking).
-  - [ ] **Upgrade `EmptyState.jsx` & `ErrorBoundary`:** Add distinct contextual visual illustrations/Lordicon accents and clear recovery CTAs for No Events, No Bookings, No Search Results, No Audit Logs, and API/Network error retries.
+  - [x] **Upgrade `Skeleton.jsx` & `EventSkeleton.jsx`:** Replaced pulse loading with diagonal light-sweep CSS `.skeleton-shimmer` animations and added reusable `StatGridSkeleton`, `TableSkeleton`, and `ChartSkeleton` across Dashboard, Admin, and SuperAdmin views.
+  - [x] **Enhance Notifications (`App.jsx`, `animations.css` & mutation handlers):** Added theme-matched Sonner `classNames`, `visibleToasts={4}`, toast auto-dismiss countdown progress indicator, and `toast.promise(...)` feedback for event create/update (including Cloudinary cover upload) and booking cancellations.
+  - [x] **Upgrade `EmptyState.jsx` & `ErrorBoundary`:** Added contextual `variant` (`events`, `bookings`, `search`, `audit`, `error`) Lordicon badge accents, a dedicated `ErrorState` retry component wired into `ExploreEventsPage`, `MyBookingsPage`, and Admin/SuperAdmin queries, and dual `Try Again` + `Reload` actions on `ErrorBoundary`.
 
 ---
 

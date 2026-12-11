@@ -23,7 +23,7 @@ import UpcomingCountdownCard from '@/components/dashboard/UpcomingCountdownCard.
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
-import Skeleton from '@/components/ui/Skeleton.jsx';
+import { ChartSkeleton, StatGridSkeleton } from '@/components/ui/Skeleton.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { useMyBookings } from '@/hooks/useBookings.js';
 import { useEventsList } from '@/hooks/useEvents.js';
@@ -107,11 +107,7 @@ export default function UserDashboardPage() {
         ) : null}
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 w-full" />
-            ))}
-          </div>
+          <StatGridSkeleton count={4} />
         ) : (
           <DashboardStatsGrid
             items={[
@@ -218,7 +214,7 @@ export default function UserDashboardPage() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <Suspense fallback={<ChartSkeleton />}>
               <BookingStatusDonutChart
                 title={t('dashboard:user.chartTitle')}
                 data={chartData}
@@ -236,6 +232,7 @@ export default function UserDashboardPage() {
             <CardContent>
               {upcomingConfirmed.length === 0 ? (
                 <EmptyState
+                  variant="bookings"
                   title={t('bookings:messages.emptyTitle')}
                   description={t('bookings:messages.emptyDesc')}
                   action={

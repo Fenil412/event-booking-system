@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
+import { EmptyState, ErrorState, Pagination } from '@/components/common/EmptyState.jsx';
 import EventCard from '@/components/events/EventCard.jsx';
 import EventFilters from '@/components/events/EventFilters.jsx';
 import EventSkeletonGrid from '@/components/events/EventSkeleton.jsx';
@@ -128,9 +128,12 @@ export function ExploreEventsPage({ isSearchPage = false }) {
         <div className="mt-8">
           {activeQuery.isLoading ? (
             <EventSkeletonGrid count={6} />
+          ) : activeQuery.isError ? (
+            <ErrorState onRetry={() => activeQuery.refetch()} />
           ) : events.length === 0 ? (
             <EmptyState
               icon={CalendarSearch}
+              variant={hasSearchFilters || isSearchPage ? 'search' : 'events'}
               title={t('events:explore.emptyTitle')}
               description={t('events:explore.emptyDesc')}
               action={

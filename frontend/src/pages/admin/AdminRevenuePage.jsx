@@ -4,9 +4,9 @@ import { lazy, Suspense, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/api/adminApi.js';
-import { EmptyState, Pagination, StatCard } from '@/components/common/EmptyState.jsx';
+import { EmptyState, ErrorState, Pagination, StatCard } from '@/components/common/EmptyState.jsx';
 import { Input, Label } from '@/components/ui/Input.jsx';
-import Skeleton from '@/components/ui/Skeleton.jsx';
+import Skeleton, { ChartSkeleton, TableSkeleton } from '@/components/ui/Skeleton.jsx';
 import {
   Table,
   TableBody,
@@ -191,13 +191,13 @@ export default function AdminRevenuePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+          <Suspense fallback={<ChartSkeleton />}>
             <EventRevenueBarChart
               title={t('admin:overview.revenueChartTitle')}
               data={chartData}
             />
           </Suspense>
-          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+          <Suspense fallback={<ChartSkeleton />}>
             <TicketsSoldAreaChart
               title={t('admin:overview.ticketsChartTitle')}
               data={chartData}
@@ -209,7 +209,7 @@ export default function AdminRevenuePage() {
           <IndiaRevenueMap revenueEvents={allRevenueEvents} />
         </Suspense>
 
-        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <Suspense fallback={<ChartSkeleton className="h-96" />}>
           <Isometric3DRevenueChart
             revenueEvents={allRevenueEvents}
             title={t('admin:charts.isometric3dTitle')}
@@ -218,7 +218,7 @@ export default function AdminRevenuePage() {
         </Suspense>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+          <Suspense fallback={<ChartSkeleton />}>
             <RevenueTicketsComposedChart
               title={t('admin:charts.composedTitle')}
               data={chartData}
@@ -255,9 +255,11 @@ export default function AdminRevenuePage() {
         </div>
 
         {query.isLoading ? (
-          <Skeleton className="h-64 w-full" />
+          <TableSkeleton rows={5} />
+        ) : query.isError ? (
+          <ErrorState onRetry={() => query.refetch()} />
         ) : events.length === 0 ? (
-          <EmptyState title={t('admin:revenue.noData')} />
+          <EmptyState variant="events" title={t('admin:revenue.noData')} />
         ) : (
           <TableWrapper>
             <Table>

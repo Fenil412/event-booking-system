@@ -1,27 +1,91 @@
-import { AlertTriangle, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, Inbox, RefreshCw } from 'lucide-react';
 import { Component } from 'react';
 import { useTranslation } from 'react-i18next';
+import LordIcon from '@/components/common/LordIcon.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import { cn } from '@/utils/cn.js';
 
-export function EmptyState({ icon: Icon = Inbox, title, description, action, className }) {
+const VARIANT_LORDICON = {
+  events: 'calendar',
+  bookings: 'ticket',
+  search: 'search',
+  audit: 'shield',
+  error: 'bell',
+  default: 'sparkles',
+};
+
+export function EmptyState({
+  icon: Icon = Inbox,
+  variant = 'default',
+  lordicon,
+  title,
+  description,
+  action,
+  className,
+}) {
+  const iconName = lordicon || VARIANT_LORDICON[variant];
+  const isError = variant === 'error';
+
   return (
     <Card
       className={cn(
-        'flex flex-col items-center justify-center p-10 text-center',
+        'relative flex flex-col items-center justify-center overflow-hidden p-10 text-center',
         className
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-indigo/10 text-brand-indigo">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-mesh-aurora opacity-35"
+      />
+      <div
+        className={cn(
+          'relative z-10 mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border shadow-sm',
+          isError
+            ? 'border-rose-500/25 bg-[var(--error-bg)] text-[var(--error)]'
+            : 'border-brand-indigo/25 bg-brand-indigo/10 text-brand-indigo'
+        )}
+      >
         <Icon className="h-6 w-6" aria-hidden="true" />
+        {iconName ? (
+          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-surface-border bg-surface-card shadow-sm">
+            <LordIcon name={iconName} size={14} playOnMount />
+          </span>
+        ) : null}
       </div>
-      <h3 className="text-base font-semibold text-ink-primary">{title}</h3>
+      <h3 className="relative z-10 text-base font-semibold text-ink-primary">{title}</h3>
       {description ? (
-        <p className="mt-1.5 max-w-md text-sm text-ink-secondary">{description}</p>
+        <p className="relative z-10 mt-1.5 max-w-md text-sm text-ink-secondary">{description}</p>
       ) : null}
-      {action ? <div className="mt-5">{action}</div> : null}
+      {action ? <div className="relative z-10 mt-5 flex flex-wrap justify-center gap-2.5">{action}</div> : null}
     </Card>
+  );
+}
+
+export function ErrorState({
+  title,
+  description = 'Please check your connection or retry loading this section.',
+  onRetry,
+  retryLabel,
+  className,
+}) {
+  const { t } = useTranslation('common');
+  return (
+    <EmptyState
+      icon={AlertTriangle}
+      variant="error"
+      title={title || t('errors.generic')}
+      description={description}
+      className={className}
+      action={
+        onRetry ? (
+          <Button variant="outline" onClick={onRetry}>
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            <span>{retryLabel || t('actions.retry')}</span>
+          </Button>
+        ) : null
+      }
+    />
   );
 }
 
@@ -100,19 +164,27 @@ export class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-[60vh] items-center justify-center p-6">
-          <Card className="max-w-md p-8 text-center">
-            <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-rose-500" />
+        <div className="bg-mesh-aurora flex min-h-[60vh] items-center justify-center p-6">
+          <Card variant="elevated" className="max-w-md border-rose-500/25 p-8 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/30 bg-[var(--error-bg)] text-[var(--error)]">
+              <AlertTriangle className="h-7 w-7" aria-hidden="true" />
+            </div>
             <h2 className="text-lg font-semibold text-ink-primary">Unexpected UI Error</h2>
             <p className="mt-2 text-sm text-ink-secondary">
-              Please reload the page to continue.
+              Something interrupted rendering on this screen. Try resetting the view or reloading.
             </p>
-            <Button
-              className="mt-5"
-              onClick={() => window.location.reload()}
-            >
-              Reload
-            </Button>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button
+                variant="outline"
+                onClick={() => this.setState({ hasError: false })}
+              >
+                Try Again
+              </Button>
+              <Button onClick={() => window.location.reload()}>
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                <span>Reload</span>
+              </Button>
+            </div>
           </Card>
         </div>
       );

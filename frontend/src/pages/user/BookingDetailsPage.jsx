@@ -48,11 +48,14 @@ export default function BookingDetailsPage() {
 
   const handleCancel = async () => {
     try {
-      await cancelMutation.mutateAsync(booking.id);
-      toast.success(t('bookings:messages.cancelSuccess'));
+      await toast.promise(cancelMutation.mutateAsync(booking.id), {
+        loading: 'Cancelling reservation & restoring seats...',
+        success: t('bookings:messages.cancelSuccess'),
+        error: (err) => getApiErrorMessage(err, t('common:errors.generic')),
+      });
       setConfirmOpen(false);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, t('common:errors.generic')));
+    } catch {
+      // error toast handled by toast.promise
     }
   };
 

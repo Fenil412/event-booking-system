@@ -4,11 +4,10 @@ import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/api/adminApi.js';
-import { EmptyState } from '@/components/common/EmptyState.jsx';
+import { ErrorState } from '@/components/common/EmptyState.jsx';
 import DashboardStatsGrid from '@/components/dashboard/DashboardStatsGrid.jsx';
 import Badge from '@/components/ui/Badge.jsx';
-import Button from '@/components/ui/Button.jsx';
-import Skeleton from '@/components/ui/Skeleton.jsx';
+import Skeleton, { ChartSkeleton, StatGridSkeleton } from '@/components/ui/Skeleton.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { analyticsService } from '@/services/analyticsService.js';
 import { formatCurrency, formatNumber } from '@/utils/formatters.js';
@@ -104,20 +103,9 @@ export default function AdminOverviewPage() {
         </div>
 
         {statsQuery.isLoading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 w-full" />
-            ))}
-          </div>
+          <StatGridSkeleton count={4} />
         ) : statsQuery.isError ? (
-          <EmptyState
-            title={t('common:errors.generic')}
-            action={
-              <Button variant="outline" onClick={() => statsQuery.refetch()}>
-                {t('common:actions.retry')}
-              </Button>
-            }
-          />
+          <ErrorState onRetry={() => statsQuery.refetch()} />
         ) : (
           <DashboardStatsGrid
             items={[
@@ -163,14 +151,14 @@ export default function AdminOverviewPage() {
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+          <Suspense fallback={<ChartSkeleton />}>
             <EventRevenueBarChart
               title={t('admin:overview.revenueChartTitle')}
               data={barData}
             />
           </Suspense>
 
-          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+          <Suspense fallback={<ChartSkeleton />}>
             <TicketsSoldAreaChart
               title={t('admin:overview.ticketsChartTitle')}
               data={barData}
@@ -179,14 +167,14 @@ export default function AdminOverviewPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+          <Suspense fallback={<ChartSkeleton />}>
             <BookingStatusDonutChart
               title={t('admin:overview.bookingStatusChartTitle')}
               data={statusData}
             />
           </Suspense>
 
-          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+          <Suspense fallback={<ChartSkeleton />}>
             <CategoryRadarChart
               title={t('admin:charts.radarTitle')}
               data={categoryAnalytics}
@@ -199,7 +187,7 @@ export default function AdminOverviewPage() {
         </Suspense>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          <Suspense fallback={<ChartSkeleton className="h-96" />}>
             <Isometric3DRevenueChart
               revenueEvents={revenueEvents}
               title={t('admin:charts.isometric3dTitle')}
@@ -207,7 +195,7 @@ export default function AdminOverviewPage() {
             />
           </Suspense>
 
-          <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          <Suspense fallback={<ChartSkeleton className="h-96" />}>
             <CategoryOccupancyRadialChart
               title={t('admin:charts.radialTitle')}
               data={categoryAnalytics}

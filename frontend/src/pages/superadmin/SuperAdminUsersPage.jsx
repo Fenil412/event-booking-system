@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { adminApi } from '@/api/adminApi.js';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import UserDetailsDialog from '@/components/admin/UserDetailsDialog.jsx';
-import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
+import { EmptyState, ErrorState, Pagination } from '@/components/common/EmptyState.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import {
@@ -20,7 +20,7 @@ import {
   DialogTitle,
 } from '@/components/ui/Dialog.jsx';
 import { Input, Label, SelectInput } from '@/components/ui/Input.jsx';
-import Skeleton from '@/components/ui/Skeleton.jsx';
+import { TableSkeleton } from '@/components/ui/Skeleton.jsx';
 import {
   Table,
   TableBody,
@@ -178,7 +178,9 @@ export default function SuperAdminUsersPage() {
         </div>
 
         {usersQuery.isLoading ? (
-          <Skeleton className="h-72 w-full" />
+          <TableSkeleton rows={6} />
+        ) : usersQuery.isError ? (
+          <ErrorState onRetry={() => usersQuery.refetch()} />
         ) : users.length === 0 ? (
           <EmptyState title={t('common:errors.notFoundTitle')} />
         ) : (

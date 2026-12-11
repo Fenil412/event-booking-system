@@ -8,10 +8,10 @@ import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import BookingCard from '@/components/bookings/BookingCard.jsx';
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
 import CancelBookingDialog from '@/components/bookings/CancelBookingDialog.jsx';
-import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
+import { EmptyState, ErrorState, Pagination } from '@/components/common/EmptyState.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Input, SelectInput } from '@/components/ui/Input.jsx';
-import Skeleton from '@/components/ui/Skeleton.jsx';
+import { TableSkeleton } from '@/components/ui/Skeleton.jsx';
 import {
   Table,
   TableBody,
@@ -35,7 +35,7 @@ export default function MyBookingsPage() {
   const [viewMode, setViewMode] = useState('table');
   const [cancelTarget, setCancelTarget] = useState(null);
 
-  const { data, isLoading } = useMyBookings({
+  const { data, isLoading, isError, refetch } = useMyBookings({
     page,
     limit: 10,
     ...(statusFilter ? { status: statusFilter } : {}),
@@ -59,11 +59,14 @@ export default function MyBookingsPage() {
   const handleConfirmCancel = async () => {
     if (!cancelTarget) return;
     try {
-      await cancelMutation.mutateAsync(cancelTarget.id);
-      toast.success(t('bookings:messages.cancelSuccess'));
+      await toast.promise(cancelMutation.mutateAsync(cancelTarget.id), {
+        loading: 'Cancelling reservation & restoring seats...',
+        success: t('bookings:messages.cancelSuccess'),
+        error: (err) => getApiErrorMessage(err, t('common:errors.generic')),
+      });
       setCancelTarget(null);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, t('common:errors.generic')));
+    } catch {
+      // error toast already surfaced by toast.promise
     }
   };
 
@@ -126,10 +129,13 @@ export default function MyBookingsPage() {
         </div>
 
         {isLoading ? (
-          <Skeleton className="h-72 w-full" />
+          <TableSkeleton rows={5} />
+        ) : isError ? (
+          <ErrorState onRetry={refetch} />
         ) : bookings.length === 0 ? (
           <EmptyState
             icon={Ticket}
+            variant="bookings"
             title={t('bookings:messages.emptyTitle')}
             description={t('bookings:messages.emptyDesc')}
             action={

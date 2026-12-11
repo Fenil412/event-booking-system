@@ -41,9 +41,17 @@ function ThemedToaster() {
       theme={resolvedTheme}
       richColors
       closeButton
+      visibleToasts={4}
       toastOptions={{
         duration: 4200,
-        className: 'rounded-2xl border border-surface-border shadow-xl backdrop-blur-md',
+        classNames: {
+          toast:
+            'rounded-2xl border border-surface-border bg-surface-card/95 text-ink-primary shadow-xl backdrop-blur-md',
+          title: 'text-sm font-semibold',
+          description: 'text-xs text-ink-secondary',
+          closeButton:
+            'border-surface-border bg-surface-secondary text-ink-secondary hover:bg-surface-muted hover:text-ink-primary',
+        },
       }}
     />
   );
