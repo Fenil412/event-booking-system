@@ -7,22 +7,7 @@ export function CustomCursor() {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
   const pillRef = useRef(null);
-  const [supported, setSupported] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const evaluate = () => {
-      // Support customized cursor across all screen sizes whenever enabled (unless reduced motion)
-      setSupported(cursorEnabled && !reducedMotion?.matches);
-    };
-
-    evaluate();
-    reducedMotion?.addEventListener?.('change', evaluate);
-    return () => {
-      reducedMotion?.removeEventListener?.('change', evaluate);
-    };
-  }, [cursorEnabled]);
+  const supported = Boolean(cursorEnabled);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -38,10 +23,13 @@ export function CustomCursor() {
   }, [supported, hideNativeCursor]);
 
   useEffect(() => {
-    if (!supported) return undefined;
+    if (!supported || typeof window === 'undefined' || typeof document === 'undefined') {
+      return undefined;
+    }
 
-    const target = { x: -100, y: -100 };
-    const ringPos = { x: -100, y: -100 };
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const ringPos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     let scale = 1;
     let ringBorderRadius = '9999px';
     let visible = false;
@@ -56,8 +44,9 @@ export function CustomCursor() {
       const ring = ringRef.current;
       const pill = pillRef.current;
       if (dot && ring) {
-        ringPos.x += (target.x - ringPos.x) * 0.18;
-        ringPos.y += (target.y - ringPos.y) * 0.18;
+        const lerp = reducedMotion ? 1 : 0.2;
+        ringPos.x += (target.x - ringPos.x) * lerp;
+        ringPos.y += (target.y - ringPos.y) * lerp;
 
         const effectiveScale = pressed ? scale * 0.82 : scale;
         dot.style.opacity = visible ? '1' : '0';
@@ -73,7 +62,7 @@ export function CustomCursor() {
             renderedLabel = cursorLabel;
           }
           pill.style.opacity = showPill ? '1' : '0';
-          pill.style.transform = `translate3d(${ringPos.x + 18}px, ${ringPos.y + 18}px, 0) scale(${showPill ? 1 : 0.92})`;
+          pill.style.transform = `translate3d(${ringPos.x + 20}px, ${ringPos.y + 20}px, 0) scale(${showPill ? 1 : 0.92})`;
         }
       }
       rafId = window.requestAnimationFrame(applyVisuals);
@@ -88,7 +77,6 @@ export function CustomCursor() {
         return;
       }
 
-      // Preserve native text selection & select cursors cleanly on inputs
       if (el.closest('input, textarea, select, [contenteditable="true"]')) {
         visible = false;
         cursorLabel = '';
@@ -136,7 +124,7 @@ export function CustomCursor() {
           touchHideTimer = setTimeout(() => {
             visible = false;
             cursorLabel = '';
-          }, 500);
+          }, 550);
         }
         return;
       }
@@ -161,7 +149,7 @@ export function CustomCursor() {
       touchHideTimer = setTimeout(() => {
         visible = false;
         cursorLabel = '';
-      }, 500);
+      }, 550);
     };
 
     const onMouseMove = (e) => {
@@ -183,29 +171,29 @@ export function CustomCursor() {
       cursorLabel = '';
     };
 
-    window.addEventListener('pointermove', onPointerEvent, { passive: true });
-    window.addEventListener('pointerdown', onPointerEvent, { passive: true });
-    window.addEventListener('pointerup', onPointerEvent, { passive: true });
-    window.addEventListener('touchstart', onTouchMoveOrStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMoveOrStart, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('mousedown', onMouseDown, { passive: true });
-    window.addEventListener('mouseup', onMouseUp, { passive: true });
+    document.addEventListener('pointermove', onPointerEvent, { capture: true, passive: true });
+    document.addEventListener('pointerdown', onPointerEvent, { capture: true, passive: true });
+    document.addEventListener('pointerup', onPointerEvent, { capture: true, passive: true });
+    document.addEventListener('touchstart', onTouchMoveOrStart, { capture: true, passive: true });
+    document.addEventListener('touchmove', onTouchMoveOrStart, { capture: true, passive: true });
+    document.addEventListener('touchend', onTouchEnd, { capture: true, passive: true });
+    document.addEventListener('mousemove', onMouseMove, { capture: true, passive: true });
+    document.addEventListener('mousedown', onMouseDown, { capture: true, passive: true });
+    document.addEventListener('mouseup', onMouseUp, { capture: true, passive: true });
     document.addEventListener('mouseleave', onMouseLeave);
     rafId = window.requestAnimationFrame(applyVisuals);
 
     return () => {
       if (touchHideTimer) clearTimeout(touchHideTimer);
-      window.removeEventListener('pointermove', onPointerEvent);
-      window.removeEventListener('pointerdown', onPointerEvent);
-      window.removeEventListener('pointerup', onPointerEvent);
-      window.removeEventListener('touchstart', onTouchMoveOrStart);
-      window.removeEventListener('touchmove', onTouchMoveOrStart);
-      window.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
+      document.removeEventListener('pointermove', onPointerEvent, { capture: true });
+      document.removeEventListener('pointerdown', onPointerEvent, { capture: true });
+      document.removeEventListener('pointerup', onPointerEvent, { capture: true });
+      document.removeEventListener('touchstart', onTouchMoveOrStart, { capture: true });
+      document.removeEventListener('touchmove', onTouchMoveOrStart, { capture: true });
+      document.removeEventListener('touchend', onTouchEnd, { capture: true });
+      document.removeEventListener('mousemove', onMouseMove, { capture: true });
+      document.removeEventListener('mousedown', onMouseDown, { capture: true });
+      document.removeEventListener('mouseup', onMouseUp, { capture: true });
       document.removeEventListener('mouseleave', onMouseLeave);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
@@ -217,15 +205,15 @@ export function CustomCursor() {
     <div
       aria-hidden="true"
       data-testid="custom-cursor-layer"
-      className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[99999] overflow-hidden"
     >
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 h-8 w-8 border-2 opacity-0 ring-1 ring-white/25 transition-[border-radius,opacity] duration-150 will-change-transform dark:ring-black/30"
+        className="fixed left-0 top-0 h-9 w-9 border-2 opacity-0 ring-1 ring-white/30 transition-[border-radius,opacity] duration-150 will-change-transform dark:ring-black/30"
         style={{
           borderColor: 'var(--cursor-ring)',
           backgroundColor: 'var(--cursor-glow)',
-          boxShadow: '0 0 18px var(--cursor-glow)',
+          boxShadow: '0 0 22px var(--cursor-glow)',
         }}
       />
       <div

@@ -152,7 +152,7 @@ describe('Theme & Localization System', () => {
     useUiStore.getState().setHideNativeCursor(false);
     const origMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query) => ({
-      matches: false,
+      matches: query.includes('reduced-motion'),
       media: query,
       onchange: null,
       addEventListener: vi.fn(),

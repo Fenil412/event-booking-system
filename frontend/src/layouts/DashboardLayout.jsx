@@ -23,7 +23,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import BrandLogo from '@/assets/icons/BrandLogo.jsx';
-import { FestiveSnowfall } from '@/components/animations/BackgroundEffects.jsx';
 import PageAmbientBackground from '@/components/animations/PageAmbientBackground.jsx';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
@@ -175,7 +174,6 @@ function SidebarShell({ items, sectionTitle }) {
   return (
     <div className="relative flex min-h-screen overflow-x-clip bg-surface-bg text-ink-primary">
       <PageAmbientBackground variant="dashboard" />
-      <FestiveSnowfall fixed />
 
       {/* Desktop collapsible vertical sidebar */}
       <aside

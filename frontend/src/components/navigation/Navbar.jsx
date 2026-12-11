@@ -91,10 +91,10 @@ export function Navbar() {
 
   const navLinkClass = ({ isActive }) =>
     cn(
-      'relative rounded-xl px-3.5 py-1.5 text-sm font-medium transition-colors',
+      'relative shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-sm font-medium transition-colors',
       isActive
         ? 'text-brand-indigo dark:text-indigo-200'
-        : 'text-ink-secondary hover:text-ink-primary'
+        : 'text-ink-secondary hover:bg-surface-muted/60 hover:text-ink-primary'
     );
 
   const renderAnimatedLink = (to, label, end = false, badgeCount = 0) => (
@@ -105,10 +105,10 @@ export function Navbar() {
             <motion.span
               layoutId="navbar-active-pill"
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-              className="absolute inset-0 rounded-xl border border-brand-indigo/30 bg-gradient-to-r from-brand-indigo/15 via-brand-violet/15 to-brand-cyan/15 shadow-sm"
+              className="absolute inset-0 rounded-xl border border-brand-indigo/25 bg-brand-indigo/10"
             />
           ) : null}
-          <span className="relative z-10 inline-flex items-center gap-1.5">
+          <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
             <span>{label}</span>
             {badgeCount > 0 ? (
               <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-indigo px-1 text-[10px] font-bold text-white shadow-sm">
@@ -138,45 +138,42 @@ export function Navbar() {
       >
         <div
           className={cn(
-            'relative overflow-hidden glass-panel transition-all duration-300',
+            'relative overflow-hidden backdrop-blur-xl transition-all duration-300',
             scrolled
-              ? 'mx-auto max-w-7xl rounded-2xl border border-brand-indigo/30 shadow-xl shadow-indigo-500/10'
-              : 'border-b border-surface-border'
+              ? 'mx-auto max-w-7xl rounded-2xl border border-brand-indigo/25 bg-surface-card/90 shadow-xl shadow-indigo-500/10'
+              : 'border-b border-surface-border/75 bg-surface-bg/85'
           )}
         >
-          {/* Animated gradient top accent bar */}
+          {/* Subtle top gradient hairline */}
           <div
             aria-hidden="true"
-            className="h-[2px] w-full bg-gradient-to-r from-brand-indigo via-brand-cyan to-brand-violet opacity-85"
+            className="h-[2px] w-full bg-gradient-to-r from-brand-indigo via-brand-cyan to-brand-violet opacity-80"
           />
 
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-5">
+            <div className="flex min-w-0 items-center gap-5 lg:gap-7">
               <Link
                 to="/"
-                className="group flex items-center gap-2.5 font-bold tracking-tight text-ink-primary"
+                className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap font-bold tracking-tight text-ink-primary"
               >
-                <div className="relative">
+                <div className="relative shrink-0">
                   <BrandLogo className="relative z-10 h-9 w-9 rounded-xl shadow-md shadow-indigo-500/25 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2" />
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute -inset-1 rounded-xl bg-gradient-to-r from-brand-indigo/30 to-brand-cyan/30 opacity-0 blur transition-opacity duration-300 group-hover:opacity-100"
                   />
                 </div>
-                <span className="bg-gradient-to-r from-ink-primary to-ink-secondary bg-clip-text text-base font-extrabold sm:text-lg">
+                <span className="whitespace-nowrap bg-gradient-to-r from-ink-primary to-ink-secondary bg-clip-text text-base font-extrabold sm:text-lg">
                   {t('common:brand')}
                 </span>
               </Link>
 
-              <nav
-                className="hidden items-center gap-1 rounded-2xl border border-surface-border/70 bg-surface-secondary/70 p-1 md:flex"
-                aria-label="Primary"
-              >
+              <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
                 {renderAnimatedLink('/', t('common:nav.home'), true)}
                 {renderAnimatedLink('/events', t('common:nav.explore'))}
                 <Link
                   to="/#categories"
-                  className="rounded-xl px-3.5 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink-primary"
+                  className="shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted/60 hover:text-ink-primary"
                 >
                   {t('common:nav.categories')}
                 </Link>
@@ -187,19 +184,19 @@ export function Navbar() {
               </nav>
             </div>
 
-            <div className="hidden items-center gap-2.5 md:flex">
+            <div className="hidden shrink-0 items-center gap-2 md:flex">
               <TooltipProvider delayDuration={200}>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
                       type="button"
                       onClick={() => setCmdOpen(true)}
-                      className="group inline-flex h-9 items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary/90 px-3 text-xs text-ink-secondary transition-all hover:border-brand-indigo/50 hover:text-ink-primary hover:shadow-sm hover:shadow-indigo-500/10"
+                      className="group inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-surface-border/80 bg-surface-secondary/80 px-3 text-xs text-ink-secondary transition-colors hover:border-brand-indigo/40 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]"
                       aria-label={t('common:nav.commandSearch')}
                     >
-                      <Search className="h-3.5 w-3.5 text-brand-indigo transition-transform group-hover:scale-110" aria-hidden="true" />
-                      <span className="hidden lg:inline">{t('common:actions.search')}</span>
-                      <kbd className="rounded-md border border-surface-border bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold">
+                      <Search className="h-3.5 w-3.5 text-brand-indigo" aria-hidden="true" />
+                      <span className="hidden xl:inline">{t('common:actions.search')}</span>
+                      <kbd className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
                         Ctrl+K
                       </kbd>
                     </button>
@@ -215,13 +212,13 @@ export function Navbar() {
                       aria-label="Toggle Ambient Snowfall"
                       aria-pressed={snowfallEnabled}
                       className={cn(
-                        'inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-all',
+                        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]',
                         snowfallEnabled
-                          ? 'border-brand-cyan/60 bg-brand-cyan/15 text-brand-cyan shadow-[0_0_14px_rgba(34,211,238,0.35)]'
-                          : 'border-surface-border bg-surface-secondary text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
+                          ? 'border-brand-cyan/40 bg-brand-cyan/10 text-brand-cyan'
+                          : 'border-surface-border/80 bg-surface-secondary/80 text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
                       )}
                     >
-                      <Snowflake className={cn('h-4 w-4', snowfallEnabled && 'animate-spin [animation-duration:8s]')} aria-hidden="true" />
+                      <Snowflake className={cn('h-4 w-4', snowfallEnabled && 'animate-spin [animation-duration:10s]')} aria-hidden="true" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -238,14 +235,14 @@ export function Navbar() {
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      className="inline-flex h-9 items-center gap-2 rounded-xl border border-brand-indigo/30 bg-surface-secondary/90 px-2.5 text-sm font-medium text-ink-primary transition-all hover:border-brand-indigo/60 hover:bg-surface-muted"
+                      className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-surface-border/80 bg-surface-secondary/80 px-2.5 text-sm font-medium text-ink-primary transition-colors hover:border-brand-indigo/40 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]"
                     >
-                      <Avatar className="h-6 w-6 ring-1 ring-brand-indigo/40">
+                      <Avatar className="h-6 w-6">
                         <AvatarFallback>
                           {user.name?.charAt(0)?.toUpperCase() || 'U'}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="max-w-[120px] truncate">{user.name}</span>
+                      <span className="max-w-[130px] truncate">{user.name}</span>
                       <ChevronDown className="h-3.5 w-3.5 text-ink-muted" />
                     </button>
                   </DropdownMenuTrigger>
@@ -289,7 +286,7 @@ export function Navbar() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
                   <Button variant="ghost" size="sm" asChild>
                     <Link to="/login">{t('common:nav.login')}</Link>
                   </Button>
@@ -310,7 +307,7 @@ export function Navbar() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 md:hidden">
+            <div className="flex shrink-0 items-center gap-2 md:hidden">
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
