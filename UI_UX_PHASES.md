@@ -1,0 +1,135 @@
+# UI/UX Transformation Master Plan — Phase-by-Phase Execution Roadmap
+
+This roadmap tracks every requirement from the **Master UI/UX Transformation Prompt** against the actual codebase in `frontend/`, separating already-implemented features from **pending enhancements** so we can implement and verify them cleanly **one phase at a time**.
+
+---
+
+## Immediate Bugs Identified From Live Review
+1. **Category Marquee (`MagicEffects.jsx` + `HomePage.jsx`):** Currently static (`animated = false`). Must continuously glide **right-to-left seamlessly** (wrapping back cleanly on the right edge via duplicated track & CSS `animate-marquee`), **pause smoothly on hover/focus**, and remain 100% clickable `<Link>` pills to `/events?category=...`.
+2. **Custom Desktop Cursor (`CustomCursor.jsx`):** Currently gates on `(pointer: fine)`, which evaluates `false` on many Windows touchscreen/hybrid laptops, leaving the custom cursor invisible. Must use `(any-pointer: fine)` fallback, refine Light/Dark high-contrast ring & central dot visibility, add context micro-feedback labels (`Explore`, `Click`, `Zoom`, `Card`), and preserve native I-beam text cursors inside inputs/selects/textareas.
+
+---
+
+## Phase 1: Full Frontend Codebase & Visual Audit
+**Objective:** Audit every existing component, page, token, responsiveness breakpoint, and accessibility gap without breaking backend APIs or RBAC.
+
+- **Status:** ✅ **Completed** (Detailed findings recorded in [`UI_UX_AUDIT.md`](./UI_UX_AUDIT.md))
+- **Completed:**
+  - [x] Mapped complete `frontend/src/` structure (`api/`, `components/`, `context/`, `hooks/`, `layouts/`, `locales/`, `pages/`, `routes/`, `services/`, `store/`, `styles/`, `utils/`).
+  - [x] Audited Light & Dark theme contrast, semantic CSS token gaps, native `<select>` focus rings, and skeleton animations across Auth, Explore, Booking, User, Admin, and SuperAdmin pages.
+  - [x] Audited mobile responsiveness (`360px`–`430px`) across `Navbar`, `SuperAdminUsersPage`, `MyBookingsPage`, `AdminRevenuePage`, `EventFilters`, and `Table`.
+  - [x] Identified direct Master Prompt & UX gaps (`MarqueeStrip` continuous right-to-left animation, `CustomCursor` `(any-pointer: fine)` Windows laptop fix, User Dashboard recommendations, i18n parity, and `AnimatePresence` page transitions) and verified baseline Vitest (`4` suites, `17` tests) + Vite production build.
+
+---
+
+## Phase 2: Design System & Color Token Refinement (Color Hunt / Coolors)
+**Objective:** Unify semantic tokens, gradients, focus rings, noise/mesh surfaces, and typography across every surface.
+
+- **Status:** ✅ **Completed**
+- **Completed:**
+  - [x] Added Indigo / Violet / Cyan palette CSS variables in `src/styles/themes.css` (`--gradient-brand`, `--aurora-1/2/3`, `--cursor-dot`, `--cursor-ring`, `color-scheme`).
+  - [x] Added dedicated semantic CSS variables (`--success`, `--success-bg`, `--warning`, `--warning-bg`, `--error`, `--error-bg`, `--info`, `--info-bg`, `--ring-focus`, `--surface-elevated`, `--shadow-elevated`) in `src/styles/themes.css` and wired them into `tailwind.config.js`.
+  - [x] Added radial mesh & subtle noise texture utilities (`.bg-noise-subtle`, `.surface-elevated`, `.bg-mesh-aurora`) in `src/styles/animations.css`.
+  - [x] Standardized `Button.jsx`, `Card.jsx` (`elevated` + elevated interactive shadows), `Badge.jsx` (`cyan` + semantic CSS tokens), and `Input.jsx` (`--ring-focus` + `SelectInput` helper).
+
+---
+
+## Phase 3: 30 UI Libraries, DevUI, Lordicon & Spline Compatibility Audit
+**Objective:** Verify and meaningfully integrate compatible packages and documented component patterns without style conflicts or duplicate dependencies.
+
+- **Status:** ✅ **Completed** (Full matrix published in [`UI_LIBRARIES_REPORT.md`](./UI_LIBRARIES_REPORT.md))
+- **Completed:**
+  - [x] Integrated npm packages: `shadcn/ui` (Radix primitives), `daisyui`, `framer-motion`, `cmdk`, `embla-carousel-react`, `react-intersection-observer`, `recharts`, `sonner`, `react-snowfall`, `canvas-confetti`, `@lordicon/react@^1` (`lottie_light`), and `@splinetool/react-spline`.
+  - [x] Audited and adapted DevUI (`devui.io`) and 30 registry patterns cleanly via `LibraryShowcasePrimitives.jsx` (`RetroPixelBadge`, `SmoothSegmentedControl`, `GlassyCallout`) and `SortableHeaderCell` (`Table.jsx`).
+  - [x] Upgraded `LordIcon.jsx` with distinct multi-layer animated Lottie JSON shapes & palettes (`ticket`, `calendar`, `sparkles`, `analytics`, `shield`, `bell`, `search`, `users`) backed by CSP-safe `lottie_light`.
+  - [x] Upgraded `SplineTicketShowcase.jsx` with interactive CSS 3D Pass front/back flip + optional lazy-loaded `@splinetool/react-spline` WebGL showcase & ErrorBoundary fallback.
+
+---
+
+## Phase 4: Global UI Chrome & Micro-Interactions Upgrade
+**Objective:** Polish Navbar, Footer, Buttons, Inputs, Dialogs, Dropdowns, Tables, Scrollbars, and Tooltips globally.
+
+- **Completed:**
+  - Upgraded `Navbar.jsx` with scroll elevation, `layoutId` underline, and snowfall toggle; added `Tooltip` to collapsed `DashboardLayout.jsx` sidebar.
+- **Pending Tasks:**
+  - [ ] Add mobile `Ctrl+K` Search icon button and authenticated live Upcoming Bookings indicator badge in `Navbar.jsx` (using real `/api/bookings/me` count—zero fake notifications).
+  - [ ] Upgrade `Input.jsx` & Auth/Admin forms with smooth border focus transition, animated validation feedback, and clear accessible helper states.
+  - [ ] Upgrade `Table.jsx` with sortable column indicators, striped/hover row highlights, and compact mobile scroll affordances.
+  - [ ] Add subtle copy-to-clipboard button with animated checkmark & Sonner confirmation on Event Codes, Booking IDs (`BookingDetailsPage.jsx`, `BookingDetailsModal.jsx`), and User/Audit IDs (`AuditLogsPage.jsx`).
+
+---
+
+## Phase 5: Homepage Transformation & Continuous Right-to-Left Category Marquee
+**Objective:** Deliver a Luma + Linear caliber discovery homepage with live API data and smooth continuous interactions.
+
+- **Completed:**
+  - Rewrote `HomePage.jsx` and created `HomeSections.jsx` (`ExploreByMoodSection`, `TrendingCarouselSection`, `ExperienceDiscoverySection`, `EventJourneySection`, `FaqAccordionSection`) + `en`/`hi`/`gu` translations.
+- **Pending Tasks:**
+  - [ ] **Fix Continuous Right-to-Left Clickable Category Marquee (`MagicEffects.jsx` + `HomePage.jsx`):** Set `animated = true` on `HomePage.jsx` with edge gradient fade masks (`[mask-image:linear-gradient(...)]`), seamless right-to-left infinite translation (`animate-marquee`), instant `pause-on-hover` and `pause-on-focus`, and clickable `<Link to="/events?category=...">` pills.
+  - [ ] **Events Near You / City Hub Discovery Section:** Build an interactive Indian City Quick-Filter strip (`Mumbai`, `New Delhi`, `Bengaluru`, `Ahmedabad`, `Pune`, `Hyderabad`, `Chennai`, `Kolkata`, `Jaipur`, `Kochi`, `Goa`) plus optional browser geolocation city helper (only triggered on explicit user click—zero unsolicited prompts) linking straight to `/events?venue=...`.
+  - [ ] **Scroll-Triggered Staggered Reveals:** Add `react-intersection-observer` / Framer Motion `whileInView` (`viewport={{ once: true, amount: 0.15 }}`) staggered reveals across Mood cards, Categories, Featured Events, and Journey steps (respecting `prefers-reduced-motion`).
+
+---
+
+## Phase 6: Custom Desktop Cursor & 600ms Theme Crossfade Polish
+**Objective:** Make desktop cursor interaction unmistakably smooth and refine full-site Light/Dark/System crossfade transitions.
+
+- **Completed:**
+  - Created `ThemeContext.jsx` 620ms `.theme-transitioning` crossfade, `ThemeSwitcher.jsx` Framer Motion spring morph, and `CustomCursor.jsx` RAF loop.
+- **Pending Tasks:**
+  - [ ] **Fix `CustomCursor.jsx` Windows Touch-Laptop Detection:** Update media check from `(pointer: fine)` to `(any-pointer: fine)` so Windows laptops with touchscreens still render the desktop custom cursor cleanly on mouse movement, disabling dynamically only when a touch event fires (`pointerType === 'touch'`).
+  - [ ] **Enhance Cursor Visual States & Optional Native Cursor Hide:** Add crisp contrast halo + inner ring morphing + contextual subtle label pill (`View`, `Book`, `Zoom`, `Explore`) on `[data-cursor-label]` targets, and add optional `cursor-none` toggle preference on `<html>` when custom cursor is active (never hiding native cursor inside inputs/textareas/selects).
+  - [ ] Verify 600ms theme crossfade cleanly transitions Recharts legends, India SVG map, 3D Isometric Pillars, Dialog backdrops, and Sonner toasts without flash or flicker.
+
+---
+
+## Phase 7: Internal Pages, User Dashboard, Auth & Admin/SuperAdmin Polish
+**Objective:** Elevate all internal routes (`ExploreEventsPage`, `EventDetailsPage`, `LoginPage`, `RegisterPage`, `UserDashboardPage`, `MyBookingsPage`, `Admin*`, `SuperAdmin*`) to match homepage quality.
+
+- **Completed:**
+  - Added Cloudinary cover uploads & images across Event, Booking & Admin pages; built India City Revenue Map, 3D Isometric Chart & 5 Recharts visualizations.
+- **Pending Tasks:**
+  - [ ] **Upgrade `UserDashboardPage.jsx`:** Add Animated Stat Counters (`AnimatedCounter`), Quick Actions panel (*Browse Upcoming Events*, *Manage Profile*, *Settings*), and a **Recommended Upcoming Events** widget populated strictly from real `GET /api/events?upcoming=true&limit=3` backend data.
+  - [ ] **Upgrade `ExploreEventsPage.jsx` & `EventFilters.jsx`:** Add active-filter summary chips (removable individually), mobile filter slide-over/drawer polish, and smooth grid/list layout transitions.
+  - [ ] **Upgrade `LoginPage.jsx` & `RegisterPage.jsx`:** Add subtle staggered entrance, role badge preview animation, password strength progress meter UI bar on signup, and elevated Aurora card styling.
+  - [ ] **Upgrade `AdminOverviewPage.jsx`, `AdminEventsPage.jsx`, `AdminBookingsPage.jsx`, `AdminRevenuePage.jsx`, `SuperAdminUsersPage.jsx`, `AuditLogsPage.jsx`:** Ensure cohesive stat cards, crisp action button tooltips, sortable column UI indicators, and mobile responsiveness without horizontal overflow.
+
+---
+
+## Phase 8: Visual Effects — Spline 3D, Aurora, Snowfall & Page Transitions
+**Objective:** Refine interactive 3D visuals, background atmospherics, Lordicon animations, and smooth route Fade-In / Fade-Out transitions cleanly.
+
+- **Completed:**
+  - Built `AuroraBeamsBackground`, `ScrollProgressBar`, `FestiveSnowfall`, `LordIcon`, and `SplineTicketShowcase`.
+- **Pending Tasks:**
+  - [ ] **True Fade-In / Fade-Out Route Transitions (`AppRoutes.jsx`):** Wrap routes with `<AnimatePresence mode="wait">` using fast `160ms` opacity/y transitions so switching pages feels fluid without delaying clicks.
+  - [ ] **Digital Ticket 3D Modal/Card View (`BookingDetailsPage.jsx` & `BookingDetailsModal.jsx`):** Render confirmed bookings as a tactile 3D holographic boarding/event pass with interactive sheen on hover and copyable Ticket Reference.
+  - [ ] **Subtle Floating Geometric Accent Shapes (`HomePage.jsx` / Auth):** Lightweight CSS `transform`-only floating shapes respecting reduced-motion and desktop performance budgets.
+
+---
+
+## Phase 9: Notifications, Shimmer Skeletons, Empty & Error States
+**Objective:** Ensure zero blank loading screens, clear shimmer skeletons, rich notifications, and helpful empty/error states everywhere.
+
+- **Completed:**
+  - Configured theme-aware `ThemedToaster` (`sonner`) and booking confirmation `canvas-confetti` burst.
+- **Pending Tasks:**
+  - [ ] **Upgrade `Skeleton.jsx` & `EventSkeleton.jsx`:** Add smooth diagonal light-sweep CSS shimmer effect across card, table, chart, and dashboard stat skeletons instead of plain opacity pulsing.
+  - [ ] **Enhance Notifications (`App.jsx` & mutation handlers):** Style Sonner toast icons, theme-matched borders, subtle timer/progress bar indicator, and promise-based loading-to-success toasts where helpful (e.g., uploading Cloudinary image, saving event, cancelling booking).
+  - [ ] **Upgrade `EmptyState.jsx` & `ErrorBoundary`:** Add distinct contextual visual illustrations/Lordicon accents and clear recovery CTAs for No Events, No Bookings, No Search Results, No Audit Logs, and API/Network error retries.
+
+---
+
+## Phase 10: Performance Audit, Multilingual QA & Cross-Theme Verification
+**Objective:** Guarantee fast Core Web Vitals, clean lazy chunks, zero broken flows in Light/Dark/EN/HI/GU, and 100% passing test suites.
+
+- **Completed:**
+  - Vendor code splitting (`react-vendor`, `query-vendor`, `motion-vendor`, `charts-vendor`, `spline-vendor`, `fx-vendor`, `i18n-vendor`, `ui-vendor`), `lottie_light` CSP-safe alias, and Gzip/Brotli precompression.
+- **Pending Tasks:**
+  - [ ] Verify missing Hindi (`hi`) & Gujarati (`gu`) translation keys for any newly added sections (`HomeSections`, *Selling Fast*, Visual Settings, FAQ, Moods, City Hub) so zero untranslated English leaks appear in `HI` / `GU` modes.
+  - [ ] Verify mobile (`375px`), tablet (`768px`), and desktop (`1440px`) layouts across Light and Dark themes with zero console errors or horizontal scrollbars.
+  - [ ] Run full frontend Vitest + coverage, full backend Jest (`--runInBand`), and `vite build` chunk-size audit; update `README.md` / library usage report cleanly.
+
+---
+
+*Ready to execute phase by phase! Reply with the phase number (e.g., **"Start Phase 1"** or **"Do Phase 5 & Phase 6 next"**) to begin.*
