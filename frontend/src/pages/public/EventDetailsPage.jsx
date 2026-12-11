@@ -83,7 +83,9 @@ export default function EventDetailsPage() {
       ? Math.round(((event.totalSeats - event.availableSeats) / event.totalSeats) * 100)
       : 100;
 
-  const coverUrl = imgFallback ? FALLBACK_EVENT_IMAGE : getCategoryImage(event.category);
+  const coverUrl = imgFallback
+    ? FALLBACK_EVENT_IMAGE
+    : event.imageUrl || getCategoryImage(event.category);
 
   const handleBookConfirm = async () => {
     try {

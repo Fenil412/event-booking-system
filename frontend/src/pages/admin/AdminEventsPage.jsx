@@ -31,6 +31,7 @@ import {
   TableWrapper,
 } from '@/components/ui/Table.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
+import { FALLBACK_EVENT_IMAGE, getCategoryImage } from '@/utils/constants.js';
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
 
 export default function AdminEventsPage() {
@@ -170,9 +171,22 @@ export default function AdminEventsPage() {
                 {events.map((ev) => (
                   <TableRow key={ev.id}>
                     <TableCell>
-                      <div className="font-semibold text-ink-primary">{ev.name}</div>
-                      <div className="font-mono text-xs text-ink-muted">
-                        {ev.eventCode} · {ev.venue}
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={ev.imageUrl || getCategoryImage(ev.category)}
+                          alt={ev.name}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.src = FALLBACK_EVENT_IMAGE;
+                          }}
+                          className="h-10 w-14 shrink-0 rounded-lg border border-surface-border object-cover"
+                        />
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold text-ink-primary">{ev.name}</div>
+                          <div className="font-mono text-xs text-ink-muted">
+                            {ev.eventCode} · {ev.venue}
+                          </div>
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>

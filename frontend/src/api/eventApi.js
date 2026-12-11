@@ -10,6 +10,32 @@ function cleanParams(params = {}) {
   return cleaned;
 }
 
+function toEventRequestPayload(payload = {}) {
+  const { imageFile, removeImage, ...fields } = payload;
+  if (!(imageFile instanceof File)) {
+    return {
+      body: {
+        ...fields,
+        ...(removeImage ? { removeImage: true } : {}),
+      },
+      headers: undefined,
+    };
+  }
+
+  const formData = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined && value !== null && value !== '') {
+      formData.append(key, String(value));
+    }
+  }
+  formData.append('image', imageFile);
+
+  return {
+    body: formData,
+    headers: { 'Content-Type': undefined },
+  };
+}
+
 export const eventApi = {
   async list(params = {}, signal) {
     const res = await axiosInstance.get('/api/events', {
@@ -33,12 +59,14 @@ export const eventApi = {
   },
 
   async create(payload) {
-    const res = await axiosInstance.post('/api/events', payload);
+    const { body, headers } = toEventRequestPayload(payload);
+    const res = await axiosInstance.post('/api/events', body, headers ? { headers } : undefined);
     return res.data.data;
   },
 
   async update(id, payload) {
-    const res = await axiosInstance.put(`/api/events/${id}`, payload);
+    const { body, headers } = toEventRequestPayload(payload);
+    const res = await axiosInstance.put(`/api/events/${id}`, body, headers ? { headers } : undefined);
     return res.data.data;
   },
 

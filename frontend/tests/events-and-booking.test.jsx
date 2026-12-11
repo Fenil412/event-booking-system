@@ -79,6 +79,7 @@ const sampleEvent = {
   ticketPrice: '1500.00',
   totalSeats: 200,
   availableSeats: 42,
+  imageUrl: 'https://res.cloudinary.com/demo/image/upload/incubyte/ai-summit.webp',
 };
 
 describe('Event Discovery, Booking & Cancellation Flows', () => {
@@ -108,6 +109,10 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
 
     await waitFor(() => {
       expect(screen.getByText('India AI Developers Summit')).toBeInTheDocument();
+      expect(screen.getByAltText('India AI Developers Summit')).toHaveAttribute(
+        'src',
+        'https://res.cloudinary.com/demo/image/upload/incubyte/ai-summit.webp'
+      );
     });
 
     const searchInput = screen.getByPlaceholderText(/search name, venue, or code/i);
@@ -147,6 +152,10 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
 
     await waitFor(() => {
       expect(screen.getByText('India AI Developers Summit')).toBeInTheDocument();
+      expect(screen.getByAltText('India AI Developers Summit')).toHaveAttribute(
+        'src',
+        'https://res.cloudinary.com/demo/image/upload/incubyte/ai-summit.webp'
+      );
     });
 
     const plusBtn = screen.getByRole('button', { name: /increase/i });

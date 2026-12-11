@@ -5,6 +5,7 @@ import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
+import { FALLBACK_EVENT_IMAGE, getCategoryImage } from '@/utils/constants.js';
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
 
 export function BookingCard({ booking, onCancelRequest }) {
@@ -15,30 +16,43 @@ export function BookingCard({ booking, onCancelRequest }) {
     booking.event?.date && new Date(booking.event.date).getTime() <= Date.now();
   const canCancel = booking.status === 'CONFIRMED' && !eventStarted && Boolean(onCancelRequest);
 
+  const eventImage = booking.event?.imageUrl || getCategoryImage(booking.event?.category);
+
   return (
     <Card className="p-5 transition-colors hover:border-brand-indigo/35">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <BookingStatusBadge status={booking.status} />
-            <span className="font-mono text-xs text-ink-muted">{booking.id}</span>
-          </div>
-          <h3 className="mt-2 truncate text-base font-semibold text-ink-primary">
-            {booking.event?.name || booking.eventId}
-          </h3>
-          <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-ink-secondary">
-            {booking.event?.date ? (
-              <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-brand-indigo" aria-hidden="true" />
-                {formatDateTime(booking.event.date, language)}
-              </span>
-            ) : null}
-            {booking.event?.venue ? (
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-brand-cyan" aria-hidden="true" />
-                {booking.event.venue}
-              </span>
-            ) : null}
+        <div className="flex min-w-0 items-start gap-3">
+          <img
+            src={eventImage}
+            alt={booking.event?.name || 'Event'}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.src = FALLBACK_EVENT_IMAGE;
+            }}
+            className="hidden h-14 w-20 shrink-0 rounded-xl border border-surface-border object-cover sm:block"
+          />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <BookingStatusBadge status={booking.status} />
+              <span className="font-mono text-xs text-ink-muted">{booking.id}</span>
+            </div>
+            <h3 className="mt-2 truncate text-base font-semibold text-ink-primary">
+              {booking.event?.name || booking.eventId}
+            </h3>
+            <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-ink-secondary">
+              {booking.event?.date ? (
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5 text-brand-indigo" aria-hidden="true" />
+                  {formatDateTime(booking.event.date, language)}
+                </span>
+              ) : null}
+              {booking.event?.venue ? (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3.5 w-3.5 text-brand-cyan" aria-hidden="true" />
+                  {booking.event.venue}
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
 

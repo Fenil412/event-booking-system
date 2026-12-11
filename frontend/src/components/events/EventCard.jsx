@@ -1,5 +1,5 @@
 import { Calendar, MapPin, Ticket, Users } from 'lucide-react';
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Card3D } from '@/components/animations/MagicEffects.jsx';
@@ -13,7 +13,12 @@ import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters
 function EventCardBase({ event, layout = 'grid', priority = false }) {
   const { t } = useTranslation(['events', 'common']);
   const { language } = useLanguage();
-  const [imgSrc, setImgSrc] = useState(getCategoryImage(event.category));
+  const preferredImage = event.imageUrl || getCategoryImage(event.category);
+  const [imgSrc, setImgSrc] = useState(preferredImage);
+
+  useEffect(() => {
+    setImgSrc(event.imageUrl || getCategoryImage(event.category));
+  }, [event.imageUrl, event.category]);
 
   const isSoldOut = event.availableSeats <= 0;
   const isPast = new Date(event.date).getTime() <= Date.now();
