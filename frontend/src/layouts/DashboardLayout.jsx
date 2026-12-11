@@ -196,12 +196,12 @@ export function DashboardLayout() {
   const isAdmin = user && [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role);
 
   const items = [
+    ...(isAdmin ? [{ to: '/admin', icon: Shield, label: t('sidebar.adminOverview') }] : []),
     { to: '/dashboard', icon: LayoutDashboard, label: t('sidebar.overview'), end: true },
     { to: '/dashboard/bookings', icon: Ticket, label: t('sidebar.myBookings') },
     { to: '/dashboard/profile', icon: User, label: t('sidebar.profile') },
     { to: '/dashboard/settings', icon: Settings, label: t('sidebar.settings') },
     { to: '/events', icon: Compass, label: t('sidebar.explore') },
-    ...(isAdmin ? [{ to: '/admin', icon: Shield, label: t('sidebar.adminOverview') }] : []),
   ];
 
   return <SidebarShell items={items} sectionTitle="User Dashboard" />;
@@ -223,7 +223,9 @@ export function AdminLayout() {
           { to: '/admin/audit-logs', icon: ClipboardList, label: t('sidebar.auditLogs') },
         ]
       : []),
-    { to: '/dashboard', icon: User, label: t('sidebar.overview') },
+    { to: '/dashboard/bookings', icon: Ticket, label: t('sidebar.myBookings') },
+    { to: '/dashboard/profile', icon: User, label: t('sidebar.profile') },
+    { to: '/dashboard/settings', icon: Settings, label: t('sidebar.settings') },
   ];
 
   return <SidebarShell items={items} sectionTitle="Admin Navigation" />;

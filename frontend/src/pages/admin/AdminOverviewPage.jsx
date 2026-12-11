@@ -4,8 +4,10 @@ import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/api/adminApi.js';
+import { EmptyState } from '@/components/common/EmptyState.jsx';
 import DashboardStatsGrid from '@/components/dashboard/DashboardStatsGrid.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import Button from '@/components/ui/Button.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { analyticsService } from '@/services/analyticsService.js';
@@ -86,6 +88,15 @@ export default function AdminOverviewPage() {
               <Skeleton key={i} className="h-28 w-full" />
             ))}
           </div>
+        ) : statsQuery.isError ? (
+          <EmptyState
+            title={t('common:errors.generic')}
+            action={
+              <Button variant="outline" onClick={() => statsQuery.refetch()}>
+                {t('common:actions.retry')}
+              </Button>
+            }
+          />
         ) : (
           <DashboardStatsGrid
             items={[

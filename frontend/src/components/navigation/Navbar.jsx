@@ -97,6 +97,11 @@ export function Navbar() {
                   {t('common:nav.myBookings')}
                 </NavLink>
               ) : null}
+              {isAdmin ? (
+                <NavLink to="/admin" className={navLinkClass}>
+                  {t('common:nav.adminPanel')}
+                </NavLink>
+              ) : null}
             </nav>
           </div>
 
@@ -146,20 +151,21 @@ export function Navbar() {
                     <Badge variant="indigo">{t(`common:roles.${user.role}`)}</Badge>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => navigate('/dashboard')}>
-                    <LayoutDashboard className="h-4 w-4" />
-                    <span>{t('common:nav.dashboard')}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate('/dashboard/bookings')}>
-                    <Ticket className="h-4 w-4" />
-                    <span>{t('common:nav.myBookings')}</span>
-                  </DropdownMenuItem>
                   {isAdmin ? (
                     <DropdownMenuItem onClick={() => navigate('/admin')}>
                       <Shield className="h-4 w-4 text-brand-violet" />
                       <span>{t('common:nav.adminPanel')}</span>
                     </DropdownMenuItem>
-                  ) : null}
+                  ) : (
+                    <DropdownMenuItem onClick={() => navigate('/dashboard')}>
+                      <LayoutDashboard className="h-4 w-4" />
+                      <span>{t('common:nav.dashboard')}</span>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => navigate('/dashboard/bookings')}>
+                    <Ticket className="h-4 w-4" />
+                    <span>{t('common:nav.myBookings')}</span>
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate('/dashboard/profile')}>
                     <User className="h-4 w-4" />
                     <span>{t('common:nav.profile')}</span>
@@ -229,20 +235,6 @@ export function Navbar() {
                 </Link>
                 {isAuthenticated ? (
                   <>
-                    <Link
-                      to="/dashboard"
-                      onClick={() => setMobileOpen(false)}
-                      className="rounded-xl px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-muted"
-                    >
-                      {t('common:nav.dashboard')}
-                    </Link>
-                    <Link
-                      to="/dashboard/bookings"
-                      onClick={() => setMobileOpen(false)}
-                      className="rounded-xl px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-muted"
-                    >
-                      {t('common:nav.myBookings')}
-                    </Link>
                     {isAdmin ? (
                       <Link
                         to="/admin"
@@ -251,7 +243,22 @@ export function Navbar() {
                       >
                         {t('common:nav.adminPanel')}
                       </Link>
-                    ) : null}
+                    ) : (
+                      <Link
+                        to="/dashboard"
+                        onClick={() => setMobileOpen(false)}
+                        className="rounded-xl px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-muted"
+                      >
+                        {t('common:nav.dashboard')}
+                      </Link>
+                    )}
+                    <Link
+                      to="/dashboard/bookings"
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-xl px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-muted"
+                    >
+                      {t('common:nav.myBookings')}
+                    </Link>
                     <button
                       type="button"
                       onClick={handleLogout}

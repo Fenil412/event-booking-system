@@ -74,13 +74,15 @@ export function CommandMenu({ open, onOpenChange }) {
 
               {isAuthenticated ? (
                 <>
-                  <Command.Item
-                    onSelect={() => go('/dashboard')}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-primary aria-selected:bg-surface-muted"
-                  >
-                    <LayoutDashboard className="h-4 w-4 text-brand-indigo" />
-                    <span>{t('nav.dashboard')}</span>
-                  </Command.Item>
+                  {!(user && [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role)) ? (
+                    <Command.Item
+                      onSelect={() => go('/dashboard')}
+                      className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-primary aria-selected:bg-surface-muted"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-brand-indigo" />
+                      <span>{t('nav.dashboard')}</span>
+                    </Command.Item>
+                  ) : null}
                   <Command.Item
                     onSelect={() => go('/dashboard/bookings')}
                     className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-primary aria-selected:bg-surface-muted"

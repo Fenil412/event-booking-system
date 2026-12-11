@@ -1,4 +1,4 @@
-import { Calendar, CheckCircle2, Ticket, XCircle } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, Shield, Ticket, XCircle } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,7 @@ import Skeleton from '@/components/ui/Skeleton.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { useMyBookings } from '@/hooks/useBookings.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
+import { ROLES } from '@/utils/constants.js';
 import { formatCurrency, formatNumber } from '@/utils/formatters.js';
 
 const BookingStatusDonutChart = lazy(() =>
@@ -25,6 +26,7 @@ export default function UserDashboardPage() {
   const { t } = useTranslation(['dashboard', 'bookings', 'common']);
   const { user } = useAuth();
   const { language } = useLanguage();
+  const isAdmin = user && [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role);
 
   const { data, isLoading } = useMyBookings({ page: 1, limit: 50 });
   const bookings = data?.bookings || [];
@@ -54,6 +56,32 @@ export default function UserDashboardPage() {
           </h1>
           <p className="mt-1.5 text-sm text-ink-secondary">{t('dashboard:user.subtitle')}</p>
         </div>
+
+        {isAdmin ? (
+          <Card className="border-brand-indigo/35 bg-gradient-to-r from-brand-indigo/10 via-brand-violet/5 to-transparent p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-indigo/20 text-brand-indigo">
+                  <Shield className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-semibold text-ink-primary">
+                    {t('dashboard:user.adminBannerTitle')}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink-secondary">
+                    {t('dashboard:user.adminBannerDesc')}
+                  </p>
+                </div>
+              </div>
+              <Button size="sm" asChild>
+                <Link to="/admin">
+                  <span>{t('dashboard:user.openAdminPanel')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </Card>
+        ) : null}
 
         {isLoading ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -22,7 +22,10 @@
     "recentBookings": "Recent Reservations",
     "upcomingCountdowns": "Upcoming Event Countdowns",
     "startsIn": "Starts in {{time}}",
-    "chartTitle": "Your Booking Status Breakdown"
+    "chartTitle": "Your Booking Status Breakdown",
+    "adminBannerTitle": "Signed in with Administrator Access",
+    "adminBannerDesc": "This page tracks your personal ticket reservations. View platform-wide users, events, bookings, and revenue in the Admin Panel.",
+    "openAdminPanel": "Open Admin Panel"
   },
   "profile": {
     "title": "Account Profile",
