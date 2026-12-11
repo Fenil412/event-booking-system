@@ -30,6 +30,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/DropdownMenu.jsx';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/Tooltip.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import useUiStore from '@/store/uiStore.js';
 import { ROLES } from '@/utils/constants.js';
@@ -95,18 +101,25 @@ export function Navbar() {
           </div>
 
           <div className="hidden items-center gap-2.5 md:flex">
-            <button
-              type="button"
-              onClick={() => setCmdOpen(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary px-3 text-xs text-ink-secondary transition-colors hover:border-brand-indigo/40 hover:text-ink-primary"
-              aria-label={t('common:nav.commandSearch')}
-            >
-              <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">{t('common:actions.search')}</span>
-              <kbd className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold">
-                Ctrl+K
-              </kbd>
-            </button>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setCmdOpen(true)}
+                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary px-3 text-xs text-ink-secondary transition-colors hover:border-brand-indigo/40 hover:text-ink-primary"
+                    aria-label={t('common:nav.commandSearch')}
+                  >
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden lg:inline">{t('common:actions.search')}</span>
+                    <kbd className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold">
+                      Ctrl+K
+                    </kbd>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>{t('common:nav.commandSearch')}</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
 
             <ThemeSwitcher />
             <LanguageSwitcher />

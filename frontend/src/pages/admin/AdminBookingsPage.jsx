@@ -8,6 +8,13 @@ import BookingDetailsModal from '@/components/admin/BookingDetailsModal.jsx';
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
 import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
 import Button from '@/components/ui/Button.jsx';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/Select.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import {
   Table,
@@ -52,19 +59,22 @@ export default function AdminBookingsPage() {
             <p className="mt-1.5 text-sm text-ink-secondary">{t('admin:bookings.subtitle')}</p>
           </div>
 
-          <select
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
+          <Select
+            value={status || 'ALL'}
+            onValueChange={(val) => {
+              setStatus(val === 'ALL' ? '' : val);
               setPage(1);
             }}
-            aria-label={t('admin:bookings.filterStatus')}
-            className="h-10 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary"
           >
-            <option value="">{t('admin:bookings.allStatuses')}</option>
-            <option value="CONFIRMED">{t('common:status.confirmed')}</option>
-            <option value="CANCELLED">{t('common:status.cancelled')}</option>
-          </select>
+            <SelectTrigger className="w-48" aria-label={t('admin:bookings.filterStatus')}>
+              <SelectValue placeholder={t('admin:bookings.allStatuses')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">{t('admin:bookings.allStatuses')}</SelectItem>
+              <SelectItem value="CONFIRMED">{t('common:status.confirmed')}</SelectItem>
+              <SelectItem value="CANCELLED">{t('common:status.cancelled')}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {query.isLoading ? (

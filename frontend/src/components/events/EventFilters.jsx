@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/components/ui/Button.jsx';
 import { Input, Label } from '@/components/ui/Input.jsx';
+import Switch from '@/components/ui/Switch.jsx';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Tabs.jsx';
 import { EVENT_CATEGORIES } from '@/utils/constants.js';
 
@@ -120,17 +121,16 @@ export function EventFilters({
       </div>
 
       <div className="flex items-end gap-2">
-        <label className="flex h-10 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary">
-          <input
-            type="checkbox"
-            checked={filters.upcoming === 'true'}
-            onChange={(e) => update('upcoming', e.target.checked ? 'true' : '')}
-            className="h-4 w-4 rounded accent-brand-indigo"
-          />
+        <div className="flex h-10 flex-1 items-center justify-between gap-2 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary">
           <span className="truncate text-xs font-medium">
             {t('events:explore.filters.upcomingOnly')}
           </span>
-        </label>
+          <Switch
+            checked={filters.upcoming === 'true'}
+            onCheckedChange={(checked) => update('upcoming', checked ? 'true' : '')}
+            aria-label={t('events:explore.filters.upcomingOnly')}
+          />
+        </div>
         <Button variant="ghost" size="sm" onClick={onReset} title={t('common:actions.clearFilters')}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
         </Button>

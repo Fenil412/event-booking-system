@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
@@ -22,6 +23,14 @@ export default function ProfilePage() {
 
   const schema = useMemo(() => buildProfileSchema(t), [t]);
 
+  const profileQuery = useQuery({
+    queryKey: ['users', 'me'],
+    queryFn: () => userApi.getProfile(),
+    staleTime: 30_000,
+  });
+
+  const activeUser = profileQuery.data?.user || user;
+
   const {
     register,
     handleSubmit,
@@ -30,16 +39,22 @@ export default function ProfilePage() {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: user?.name || '',
-      email: user?.email || '',
+      name: activeUser?.name || '',
+      email: activeUser?.email || '',
     },
   });
 
   useEffect(() => {
-    if (user) {
-      reset({ name: user.name, email: user.email });
+    if (profileQuery.data?.user) {
+      setUser(profileQuery.data.user);
     }
-  }, [user, reset]);
+  }, [profileQuery.data, setUser]);
+
+  useEffect(() => {
+    if (activeUser) {
+      reset({ name: activeUser.name, email: activeUser.email });
+    }
+  }, [activeUser, reset]);
 
   const onSubmit = async (values) => {
     try {

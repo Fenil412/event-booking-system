@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, IndianRupee, Ticket, Users } from 'lucide-react';
+import { Activity, Calendar, IndianRupee, Ticket, Users } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/api/adminApi.js';
 import DashboardStatsGrid from '@/components/dashboard/DashboardStatsGrid.jsx';
+import Badge from '@/components/ui/Badge.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { analyticsService } from '@/services/analyticsService.js';
@@ -42,6 +43,12 @@ export default function AdminOverviewPage() {
     staleTime: 20_000,
   });
 
+  const healthQuery = useQuery({
+    queryKey: ['system', 'health'],
+    queryFn: ({ signal }) => adminApi.getHealth(signal),
+    staleTime: 60_000,
+  });
+
   const stats = statsQuery.data?.stats;
   const revenueEvents = revenueQuery.data?.events || [];
 
@@ -58,11 +65,19 @@ export default function AdminOverviewPage() {
       </Helmet>
 
       <div className="space-y-8">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
-            {t('admin:overview.title')}
-          </h1>
-          <p className="mt-1.5 text-sm text-ink-secondary">{t('admin:overview.subtitle')}</p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+              {t('admin:overview.title')}
+            </h1>
+            <p className="mt-1.5 text-sm text-ink-secondary">{t('admin:overview.subtitle')}</p>
+          </div>
+          {healthQuery.data ? (
+            <Badge variant="success">
+              <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>API & DB: {healthQuery.data.status || 'ok'}</span>
+            </Badge>
+          ) : null}
         </div>
 
         {statsQuery.isLoading ? (

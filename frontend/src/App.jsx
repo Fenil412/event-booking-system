@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { ErrorBoundary } from '@/components/common/EmptyState.jsx';
+import { TooltipProvider } from '@/components/ui/Tooltip.jsx';
 import { AuthProvider } from '@/context/AuthContext.jsx';
 import { ThemeProvider } from '@/context/ThemeContext.jsx';
 import { useTheme } from '@/hooks/useTheme.js';
@@ -55,10 +56,12 @@ export function App() {
           <MotionConfig reducedMotion="user">
             <ThemeProvider>
               <AuthProvider>
-                <BrowserRouter>
-                  <AppRoutes />
-                  <ThemedToaster />
-                </BrowserRouter>
+                <TooltipProvider delayDuration={200}>
+                  <BrowserRouter>
+                    <AppRoutes />
+                    <ThemedToaster />
+                  </BrowserRouter>
+                </TooltipProvider>
               </AuthProvider>
             </ThemeProvider>
           </MotionConfig>

@@ -11,6 +11,11 @@ function cleanParams(params = {}) {
 }
 
 export const adminApi = {
+  async getHealth(signal) {
+    const res = await axiosInstance.get('/api/health', { signal });
+    return res.data.data;
+  },
+
   async getDashboardStats(signal) {
     const res = await axiosInstance.get('/api/admin/dashboard/stats', { signal });
     return res.data.data;
