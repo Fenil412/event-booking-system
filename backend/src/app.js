@@ -6,8 +6,11 @@ import pinoHttp from 'pino-http';
 import { checkDatabaseHealth } from './config/database.js';
 import env from './config/env.js';
 import logger from './config/logger.js';
+import csrfProtection from './middlewares/csrf.js';
 import errorHandler from './middlewares/errorHandler.js';
 import notFound from './middlewares/notFound.js';
+import { apiRateLimiter } from './middlewares/rateLimiter.js';
+import authRoutes from './modules/auth/auth.routes.js';
 import ApiResponse from './utils/ApiResponse.js';
 import asyncHandler from './utils/asyncHandler.js';
 
@@ -62,6 +65,16 @@ if (!env.isTest) {
 app.use(express.json({ limit: env.REQUEST_BODY_LIMIT }));
 app.use(express.urlencoded({ extended: true, limit: env.REQUEST_BODY_LIMIT }));
 app.use(cookieParser());
+
+app.use('/api', apiRateLimiter);
+app.use('/api', (req, res, next) => {
+  if (req.path === '/auth/login' || req.path === '/auth/register') {
+    next();
+    return;
+  }
+  csrfProtection(req, res, next);
+});
+app.use('/api/auth', authRoutes);
 
 app.get(
   '/api/health',

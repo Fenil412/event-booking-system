@@ -19,7 +19,9 @@
     "prisma:push": "prisma db push",
     "prisma:status": "prisma migrate status",
     "prisma:constraints": "node prisma/apply-constraints.js",
-    "prisma:seed": "prisma db seed"
+    "prisma:seed": "prisma db seed",
+    "prisma:test:deploy": "cross-env NODE_ENV=test prisma migrate deploy",
+    "prisma:test:constraints": "cross-env NODE_ENV=test node prisma/apply-constraints.js"
   },
   "keywords": [],
   "author": "",

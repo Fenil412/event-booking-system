@@ -17,6 +17,13 @@ Production-quality REST API backend built with **Node.js (ES Modules)**, **Expre
   - `src/config/database.js` using `PrismaClient` with `@prisma/adapter-pg` and `pg.Pool` (automatic SSL handling for Supabase PostgreSQL)
   - Idempotent Super Admin seed script (`prisma/seed.js`) using `SEED_SUPER_ADMIN_*` from `.env`
 
+- **Phase 3 — Authentication, Authorization & Security Hardening**
+  - JWT access + refresh tokens (`src/utils/jwt.js`) stored exclusively in `HttpOnly` cookies (`src/utils/cookie.js`)
+  - Refresh token rotation, SHA-256 hashed refresh token storage in PostgreSQL, logout revocation, and reuse detection
+  - Double-submit cookie CSRF protection (`src/middlewares/csrf.js`), rate limiting (`src/middlewares/rateLimiter.js`), Zod validation (`src/middlewares/validate.js`)
+  - Database-verified `authenticate` and RBAC `authorize` middlewares (`src/middlewares/authenticate.js`, `src/middlewares/authorize.js`)
+  - Auth endpoints: `GET /api/auth/csrf-token`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`
+
 ## Connecting Supabase via Prisma ORM
 
 Set your Supabase PostgreSQL URLs in `backend/.env`:
