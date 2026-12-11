@@ -13,6 +13,8 @@ import Navbar from '@/components/navigation/Navbar.jsx';
 import { AuthProvider } from '@/context/AuthContext.jsx';
 import { ThemeProvider } from '@/context/ThemeContext.jsx';
 import i18n from '@/i18n.js';
+import IndiaRevenueMap from '@/components/charts/IndiaRevenueMap.jsx';
+import Isometric3DRevenueChart from '@/components/charts/Isometric3DChart.jsx';
 import AdminEventsPage from '@/pages/admin/AdminEventsPage.jsx';
 import AuditLogsPage from '@/pages/superadmin/AuditLogsPage.jsx';
 import SuperAdminUsersPage from '@/pages/superadmin/SuperAdminUsersPage.jsx';
@@ -124,6 +126,8 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
 
     await user.click(screen.getByRole('button', { name: /edit/i }));
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+    expect(document.getElementById('event-date')).toHaveValue('2028-06-15');
+    expect(document.getElementById('event-time').value).toMatch(/^\d{2}:\d{2}$/);
     await user.click(screen.getByRole('button', { name: /save changes/i }));
 
     await waitFor(() => {
@@ -232,5 +236,56 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
         'Fallback'
       )
     ).toBe('Ticket quantity exceeds availability');
+  });
+
+  it('switches India city revenue breakdown on map click and renders 3D chart modes', async () => {
+    const user = userEvent.setup();
+    authApi.me.mockRejectedValueOnce(new Error('Guest'));
+
+    const cityEvents = [
+      {
+        eventId: 'ev-mum',
+        eventCode: 'MUM-01',
+        name: 'Mumbai Tech Summit',
+        venue: 'Jio World Convention Centre, Mumbai',
+        category: 'Technology',
+        ticketPrice: '2000.00',
+        totalSeats: 200,
+        availableSeats: 50,
+        confirmedBookingsCount: 40,
+        ticketsSold: 150,
+        revenue: '300000.00',
+      },
+      {
+        eventId: 'ev-amd',
+        eventCode: 'AMD-01',
+        name: 'Sabarmati Music Gala',
+        venue: 'Sabarmati Riverfront, Ahmedabad',
+        category: 'Music',
+        ticketPrice: '1000.00',
+        totalSeats: 100,
+        availableSeats: 40,
+        confirmedBookingsCount: 25,
+        ticketsSold: 60,
+        revenue: '60000.00',
+      },
+    ];
+
+    renderUi(
+      <>
+        <IndiaRevenueMap revenueEvents={cityEvents} />
+        <Isometric3DRevenueChart revenueEvents={cityEvents} />
+      </>
+    );
+
+    expect(screen.getByText('Events in Mumbai')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /ahmedabad:/i }));
+
+    expect(screen.getByText('Events in Ahmedabad')).toBeInTheDocument();
+    expect(screen.getByText('Sabarmati Music Gala')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Categories' }));
+    expect(screen.getAllByText('Technology').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('1 events · 75% filled')).toBeInTheDocument();
   });
 });

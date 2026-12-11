@@ -30,6 +30,41 @@ const TicketsSoldAreaChart = lazy(() =>
     default: m.TicketsSoldAreaChart,
   }))
 );
+const IndiaRevenueMap = lazy(() =>
+  import('@/components/charts/IndiaRevenueMap.jsx').then((m) => ({
+    default: m.IndiaRevenueMap,
+  }))
+);
+const Isometric3DRevenueChart = lazy(() =>
+  import('@/components/charts/Isometric3DChart.jsx').then((m) => ({
+    default: m.Isometric3DRevenueChart,
+  }))
+);
+const RevenueTicketsComposedChart = lazy(() =>
+  import('@/components/charts/AdvancedAnalyticsCharts.jsx').then((m) => ({
+    default: m.RevenueTicketsComposedChart,
+  }))
+);
+const PriceDemandScatterChart = lazy(() =>
+  import('@/components/charts/AdvancedAnalyticsCharts.jsx').then((m) => ({
+    default: m.PriceDemandScatterChart,
+  }))
+);
+const CategoryOccupancyRadialChart = lazy(() =>
+  import('@/components/charts/AdvancedAnalyticsCharts.jsx').then((m) => ({
+    default: m.CategoryOccupancyRadialChart,
+  }))
+);
+const CategoryRevenueTreemap = lazy(() =>
+  import('@/components/charts/AdvancedAnalyticsCharts.jsx').then((m) => ({
+    default: m.CategoryRevenueTreemap,
+  }))
+);
+const CategoryRadarChart = lazy(() =>
+  import('@/components/charts/AdvancedAnalyticsCharts.jsx').then((m) => ({
+    default: m.CategoryRadarChart,
+  }))
+);
 
 export default function AdminRevenuePage() {
   const { t } = useTranslation(['admin', 'events', 'common']);
@@ -58,10 +93,34 @@ export default function AdminRevenuePage() {
       ),
   });
 
+  const allEventsQuery = useQuery({
+    queryKey: ['admin', 'revenue-all', { startDate, endDate }],
+    queryFn: ({ signal }) =>
+      adminApi.getRevenue(
+        {
+          page: 1,
+          limit: 100,
+          sortBy: 'revenue',
+          sortOrder: 'desc',
+          ...(startDate
+            ? { startDate: new Date(`${startDate}T00:00:00.000Z`).toISOString() }
+            : {}),
+          ...(endDate
+            ? { endDate: new Date(`${endDate}T23:59:59.999Z`).toISOString() }
+            : {}),
+        },
+        signal
+      ),
+  });
+
   const summary = query.data?.summary;
   const events = query.data?.events || [];
+  const allRevenueEvents = allEventsQuery.data?.events || events;
   const pagination = query.data?.pagination;
   const chartData = analyticsService.buildEventRevenueChartData(events);
+  const categoryAnalytics = analyticsService.buildCategoryAnalytics(allRevenueEvents);
+  const scatterData = analyticsService.buildPriceDemandScatterData(allRevenueEvents);
+  const treemapData = analyticsService.buildTreemapData(allRevenueEvents);
 
   return (
     <>
@@ -142,6 +201,54 @@ export default function AdminRevenuePage() {
             <TicketsSoldAreaChart
               title={t('admin:overview.ticketsChartTitle')}
               data={chartData}
+            />
+          </Suspense>
+        </div>
+
+        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          <IndiaRevenueMap revenueEvents={allRevenueEvents} />
+        </Suspense>
+
+        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          <Isometric3DRevenueChart
+            revenueEvents={allRevenueEvents}
+            title={t('admin:charts.isometric3dTitle')}
+            subtitle={t('admin:charts.isometric3dSubtitle')}
+          />
+        </Suspense>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <RevenueTicketsComposedChart
+              title={t('admin:charts.composedTitle')}
+              data={chartData}
+            />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <PriceDemandScatterChart
+              title={t('admin:charts.scatterTitle')}
+              data={scatterData}
+            />
+          </Suspense>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <CategoryRevenueTreemap
+              title={t('admin:charts.treemapTitle')}
+              data={treemapData}
+            />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <CategoryOccupancyRadialChart
+              title={t('admin:charts.radialTitle')}
+              data={categoryAnalytics}
+            />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <CategoryRadarChart
+              title={t('admin:charts.radarTitle')}
+              data={categoryAnalytics}
             />
           </Suspense>
         </div>

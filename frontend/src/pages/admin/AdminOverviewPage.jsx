@@ -28,6 +28,26 @@ const BookingStatusDonutChart = lazy(() =>
     default: m.BookingStatusDonutChart,
   }))
 );
+const IndiaRevenueMap = lazy(() =>
+  import('@/components/charts/IndiaRevenueMap.jsx').then((m) => ({
+    default: m.IndiaRevenueMap,
+  }))
+);
+const Isometric3DRevenueChart = lazy(() =>
+  import('@/components/charts/Isometric3DChart.jsx').then((m) => ({
+    default: m.Isometric3DRevenueChart,
+  }))
+);
+const CategoryRadarChart = lazy(() =>
+  import('@/components/charts/AdvancedAnalyticsCharts.jsx').then((m) => ({
+    default: m.CategoryRadarChart,
+  }))
+);
+const CategoryOccupancyRadialChart = lazy(() =>
+  import('@/components/charts/AdvancedAnalyticsCharts.jsx').then((m) => ({
+    default: m.CategoryOccupancyRadialChart,
+  }))
+);
 
 export default function AdminOverviewPage() {
   const { t } = useTranslation(['admin', 'common']);
@@ -40,8 +60,8 @@ export default function AdminOverviewPage() {
   });
 
   const revenueQuery = useQuery({
-    queryKey: ['admin', 'revenue', { page: 1, limit: 8 }],
-    queryFn: ({ signal }) => adminApi.getRevenue({ page: 1, limit: 8 }, signal),
+    queryKey: ['admin', 'revenue', { page: 1, limit: 100 }],
+    queryFn: ({ signal }) => adminApi.getRevenue({ page: 1, limit: 100 }, signal),
     staleTime: 20_000,
   });
 
@@ -54,7 +74,8 @@ export default function AdminOverviewPage() {
   const stats = statsQuery.data?.stats;
   const revenueEvents = revenueQuery.data?.events || [];
 
-  const barData = analyticsService.buildEventRevenueChartData(revenueEvents);
+  const barData = analyticsService.buildEventRevenueChartData(revenueEvents.slice(0, 10));
+  const categoryAnalytics = analyticsService.buildCategoryAnalytics(revenueEvents);
   const statusData = analyticsService.buildBookingStatusChartData(stats).map((item) => ({
     ...item,
     name: t(`common:status.${item.name.toLowerCase()}`),
@@ -157,11 +178,39 @@ export default function AdminOverviewPage() {
           </Suspense>
         </div>
 
-        <div className="max-w-xl">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Suspense fallback={<Skeleton className="h-80 w-full" />}>
             <BookingStatusDonutChart
               title={t('admin:overview.bookingStatusChartTitle')}
               data={statusData}
+            />
+          </Suspense>
+
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <CategoryRadarChart
+              title={t('admin:charts.radarTitle')}
+              data={categoryAnalytics}
+            />
+          </Suspense>
+        </div>
+
+        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          <IndiaRevenueMap revenueEvents={revenueEvents} />
+        </Suspense>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+            <Isometric3DRevenueChart
+              revenueEvents={revenueEvents}
+              title={t('admin:charts.isometric3dTitle')}
+              subtitle={t('admin:charts.isometric3dSubtitle')}
+            />
+          </Suspense>
+
+          <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+            <CategoryOccupancyRadialChart
+              title={t('admin:charts.radialTitle')}
+              data={categoryAnalytics}
             />
           </Suspense>
         </div>

@@ -14,6 +14,18 @@
     "ticketsChartTitle": "Tickets Sold by Event",
     "bookingStatusChartTitle": "Booking Status Distribution"
   },
+  "charts": {
+    "indiaMapTitle": "India Revenue Geography Map",
+    "indiaMapSubtitle": "Click any city pin on the map to inspect its live revenue, ticket demand, and events.",
+    "activeCities": "Active Cities",
+    "isometric3dTitle": "3D Isometric Revenue Pillars",
+    "isometric3dSubtitle": "Interactive 3D extruded revenue comparison across top events and categories.",
+    "radarTitle": "Category Performance Radar",
+    "composedTitle": "Revenue vs Tickets Correlation",
+    "scatterTitle": "Ticket Price vs Demand Matrix",
+    "radialTitle": "Seat Occupancy Gauge by Category",
+    "treemapTitle": "Revenue Share Treemap by Category"
+  },
   "events": {
     "title": "Event Management",
     "subtitle": "Create events, edit details, manage seat capacity, and monitor availability.",
