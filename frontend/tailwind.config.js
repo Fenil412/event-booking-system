@@ -18,13 +18,23 @@ export default {
           secondary: 'var(--bg-secondary)',
           card: 'var(--bg-card)',
           muted: 'var(--bg-muted)',
+          elevated: 'var(--surface-elevated)',
           border: 'var(--border-color)',
+        },
+        semantic: {
+          success: 'var(--success)',
+          warning: 'var(--warning)',
+          error: 'var(--error)',
+          info: 'var(--info)',
         },
         ink: {
           primary: 'var(--text-primary)',
           secondary: 'var(--text-secondary)',
           muted: 'var(--text-muted)',
         },
+      },
+      ringColor: {
+        focus: 'var(--ring-focus)',
       },
       fontFamily: {
         sans: [

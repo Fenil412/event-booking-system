@@ -6,10 +6,11 @@ const cardVariants = cva('rounded-2xl transition-all duration-200', {
   variants: {
     variant: {
       default: 'card-surface',
+      elevated: 'surface-elevated',
       glass: 'glass-panel',
       flat: 'bg-surface-secondary border border-surface-border',
       interactive:
-        'card-surface moving-border-glow hover:border-brand-indigo/40 hover:-translate-y-0.5',
+        'card-surface moving-border-glow hover:border-brand-indigo/40 hover:-translate-y-0.5 hover:shadow-[var(--shadow-elevated)]',
     },
   },
   defaultVariants: {
