@@ -157,6 +157,12 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+dist-ssr/
+
+# Testing & temporary files
+playwright-report/
+test-results/
+tmp/
 
 # Astro generated types
 .astro/

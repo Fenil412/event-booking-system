@@ -30,3 +30,8 @@ Thumbs.db
 
 # Generated Prisma files (if custom output is used)
 src/generated/
+
+# Temporary runtime uploads & caches
+uploads/
+tmp/
+.eslintcache
