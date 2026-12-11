@@ -5,17 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
-import Badge from '@/components/ui/Badge.jsx';
+import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
+import CancelBookingDialog from '@/components/bookings/CancelBookingDialog.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/Dialog.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import { useBookingDetails, useCancelBooking } from '@/hooks/useBookings.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
@@ -81,9 +74,7 @@ export default function BookingDetailsPage() {
               <CardTitle className="text-xl">{t('bookings:detailsTitle')}</CardTitle>
               <p className="mt-1 font-mono text-xs text-ink-muted">{booking.id}</p>
             </div>
-            <Badge variant={booking.status === 'CONFIRMED' ? 'success' : 'error'}>
-              {t(`common:status.${booking.status.toLowerCase()}`)}
-            </Badge>
+            <BookingStatusBadge status={booking.status} />
           </CardHeader>
 
           <CardContent className="grid grid-cols-1 gap-6 pt-6 md:grid-cols-2">
@@ -150,31 +141,12 @@ export default function BookingDetailsPage() {
         </Card>
       </div>
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('bookings:cancelDialog.title')}</DialogTitle>
-            <DialogDescription>
-              {t('bookings:cancelDialog.description', {
-                id: booking.id,
-                tickets: booking.tickets,
-              })}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
-              {t('common:actions.close')}
-            </Button>
-            <Button
-              variant="destructive"
-              loading={cancelMutation.isPending}
-              onClick={handleCancel}
-            >
-              {t('bookings:cancelDialog.confirm')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CancelBookingDialog
+        booking={confirmOpen ? booking : null}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={handleCancel}
+        loading={cancelMutation.isPending}
+      />
     </>
   );
 }

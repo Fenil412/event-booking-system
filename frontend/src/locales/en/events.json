@@ -78,6 +78,7 @@
     "dateTime": "Date & Time",
     "category": "Category",
     "ticketPrice": "Ticket Price",
+    "seatsAvailable": "Available Seats",
     "seatsLeft": "{{available}} of {{total}} seats left",
     "about": "About This Event",
     "bookingPanelTitle": "Reserve Your Seats",

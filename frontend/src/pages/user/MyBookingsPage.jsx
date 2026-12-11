@@ -1,21 +1,15 @@
-import { Search, Ticket } from 'lucide-react';
+import { LayoutGrid, List, Search, Ticket } from 'lucide-react';
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
+import BookingCard from '@/components/bookings/BookingCard.jsx';
+import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
+import CancelBookingDialog from '@/components/bookings/CancelBookingDialog.jsx';
 import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
-import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/Dialog.jsx';
 import { Input } from '@/components/ui/Input.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import {
@@ -37,6 +31,7 @@ export default function MyBookingsPage() {
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState('table');
   const [cancelTarget, setCancelTarget] = useState(null);
 
   const { data, isLoading } = useMyBookings({
@@ -108,6 +103,25 @@ export default function MyBookingsPage() {
             <option value="CONFIRMED">{t('bookings:filters.CONFIRMED')}</option>
             <option value="CANCELLED">{t('bookings:filters.CANCELLED')}</option>
           </select>
+
+          <div className="inline-flex rounded-xl border border-surface-border bg-surface-secondary p-1">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              aria-label="Table view"
+              className={`rounded-lg p-1.5 ${viewMode === 'table' ? 'bg-brand-indigo text-white' : 'text-ink-secondary'}`}
+            >
+              <List className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              aria-label="Card view"
+              className={`rounded-lg p-1.5 ${viewMode === 'cards' ? 'bg-brand-indigo text-white' : 'text-ink-secondary'}`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {isLoading ? (
@@ -123,6 +137,12 @@ export default function MyBookingsPage() {
               </Button>
             }
           />
+        ) : viewMode === 'cards' ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {bookings.map((b) => (
+              <BookingCard key={b.id} booking={b} onCancelRequest={setCancelTarget} />
+            ))}
+          </div>
         ) : (
           <TableWrapper>
             <Table>
@@ -158,9 +178,7 @@ export default function MyBookingsPage() {
                         {formatDateTime(b.bookedAt, language)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={b.status === 'CONFIRMED' ? 'success' : 'error'}>
-                          {t(`common:status.${b.status.toLowerCase()}`)}
-                        </Badge>
+                        <BookingStatusBadge status={b.status} />
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
@@ -197,33 +215,12 @@ export default function MyBookingsPage() {
         ) : null}
       </div>
 
-      <Dialog open={Boolean(cancelTarget)} onOpenChange={() => setCancelTarget(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('bookings:cancelDialog.title')}</DialogTitle>
-            <DialogDescription>
-              {cancelTarget
-                ? t('bookings:cancelDialog.description', {
-                    id: cancelTarget.id,
-                    tickets: cancelTarget.tickets,
-                  })
-                : ''}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCancelTarget(null)}>
-              {t('common:actions.close')}
-            </Button>
-            <Button
-              variant="destructive"
-              loading={cancelMutation.isPending}
-              onClick={handleConfirmCancel}
-            >
-              {t('bookings:cancelDialog.confirm')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CancelBookingDialog
+        booking={cancelTarget}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={handleConfirmCancel}
+        loading={cancelMutation.isPending}
+      />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { CalendarSearch } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -10,11 +10,13 @@ import EventSkeletonGrid from '@/components/events/EventSkeleton.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { useDebounce } from '@/hooks/useDebounce.js';
 import { useEventsList, useEventsSearch } from '@/hooks/useEvents.js';
+import useUiStore from '@/store/uiStore.js';
 
 export function ExploreEventsPage({ isSearchPage = false }) {
   const { t } = useTranslation(['events', 'common']);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [layout, setLayout] = useState('grid');
+  const layout = useUiStore((s) => s.eventsLayout);
+  const setLayout = useUiStore((s) => s.setEventsLayout);
 
   const filters = useMemo(
     () => ({

@@ -78,6 +78,7 @@
     "dateTime": "તારીખ અને સમય",
     "category": "શ્રેણી",
     "ticketPrice": "ટિકિટ કિંમત",
+    "seatsAvailable": "ઉપલબ્ધ સીટો",
     "seatsLeft": "{{total}} માંથી {{available}} સીટો બાકી",
     "about": "આ ઇવેન્ટ વિશે",
     "bookingPanelTitle": "તમારી સીટો આરક્ષિત કરો",

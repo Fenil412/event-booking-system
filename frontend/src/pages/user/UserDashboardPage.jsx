@@ -1,18 +1,19 @@
-import { formatDistanceToNow } from 'date-fns';
-import { Calendar, CheckCircle2, Clock, Ticket, XCircle } from 'lucide-react';
+import { Calendar, CheckCircle2, Ticket, XCircle } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { EmptyState, StatCard } from '@/components/common/EmptyState.jsx';
-import Badge from '@/components/ui/Badge.jsx';
+import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
+import { EmptyState } from '@/components/common/EmptyState.jsx';
+import DashboardStatsGrid from '@/components/dashboard/DashboardStatsGrid.jsx';
+import UpcomingCountdownCard from '@/components/dashboard/UpcomingCountdownCard.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { useMyBookings } from '@/hooks/useBookings.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
-import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
+import { formatCurrency, formatNumber } from '@/utils/formatters.js';
 
 const BookingStatusDonutChart = lazy(() =>
   import('@/components/charts/AnalyticsCharts.jsx').then((m) => ({
@@ -61,32 +62,34 @@ export default function UserDashboardPage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard
-              title={t('dashboard:user.totalBookings')}
-              value={formatNumber(totalCount, language)}
-              icon={Ticket}
-              accent="indigo"
-            />
-            <StatCard
-              title={t('dashboard:user.upcomingBookings')}
-              value={formatNumber(upcomingConfirmed.length, language)}
-              icon={Calendar}
-              accent="cyan"
-            />
-            <StatCard
-              title={t('dashboard:user.confirmedBookings')}
-              value={formatNumber(confirmed.length, language)}
-              icon={CheckCircle2}
-              accent="emerald"
-            />
-            <StatCard
-              title={t('dashboard:user.cancelledBookings')}
-              value={formatNumber(cancelled.length, language)}
-              icon={XCircle}
-              accent="rose"
-            />
-          </div>
+          <DashboardStatsGrid
+            items={[
+              {
+                title: t('dashboard:user.totalBookings'),
+                value: formatNumber(totalCount, language),
+                icon: Ticket,
+                accent: 'indigo',
+              },
+              {
+                title: t('dashboard:user.upcomingBookings'),
+                value: formatNumber(upcomingConfirmed.length, language),
+                icon: Calendar,
+                accent: 'cyan',
+              },
+              {
+                title: t('dashboard:user.confirmedBookings'),
+                value: formatNumber(confirmed.length, language),
+                icon: CheckCircle2,
+                accent: 'emerald',
+              },
+              {
+                title: t('dashboard:user.cancelledBookings'),
+                value: formatNumber(cancelled.length, language),
+                icon: XCircle,
+                accent: 'rose',
+              },
+            ]}
+          />
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -120,31 +123,7 @@ export default function UserDashboardPage() {
               ) : (
                 <div className="space-y-3">
                   {upcomingConfirmed.slice(0, 4).map((b) => (
-                    <Link
-                      key={b.id}
-                      to={`/dashboard/bookings/${b.id}`}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-border bg-surface-secondary p-4 transition-colors hover:border-brand-indigo/40"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-ink-primary">
-                          {b.event?.name}
-                        </p>
-                        <p className="mt-1 text-xs text-ink-secondary">
-                          {formatDateTime(b.event?.date, language)} · {b.event?.venue}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="info">
-                          <Clock className="h-3 w-3" />
-                          {t('dashboard:user.startsIn', {
-                            time: formatDistanceToNow(new Date(b.event.date)),
-                          })}
-                        </Badge>
-                        <span className="text-sm font-bold text-ink-primary">
-                          {formatCurrency(b.totalPrice, language)}
-                        </span>
-                      </div>
-                    </Link>
+                    <UpcomingCountdownCard key={b.id} booking={b} />
                   ))}
                 </div>
               )}
@@ -176,9 +155,7 @@ export default function UserDashboardPage() {
                       <p className="text-xs font-mono text-ink-muted">{b.id}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Badge variant={b.status === 'CONFIRMED' ? 'success' : 'error'}>
-                        {t(`common:status.${b.status.toLowerCase()}`)}
-                      </Badge>
+                      <BookingStatusBadge status={b.status} />
                       <span className="text-sm font-semibold">
                         {formatCurrency(b.totalPrice, language)}
                       </span>

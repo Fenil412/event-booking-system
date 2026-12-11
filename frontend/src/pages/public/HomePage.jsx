@@ -360,7 +360,7 @@ export default function HomePage() {
                 <p className="mt-3 text-2xl font-bold text-ink-primary">
                   {formatNumber(totalSeatsAvailable, language)}
                 </p>
-                <p className="text-xs text-ink-secondary">{t('events:details.ticketPrice')}</p>
+                <p className="text-xs text-ink-secondary">{t('events:details.seatsAvailable')}</p>
               </div>
             </div>
           </div>

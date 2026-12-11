@@ -78,6 +78,7 @@
     "dateTime": "तिथि और समय",
     "category": "श्रेणी",
     "ticketPrice": "टिकट मूल्य",
+    "seatsAvailable": "उपलब्ध सीटें",
     "seatsLeft": "{{total}} में से {{available}} सीटें शेष",
     "about": "इस इवेंट के बारे में",
     "bookingPanelTitle": "अपनी सीटें आरक्षित करें",

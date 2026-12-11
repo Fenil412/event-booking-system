@@ -15,17 +15,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
+import BookingConfirmDialog from '@/components/bookings/BookingConfirmDialog.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/Dialog.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { useBookTickets } from '@/hooks/useBookings.js';
@@ -296,36 +289,15 @@ export default function EventDetailsPage() {
         </div>
       </div>
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('events:details.confirmTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('events:details.confirmDesc', { tickets, eventName: event.name })}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="rounded-xl border border-surface-border bg-surface-secondary p-4 text-sm">
-            <div className="flex justify-between">
-              <span className="text-ink-secondary">{t('events:details.quantity')}</span>
-              <span className="font-semibold">{tickets}</span>
-            </div>
-            <div className="mt-2 flex justify-between">
-              <span className="text-ink-secondary">{t('events:details.totalPreview')}</span>
-              <span className="font-bold text-brand-indigo">
-                {formatCurrency(previewTotal, language)}
-              </span>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
-              {t('common:actions.cancel')}
-            </Button>
-            <Button loading={bookMutation.isPending} onClick={handleBookConfirm}>
-              {t('common:actions.confirm')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <BookingConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        eventName={event.name}
+        tickets={tickets}
+        previewTotal={previewTotal}
+        loading={bookMutation.isPending}
+        onConfirm={handleBookConfirm}
+      />
     </>
   );
 }
