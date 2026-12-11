@@ -29,6 +29,10 @@ Production-quality REST API backend built with **Node.js (ES Modules)**, **Expre
   - Admin user directory (`GET /api/admin/users`, `GET /api/admin/users/:id`) with pagination, search, filtering, and sorting
   - Super Admin user/role governance (`POST /api/admin/users`, `PATCH /api/admin/users/:id/status`, `PATCH /api/admin/users/:id/role`) with self-lockout prevention, refresh token revocation on deactivation, and atomic `AuditLog` entries
 
+- **Phase 5 — Event CRUD & Search APIs**
+  - Event management (`POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats`) restricted to `ADMIN` and `SUPER_ADMIN` with unique `eventCode`, future date check, `Decimal(12, 2)` pricing, seat invariants, and booking-safe deletion
+  - Public browsing & search (`GET /api/events`, `GET /api/events/search`, `GET /api/events/:id`) supporting filtering by `q`, `name`, `venue`, `category`, date range, price range, pagination, and sorting
+
 ## Connecting Supabase via Prisma ORM
 
 Set your Supabase PostgreSQL URLs in `backend/.env`:
