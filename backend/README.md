@@ -24,6 +24,11 @@ Production-quality REST API backend built with **Node.js (ES Modules)**, **Expre
   - Database-verified `authenticate` and RBAC `authorize` middlewares (`src/middlewares/authenticate.js`, `src/middlewares/authorize.js`)
   - Auth endpoints: `GET /api/auth/csrf-token`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`
 
+- **Phase 4 — User & Role Management**
+  - Profile management (`GET /api/users/me`, `PUT /api/users/me`) rejecting forbidden fields (`role`, `isActive`) and duplicate emails
+  - Admin user directory (`GET /api/admin/users`, `GET /api/admin/users/:id`) with pagination, search, filtering, and sorting
+  - Super Admin user/role governance (`POST /api/admin/users`, `PATCH /api/admin/users/:id/status`, `PATCH /api/admin/users/:id/role`) with self-lockout prevention, refresh token revocation on deactivation, and atomic `AuditLog` entries
+
 ## Connecting Supabase via Prisma ORM
 
 Set your Supabase PostgreSQL URLs in `backend/.env`:

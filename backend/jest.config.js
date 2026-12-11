@@ -4,5 +4,6 @@ export default {
   testMatch: ['**/tests/**/*.test.js'],
   collectCoverageFrom: ['src/**/*.js', '!src/server.js'],
   coverageDirectory: 'coverage',
+  maxWorkers: 1,
   verbose: true,
 };

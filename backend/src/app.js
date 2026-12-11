@@ -11,6 +11,7 @@ import errorHandler from './middlewares/errorHandler.js';
 import notFound from './middlewares/notFound.js';
 import { apiRateLimiter } from './middlewares/rateLimiter.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import { adminUserRouter, userRouter } from './modules/users/users.routes.js';
 import ApiResponse from './utils/ApiResponse.js';
 import asyncHandler from './utils/asyncHandler.js';
 
@@ -75,6 +76,8 @@ app.use('/api', (req, res, next) => {
   csrfProtection(req, res, next);
 });
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRouter);
+app.use('/api/admin/users', adminUserRouter);
 
 app.get(
   '/api/health',
