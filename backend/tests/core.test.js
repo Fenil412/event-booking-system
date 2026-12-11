@@ -64,6 +64,31 @@ describe('Phase 1: Config & Utility Modules', () => {
         })
       ).toThrow(/Invalid environment configuration/);
     });
+
+    it('rejects identical access/refresh secrets and insecure production or SameSite=none cookies', () => {
+      expect(() =>
+        loadEnv({
+          ...validTestEnv,
+          JWT_REFRESH_SECRET: validTestEnv.JWT_ACCESS_SECRET,
+        })
+      ).toThrow(/must be distinct/);
+
+      expect(() =>
+        loadEnv({
+          ...validTestEnv,
+          COOKIE_SAME_SITE: 'none',
+          COOKIE_SECURE: 'false',
+        })
+      ).toThrow(/COOKIE_SECURE must be true/);
+
+      expect(() =>
+        loadEnv({
+          ...validTestEnv,
+          NODE_ENV: 'production',
+          COOKIE_SECURE: 'false',
+        })
+      ).toThrow(/COOKIE_SECURE must be true in production/);
+    });
   });
 
   describe('ApiError & ApiResponse', () => {

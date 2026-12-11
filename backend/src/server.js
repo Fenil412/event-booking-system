@@ -15,6 +15,11 @@ async function startServer() {
         `Event Ticket Booking API listening on port ${env.PORT}`
       );
     });
+
+    server.on('error', (error) => {
+      logger.fatal({ err: error, port: env.PORT }, 'HTTP server error');
+      process.exit(1);
+    });
   } catch (error) {
     logger.fatal({ err: error }, 'Failed to start server');
     process.exit(1);

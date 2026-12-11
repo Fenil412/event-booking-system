@@ -75,6 +75,24 @@ function loadEnv(rawEnv = process.env) {
 
   const data = parsed.data;
 
+  if (data.JWT_ACCESS_SECRET === data.JWT_REFRESH_SECRET) {
+    throw new Error(
+      'Invalid environment configuration: JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be distinct'
+    );
+  }
+
+  if (data.COOKIE_SAME_SITE === 'none' && !data.COOKIE_SECURE) {
+    throw new Error(
+      'Invalid environment configuration: COOKIE_SECURE must be true when COOKIE_SAME_SITE is none'
+    );
+  }
+
+  if (data.NODE_ENV === 'production' && !data.COOKIE_SECURE) {
+    throw new Error(
+      'Invalid environment configuration: COOKIE_SECURE must be true in production'
+    );
+  }
+
   const allowedOrigins = data.CORS_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);

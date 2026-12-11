@@ -58,7 +58,10 @@ app.use(
 
     if (requestOrigin && serverHost) {
       try {
-        isSameOrigin = new URL(requestOrigin).host === serverHost;
+        const parsedOrigin = new URL(requestOrigin);
+        isSameOrigin =
+          parsedOrigin.host === serverHost &&
+          parsedOrigin.protocol === `${req.protocol}:`;
       } catch {
         isSameOrigin = false;
       }
@@ -166,7 +169,14 @@ app.get(
       database = await checkDatabaseHealth();
     } catch (error) {
       logger.warn({ err: error }, 'Database health check failed');
-      database = { status: 'disconnected', supabaseConfigured: Boolean(env.SUPABASE_URL) };
+      database = {
+        status: 'disconnected',
+        orm: 'prisma',
+        supabaseHosted: Boolean(
+          env.DATABASE_URL.includes('supabase.co') ||
+            env.DATABASE_URL.includes('supabase.com')
+        ),
+      };
     }
 
     const response = new ApiResponse(200, 'Service is healthy', {

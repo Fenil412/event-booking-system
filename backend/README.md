@@ -89,9 +89,10 @@ cd backend
 npm install
 ```
 
-### 2. Configure Environment Variables
+### 2. Configure Environment Variables & `.gitignore`
 
 All backend configuration is loaded strictly from `backend/.env` (with zero hardcoded defaults in application code).
+Both root `.gitignore` and `backend/.gitignore` ignore `.env`, `.env.*` (except `.env.example`), `node_modules/`, `coverage/`, `logs/`, `*.log`, `*.pem`, `*.key`, `*.crt`, `certs/`, `.vscode/`, and `.idea/` so secrets, TLS keys, and build artifacts are never committed.
 
 ```powershell
 cp .env.example .env
@@ -101,8 +102,9 @@ Update `backend/.env` with your values:
 - `DATABASE_URL`: Supabase Transaction Pooler URI (port `6543`, `?pgbouncer=true`)
 - `DIRECT_URL`: Supabase Direct / Session URI (port `5432`, used by Prisma migrations)
 - `TEST_DATABASE_URL`: Dedicated local/test PostgreSQL database URI (never point tests at production)
-- `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET`: Strong secrets (minimum 32 characters)
-- `CORS_ORIGIN`: Comma-separated allowed origins (e.g., `http://localhost:5173`)
+- `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET`: Strong, **distinct** secrets (minimum 32 characters each)
+- `CORS_ORIGIN`: Comma-separated allowed frontend origins (e.g., `http://localhost:5173`) — same-origin Swagger UI requests are also permitted automatically
+- `COOKIE_SECURE` & `COOKIE_SAME_SITE`: In production (`NODE_ENV=production`) or when `COOKIE_SAME_SITE=none`, `COOKIE_SECURE=true` is enforced at startup
 - `PORT`: Server port (e.g., `3000` or `4000` if port `3000` is occupied locally)
 - `SEED_SUPER_ADMIN_*`: Initial `SUPER_ADMIN` credentials used only by `prisma/seed.js`
 
@@ -190,7 +192,7 @@ npm test
 npm run test:coverage
 ```
 
-- **Latest verified run:** **17 test suites, 80/80 tests passing** against the dedicated PostgreSQL test database (`TEST_DATABASE_URL`), covering unit validation, RBAC, JWT/refresh reuse detection, CSRF, rate limiting, concurrent booking/cancellation race conditions, security hardening, and OpenAPI docs.
+- **Latest verified run:** **17 test suites, 81/81 tests passing** against the dedicated PostgreSQL test database (`TEST_DATABASE_URL`), covering unit validation, RBAC, JWT/refresh reuse detection, CSRF, rate limiting, concurrent booking/cancellation race conditions, security hardening, and OpenAPI docs.
 
 ---
 
