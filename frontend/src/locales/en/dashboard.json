@@ -52,6 +52,14 @@
     "languageTitle": "Display Language",
     "languageDesc": "Choose your preferred interface language across all pages.",
     "securityTitle": "Session Security",
-    "securityDesc": "Authentication is protected by HTTP-only JWT cookies and CSRF token verification."
+    "securityDesc": "Authentication is protected by HTTP-only JWT cookies and CSRF token verification.",
+    "visualTitle": "Visual Experience & Motion",
+    "visualDesc": "Toggle optional interactive effects. Respects OS reduced-motion preferences automatically.",
+    "cursorTitle": "Interactive Desktop Cursor",
+    "cursorDesc": "Smooth trailing focus halo on buttons, links, cards, and media (desktop only).",
+    "hidePointerTitle": "Hide Native Pointer",
+    "hidePointerDesc": "Show only the custom desktop cursor on interactive elements while preserving native text I-beams in inputs.",
+    "snowfallTitle": "Ambient Homepage Snowfall",
+    "snowfallDesc": "Subtle decorative snow particles behind the homepage hero section."
   }
 }

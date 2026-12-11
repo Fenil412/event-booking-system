@@ -125,5 +125,51 @@
     "dateFuture": "Event date must be in the future",
     "priceInvalid": "Enter a valid non-negative price (up to 2 decimals)",
     "seatsInvalid": "Seat count must be a non-negative integer"
+  },
+  "moods": {
+    "badge": "Curated Discovery",
+    "musicTitle": "Feel the Music",
+    "musicDesc": "Concerts, acoustic evenings, and live festivals.",
+    "learnTitle": "Learn Something New",
+    "learnDesc": "Hands-on bootcamps, coding labs, and masterclasses.",
+    "networkTitle": "Build Your Network",
+    "networkDesc": "Founders summits, SaaS forums, and leadership mixers.",
+    "sportsTitle": "Experience Sports",
+    "sportsDesc": "Floodlit stadium nights, marathons, and championships.",
+    "artTitle": "Discover Stage & Art",
+    "artDesc": "Contemporary drama, heritage theatre, and live ensembles.",
+    "peopleTitle": "Meet New People",
+    "peopleDesc": "Standup specials, symphonies, and curated experiences."
+  },
+  "discover": {
+    "allCategories": "All Categories",
+    "venuePlaceholder": "City or venue (e.g. Mumbai)",
+    "anyBudget": "Any Budget",
+    "under1k": "Under ₹1,000",
+    "under2500": "Under ₹2,500",
+    "under5k": "Under ₹5,000",
+    "ctaButton": "Discover Events"
+  },
+  "journey": {
+    "badge": "Live Transactional Flow",
+    "step1Title": "Discover an Event",
+    "step1Desc": "Filter by category, city venue, date range, and ticket budget.",
+    "step2Title": "Select Your Tickets",
+    "step2Desc": "Choose seat quantity with instant Decimal-exact INR previews.",
+    "step3Title": "Confirm Atomically",
+    "step3Desc": "PostgreSQL row-level locking reserves seats with zero overbooking.",
+    "step4Title": "Enjoy & Manage",
+    "step4Desc": "Access your pass anytime or cancel pre-event to restore seats."
+  },
+  "faq": {
+    "badge": "Support & Trust",
+    "q1": "How does Velora prevent double-booking on popular events?",
+    "a1": "Every booking runs inside an ACID PostgreSQL transaction using row-level locks (SELECT ... FOR UPDATE) and conditional seat checks so simultaneous buyers can never exceed available capacity.",
+    "q2": "Can I cancel my booking if my plans change?",
+    "a2": "Yes. Confirmed bookings can be cancelled anytime before the event start timestamp from My Bookings or Booking Details, restoring seats atomically back to inventory.",
+    "q3": "How is my account session secured?",
+    "a3": "Authentication uses short-lived HTTP-only JWT cookies, SHA-256 hashed refresh token rotation with reuse detection, and double-submit X-CSRF-Token validation—zero tokens are stored in localStorage.",
+    "q4": "Are final ticket prices verified on the server?",
+    "a4": "Yes. Frontend previews use decimal.js for display only; the authoritative ticket price and total are locked and calculated inside the backend database transaction."
   }
 }

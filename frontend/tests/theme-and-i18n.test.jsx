@@ -9,6 +9,24 @@ import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
 import { ThemeProvider } from '@/context/ThemeContext.jsx';
 import i18n from '@/i18n.js';
+import enCommon from '@/locales/en/common.json';
+import hiCommon from '@/locales/hi/common.json';
+import guCommon from '@/locales/gu/common.json';
+import enAuth from '@/locales/en/auth.json';
+import hiAuth from '@/locales/hi/auth.json';
+import guAuth from '@/locales/gu/auth.json';
+import enEvents from '@/locales/en/events.json';
+import hiEvents from '@/locales/hi/events.json';
+import guEvents from '@/locales/gu/events.json';
+import enBookings from '@/locales/en/bookings.json';
+import hiBookings from '@/locales/hi/bookings.json';
+import guBookings from '@/locales/gu/bookings.json';
+import enDashboard from '@/locales/en/dashboard.json';
+import hiDashboard from '@/locales/hi/dashboard.json';
+import guDashboard from '@/locales/gu/dashboard.json';
+import enAdmin from '@/locales/en/admin.json';
+import hiAdmin from '@/locales/hi/admin.json';
+import guAdmin from '@/locales/gu/admin.json';
 import SettingsPage from '@/pages/user/SettingsPage.jsx';
 import { LANGUAGE_STORAGE_KEY, THEME_STORAGE_KEY } from '@/utils/constants.js';
 import { calculatePreviewTotal, formatCurrency, formatDate } from '@/utils/formatters.js';
@@ -160,6 +178,34 @@ describe('Theme & Localization System', () => {
       expect(screen.getByTestId('custom-cursor-pill')).toBeInTheDocument();
     } finally {
       window.matchMedia = origMatchMedia;
+    }
+  });
+
+  it('maintains 100% key parity across English, Hindi, and Gujarati locale namespaces', () => {
+    const collectKeys = (obj, prefix = '') =>
+      Object.entries(obj).flatMap(([key, value]) => {
+        const nextKey = prefix ? `${prefix}.${key}` : key;
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          return collectKeys(value, nextKey);
+        }
+        return [nextKey];
+      });
+
+    const bundles = [
+      ['common', enCommon, hiCommon, guCommon],
+      ['auth', enAuth, hiAuth, guAuth],
+      ['events', enEvents, hiEvents, guEvents],
+      ['bookings', enBookings, hiBookings, guBookings],
+      ['dashboard', enDashboard, hiDashboard, guDashboard],
+      ['admin', enAdmin, hiAdmin, guAdmin],
+    ];
+
+    for (const [ns, en, hi, gu] of bundles) {
+      const enKeys = collectKeys(en).sort();
+      const hiKeys = collectKeys(hi).sort();
+      const guKeys = collectKeys(gu).sort();
+      expect(hiKeys, `Hindi missing/extra keys in ${ns}`).toEqual(enKeys);
+      expect(guKeys, `Gujarati missing/extra keys in ${ns}`).toEqual(enKeys);
     }
   });
 });

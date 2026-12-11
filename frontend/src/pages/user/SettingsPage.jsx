@@ -54,18 +54,18 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-brand-indigo" aria-hidden="true" />
-              <span>Visual Experience &amp; Motion</span>
+              <span>{t('dashboard:settings.visualTitle')}</span>
             </CardTitle>
-            <CardDescription>
-              Toggle optional interactive effects. Respects OS reduced-motion preferences automatically.
-            </CardDescription>
+            <CardDescription>{t('dashboard:settings.visualDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between gap-4 rounded-xl border border-surface-border bg-surface-secondary px-4 py-3">
               <div>
-                <p className="text-sm font-medium text-ink-primary">Interactive Desktop Cursor</p>
+                <p className="text-sm font-medium text-ink-primary">
+                  {t('dashboard:settings.cursorTitle')}
+                </p>
                 <p className="text-xs text-ink-secondary">
-                  Smooth trailing focus halo on buttons, links, cards, and media (desktop only).
+                  {t('dashboard:settings.cursorDesc')}
                 </p>
               </div>
               <Switch
@@ -77,9 +77,11 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between gap-4 rounded-xl border border-surface-border bg-surface-secondary px-4 py-3">
               <div>
-                <p className="text-sm font-medium text-ink-primary">Hide Native Pointer</p>
+                <p className="text-sm font-medium text-ink-primary">
+                  {t('dashboard:settings.hidePointerTitle')}
+                </p>
                 <p className="text-xs text-ink-secondary">
-                  Show only the custom desktop cursor on interactive elements while preserving native text I-beams in inputs.
+                  {t('dashboard:settings.hidePointerDesc')}
                 </p>
               </div>
               <Switch
@@ -92,9 +94,11 @@ export default function SettingsPage() {
 
             <div className="flex items-center justify-between gap-4 rounded-xl border border-surface-border bg-surface-secondary px-4 py-3">
               <div>
-                <p className="text-sm font-medium text-ink-primary">Ambient Homepage Snowfall</p>
+                <p className="text-sm font-medium text-ink-primary">
+                  {t('dashboard:settings.snowfallTitle')}
+                </p>
                 <p className="text-xs text-ink-secondary">
-                  Subtle decorative snow particles behind the homepage hero section.
+                  {t('dashboard:settings.snowfallDesc')}
                 </p>
               </div>
               <Switch

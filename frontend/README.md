@@ -14,17 +14,17 @@ frontend/
 │   ├── api/                        # Axios instance (HTTP-only cookies, CSRF, refresh) & resource APIs (FormData image upload)
 │   ├── assets/icons/               # Vector BrandLogo emblem
 │   ├── components/
-│   │   ├── admin/                  # AddSeatsDialog, DeleteEventDialog, BookingDetailsModal (with cover art), UserDetailsDialog
-│   │   ├── animations/             # MagicEffects (AnimatedGradientText, ShimmerButton, SpotlightBackground, MarqueeStrip, Card3D, RevealBlock)
-│   │   ├── bookings/               # BookingCard (cover art), BookingStatusBadge, BookingConfirmDialog, CancelBookingDialog
+│   │   ├── admin/                  # AddSeatsDialog, DeleteEventDialog, BookingDetailsModal (with 3D pass), UserDetailsDialog
+│   │   ├── animations/             # MagicEffects (AnimatedGradientText, ShimmerButton, SpotlightBackground, MarqueeStrip, Card3D, RevealBlock, ScrollReveal), BackgroundEffects (AuroraBeamsBackground, FloatingGeometricShapes, FestiveSnowfall, AnimatedCounter), SplineTicketShowcase
+│   │   ├── bookings/               # BookingCard, DigitalTicketPass (3D holographic pass), BookingStatusBadge, BookingConfirmDialog, CancelBookingDialog
 │   │   ├── charts/                 # AnalyticsCharts (Bar, Area, Donut), IndiaRevenueMap (clickable SVG map), Isometric3DChart (3D pillars), AdvancedAnalyticsCharts (Radar, Composed, Scatter, Radial, Treemap)
-│   │   ├── common/                 # ThemeSwitcher, LanguageSwitcher, CommandMenu (Ctrl+K), Pagination, StatCard, EmptyState, ErrorBoundary
+│   │   ├── common/                 # ThemeSwitcher, LanguageSwitcher, CustomCursor, LordIcon, CopyButton, CommandMenu (Ctrl+K), Pagination, StatCard, EmptyState, ErrorState, ErrorBoundary
 │   │   ├── dashboard/              # DashboardStatsGrid, UpcomingCountdownCard
-│   │   ├── events/                 # EventCard (Cloudinary imageUrl + fallback), EventFilters, EventSkeleton
+│   │   ├── events/                 # EventCard (Cloudinary imageUrl + fallback), HomeSections (Moods, Discovery, Trending Carousel, CityHubDiscoverySection, Journey, FAQ), EventFilters, EventSkeleton
 │   │   ├── forms/                  # FormField, PasswordInput, EventForm (Date/Time split + Cloudinary image upload/preview)
 │   │   ├── layout/                 # Footer
-│   │   ├── navigation/             # Responsive sticky Navbar with role-aware links & mobile drawer
-│   │   └── ui/                     # Accessible Radix/shadcn-style primitives (Avatar, Badge, Button, Card, Dialog, DropdownMenu, Input, Popover, Select, Skeleton, Switch, Table, Tabs, Tooltip)
+│   │   ├── navigation/             # Responsive sticky Navbar with role-aware links, live upcoming count badge & mobile drawer
+│   │   └── ui/                     # Accessible Radix/shadcn-style primitives, SelectInput, Shimmer Skeletons (StatGridSkeleton, TableSkeleton, ChartSkeleton), & LibraryShowcasePrimitives (RetroPixelBadge, SmoothSegmentedControl, GlassyCallout)
 │   ├── context/                    # AuthContext, ThemeContext
 │   ├── hooks/                      # useAuth, useTheme, useLanguage, useDebounce, useEvents, useBookings
 │   ├── layouts/                    # PublicLayout, DashboardLayout, AdminLayout
@@ -104,5 +104,6 @@ Lazy-loaded on `/admin` and `/admin/revenue` using real `GET /api/admin/dashboar
 
 ## Verification & Bundle Audit Summary
 
-- **Automated Tests (`npm test`):** **4 test files, 15/15 tests passing** (`theme-and-i18n`, `auth-and-routes`, `events-and-booking`, `admin-and-mobile`).
-- **Production Build (`npm run build`):** Route-level `React.lazy` + `Suspense` splitting with vendor chunking (`react-vendor`, `query-vendor`, `motion-vendor`, `charts-vendor`, `i18n-vendor`, `ui-vendor`) and Gzip + Brotli precompression via `vite-plugin-compression`.
+- **Automated Frontend Tests (`npm test`):** **4 test files, 21/21 tests passing** (`theme-and-i18n` including full EN/HI/GU key parity & `(any-pointer: fine)` cursor detection, `auth-and-routes`, `events-and-booking`, `admin-and-mobile`).
+- **Automated Backend Tests (`npm test -- --runInBand`):** **17 test suites, 83/83 tests passing** across unit, integration, concurrency, RBAC, security, and Swagger suites.
+- **Production Build (`npm run build`):** Route-level `React.lazy` + `Suspense` splitting (`AnimatePresence mode="wait"` route transitions) with vendor chunking (`react-vendor`, `query-vendor`, `motion-vendor`, `charts-vendor`, `spline-vendor`, `fx-vendor`, `i18n-vendor`, `ui-vendor`) and Gzip + Brotli precompression via `vite-plugin-compression`.

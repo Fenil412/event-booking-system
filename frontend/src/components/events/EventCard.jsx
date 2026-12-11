@@ -127,7 +127,7 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
               </Badge>
             ) : isLowSeats ? (
               <Badge variant="warning" className="bg-black/60 text-amber-200 backdrop-blur-md">
-                Selling Fast
+                {t('common:status.sellingFast')}
               </Badge>
             ) : null}
           </div>

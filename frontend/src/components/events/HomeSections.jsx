@@ -36,8 +36,10 @@ import { cn } from '@/utils/cn.js';
 const MOODS = [
   {
     id: 'music',
-    title: 'Feel the Music',
-    subtitle: 'Concerts, acoustic evenings, and live festivals.',
+    titleKey: 'moods.musicTitle',
+    titleDefault: 'Feel the Music',
+    descKey: 'moods.musicDesc',
+    descDefault: 'Concerts, acoustic evenings, and live festivals.',
     category: 'Music',
     icon: Music,
     gradient: 'from-indigo-500/15 via-violet-500/10 to-transparent',
@@ -45,8 +47,10 @@ const MOODS = [
   },
   {
     id: 'learn',
-    title: 'Learn Something New',
-    subtitle: 'Hands-on bootcamps, coding labs, and masterclasses.',
+    titleKey: 'moods.learnTitle',
+    titleDefault: 'Learn Something New',
+    descKey: 'moods.learnDesc',
+    descDefault: 'Hands-on bootcamps, coding labs, and masterclasses.',
     category: 'Workshops',
     icon: Cpu,
     gradient: 'from-cyan-500/15 via-blue-500/10 to-transparent',
@@ -54,8 +58,10 @@ const MOODS = [
   },
   {
     id: 'network',
-    title: 'Build Your Network',
-    subtitle: 'Founders summits, SaaS forums, and leadership mixers.',
+    titleKey: 'moods.networkTitle',
+    titleDefault: 'Build Your Network',
+    descKey: 'moods.networkDesc',
+    descDefault: 'Founders summits, SaaS forums, and leadership mixers.',
     category: 'Business',
     icon: Handshake,
     gradient: 'from-violet-500/15 via-fuchsia-500/10 to-transparent',
@@ -63,8 +69,10 @@ const MOODS = [
   },
   {
     id: 'sports',
-    title: 'Experience Sports',
-    subtitle: 'Floodlit stadium nights, marathons, and championships.',
+    titleKey: 'moods.sportsTitle',
+    titleDefault: 'Experience Sports',
+    descKey: 'moods.sportsDesc',
+    descDefault: 'Floodlit stadium nights, marathons, and championships.',
     category: 'Sports',
     icon: Trophy,
     gradient: 'from-emerald-500/15 via-teal-500/10 to-transparent',
@@ -72,8 +80,10 @@ const MOODS = [
   },
   {
     id: 'art',
-    title: 'Discover Stage & Art',
-    subtitle: 'Contemporary drama, heritage theatre, and live ensembles.',
+    titleKey: 'moods.artTitle',
+    titleDefault: 'Discover Stage & Art',
+    descKey: 'moods.artDesc',
+    descDefault: 'Contemporary drama, heritage theatre, and live ensembles.',
     category: 'Theatre',
     icon: Palette,
     gradient: 'from-amber-500/15 via-orange-500/10 to-transparent',
@@ -81,8 +91,10 @@ const MOODS = [
   },
   {
     id: 'people',
-    title: 'Meet New People',
-    subtitle: 'Standup specials, symphonies, and curated experiences.',
+    titleKey: 'moods.peopleTitle',
+    titleDefault: 'Meet New People',
+    descKey: 'moods.peopleDesc',
+    descDefault: 'Standup specials, symphonies, and curated experiences.',
     category: 'Entertainment',
     icon: Sparkles,
     gradient: 'from-rose-500/15 via-pink-500/10 to-transparent',
@@ -93,46 +105,66 @@ const MOODS = [
 const JOURNEY_STEPS = [
   {
     num: '01',
-    title: 'Discover an Event',
-    desc: 'Filter by category, city venue, date range, and ticket budget.',
+    titleKey: 'journey.step1Title',
+    titleDefault: 'Discover an Event',
+    descKey: 'journey.step1Desc',
+    descDefault: 'Filter by category, city venue, date range, and ticket budget.',
     icon: Compass,
   },
   {
     num: '02',
-    title: 'Select Your Tickets',
-    desc: 'Choose seat quantity with instant Decimal-exact INR previews.',
+    titleKey: 'journey.step2Title',
+    titleDefault: 'Select Your Tickets',
+    descKey: 'journey.step2Desc',
+    descDefault: 'Choose seat quantity with instant Decimal-exact INR previews.',
     icon: Ticket,
   },
   {
     num: '03',
-    title: 'Confirm Atomically',
-    desc: 'PostgreSQL row-level locking reserves seats with zero overbooking.',
+    titleKey: 'journey.step3Title',
+    titleDefault: 'Confirm Atomically',
+    descKey: 'journey.step3Desc',
+    descDefault: 'PostgreSQL row-level locking reserves seats with zero overbooking.',
     icon: Flame,
   },
   {
     num: '04',
-    title: 'Enjoy & Manage',
-    desc: 'Access your pass anytime or cancel pre-event to restore seats.',
+    titleKey: 'journey.step4Title',
+    titleDefault: 'Enjoy & Manage',
+    descKey: 'journey.step4Desc',
+    descDefault: 'Access your pass anytime or cancel pre-event to restore seats.',
     icon: Sparkles,
   },
 ];
 
 const FAQS = [
   {
-    q: 'How does Velora prevent double-booking on popular events?',
-    a: 'Every booking runs inside an ACID PostgreSQL transaction using row-level locks (`SELECT ... FOR UPDATE`) and conditional seat checks so simultaneous buyers can never exceed available capacity.',
+    qKey: 'faq.q1',
+    qDefault: 'How does Velora prevent double-booking on popular events?',
+    aKey: 'faq.a1',
+    aDefault:
+      'Every booking runs inside an ACID PostgreSQL transaction using row-level locks (SELECT ... FOR UPDATE) and conditional seat checks so simultaneous buyers can never exceed available capacity.',
   },
   {
-    q: 'Can I cancel my booking if my plans change?',
-    a: 'Yes. Confirmed bookings can be cancelled anytime before the event start timestamp from My Bookings or Booking Details, restoring seats atomically back to inventory.',
+    qKey: 'faq.q2',
+    qDefault: 'Can I cancel my booking if my plans change?',
+    aKey: 'faq.a2',
+    aDefault:
+      'Yes. Confirmed bookings can be cancelled anytime before the event start timestamp from My Bookings or Booking Details, restoring seats atomically back to inventory.',
   },
   {
-    q: 'How is my account session secured?',
-    a: 'Authentication uses short-lived HTTP-only JWT cookies, SHA-256 hashed refresh token rotation with reuse detection, and double-submit `X-CSRF-Token` validation—zero tokens are stored in `localStorage`.',
+    qKey: 'faq.q3',
+    qDefault: 'How is my account session secured?',
+    aKey: 'faq.a3',
+    aDefault:
+      'Authentication uses short-lived HTTP-only JWT cookies, SHA-256 hashed refresh token rotation with reuse detection, and double-submit X-CSRF-Token validation—zero tokens are stored in localStorage.',
   },
   {
-    q: 'Are final ticket prices verified on the server?',
-    a: 'Yes. Frontend previews use `decimal.js` for display only; the authoritative ticket price and total are locked and calculated inside the backend database transaction.',
+    qKey: 'faq.q4',
+    qDefault: 'Are final ticket prices verified on the server?',
+    aKey: 'faq.a4',
+    aDefault:
+      'Yes. Frontend previews use decimal.js for display only; the authoritative ticket price and total are locked and calculated inside the backend database transaction.',
   },
 ];
 
@@ -144,7 +176,7 @@ export function ExploreByMoodSection() {
       <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <Badge variant="cyan" className="mb-2">
-            Curated Discovery
+            {t('moods.badge', { defaultValue: 'Curated Discovery' })}
           </Badge>
           <h2 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
             {t('sections.moodsTitle', { defaultValue: 'Explore by Mood' })}
@@ -185,10 +217,10 @@ export function ExploreByMoodSection() {
                     </div>
                     <div>
                       <h3 className="text-base font-semibold text-ink-primary transition-colors group-hover:text-brand-indigo">
-                        {mood.title}
+                        {t(mood.titleKey, { defaultValue: mood.titleDefault })}
                       </h3>
                       <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                        {mood.subtitle}
+                        {t(mood.descKey, { defaultValue: mood.descDefault })}
                       </p>
                     </div>
                   </div>
@@ -316,7 +348,7 @@ export function ExperienceDiscoverySection() {
             onChange={(e) => setCategory(e.target.value)}
             className="h-11"
           >
-            <option value="">All Categories</option>
+            <option value="">{t('discover.allCategories', { defaultValue: 'All Categories' })}</option>
             {EVENT_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {t(`categories.${cat}`, { defaultValue: cat })}
@@ -332,7 +364,9 @@ export function ExperienceDiscoverySection() {
             <Input
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
-              placeholder="City or venue (e.g. Mumbai)"
+              placeholder={t('discover.venuePlaceholder', {
+                defaultValue: 'City or venue (e.g. Mumbai)',
+              })}
               className="h-11 pl-9"
             />
           </div>
@@ -343,15 +377,15 @@ export function ExperienceDiscoverySection() {
             onChange={(e) => setMaxPrice(e.target.value)}
             className="h-11"
           >
-            <option value="">Any Budget</option>
-            <option value="1000">Under ₹1,000</option>
-            <option value="2500">Under ₹2,500</option>
-            <option value="5000">Under ₹5,000</option>
+            <option value="">{t('discover.anyBudget', { defaultValue: 'Any Budget' })}</option>
+            <option value="1000">{t('discover.under1k', { defaultValue: 'Under ₹1,000' })}</option>
+            <option value="2500">{t('discover.under2500', { defaultValue: 'Under ₹2,500' })}</option>
+            <option value="5000">{t('discover.under5k', { defaultValue: 'Under ₹5,000' })}</option>
           </SelectInput>
 
           <Button type="submit" size="lg" className="h-11">
             <Search className="h-4 w-4" aria-hidden="true" />
-            <span>Discover Events</span>
+            <span>{t('discover.ctaButton', { defaultValue: 'Discover Events' })}</span>
           </Button>
         </form>
       </Card>
@@ -368,7 +402,9 @@ export function EventJourneySection() {
         <h2 className="text-xl font-bold text-ink-primary sm:text-2xl">
           {t('sections.howTitle', { defaultValue: 'Your Event Journey' })}
         </h2>
-        <RetroPixelBadge>Live Transactional Flow</RetroPixelBadge>
+        <RetroPixelBadge>
+          {t('journey.badge', { defaultValue: 'Live Transactional Flow' })}
+        </RetroPixelBadge>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -383,8 +419,12 @@ export function EventJourneySection() {
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
-                <h3 className="text-sm font-semibold text-ink-primary">{step.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{step.desc}</p>
+                <h3 className="text-sm font-semibold text-ink-primary">
+                  {t(step.titleKey, { defaultValue: step.titleDefault })}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                  {t(step.descKey, { defaultValue: step.descDefault })}
+                </p>
               </div>
             </ScrollReveal>
           );
@@ -560,7 +600,7 @@ export function FaqAccordionSection() {
       <div className="mb-8 text-center">
         <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-secondary px-3 py-1 text-xs font-medium text-ink-secondary">
           <HelpCircle className="h-3.5 w-3.5 text-brand-indigo" aria-hidden="true" />
-          <span>Support &amp; Trust</span>
+          <span>{t('faq.badge', { defaultValue: 'Support & Trust' })}</span>
         </div>
         <h2 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
           {t('sections.faqTitle', { defaultValue: 'Frequently Asked Questions' })}
@@ -576,14 +616,14 @@ export function FaqAccordionSection() {
         {FAQS.map((item, idx) => {
           const open = openIndex === idx;
           return (
-            <Card key={item.q} className="overflow-hidden">
+            <Card key={item.qKey} className="overflow-hidden">
               <button
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpenIndex(open ? -1 : idx)}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ink-primary transition-colors hover:bg-surface-muted/50"
               >
-                <span>{item.q}</span>
+                <span>{t(item.qKey, { defaultValue: item.qDefault })}</span>
                 <ChevronDown
                   className={cn(
                     'h-4 w-4 shrink-0 text-ink-secondary transition-transform duration-200',
@@ -602,7 +642,7 @@ export function FaqAccordionSection() {
                     className="overflow-hidden"
                   >
                     <div className="border-t border-surface-border px-5 py-3.5 text-xs leading-relaxed text-ink-secondary">
-                      {item.a}
+                      {t(item.aKey, { defaultValue: item.aDefault })}
                     </div>
                   </motion.div>
                 ) : null}

@@ -51,6 +51,7 @@
     "confirmed": "Confirmed",
     "cancelled": "Cancelled",
     "soldOut": "Sold Out",
+    "sellingFast": "Selling Fast",
     "upcoming": "Upcoming",
     "past": "Ended"
   },

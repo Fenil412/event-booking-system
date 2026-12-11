@@ -4,7 +4,7 @@ import Navbar from '@/components/navigation/Navbar.jsx';
 
 export function PublicLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-surface-bg text-ink-primary">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-surface-bg text-ink-primary">
       <Navbar />
       <main className="flex-1">
         <Outlet />
