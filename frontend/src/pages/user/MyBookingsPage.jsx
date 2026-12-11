@@ -1,0 +1,229 @@
+import { Search, Ticket } from 'lucide-react';
+import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
+import { getApiErrorMessage } from '@/api/axiosInstance.js';
+import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+import Button from '@/components/ui/Button.jsx';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/Dialog.jsx';
+import { Input } from '@/components/ui/Input.jsx';
+import Skeleton from '@/components/ui/Skeleton.jsx';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  TableWrapper,
+} from '@/components/ui/Table.jsx';
+import { useCancelBooking, useMyBookings } from '@/hooks/useBookings.js';
+import { useLanguage } from '@/hooks/useLanguage.js';
+import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
+
+export default function MyBookingsPage() {
+  const { t } = useTranslation(['bookings', 'common']);
+  const { language } = useLanguage();
+  const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [search, setSearch] = useState('');
+  const [cancelTarget, setCancelTarget] = useState(null);
+
+  const { data, isLoading } = useMyBookings({
+    page,
+    limit: 10,
+    ...(statusFilter ? { status: statusFilter } : {}),
+  });
+
+  const cancelMutation = useCancelBooking();
+
+  const rawBookings = data?.bookings || [];
+  const pagination = data?.pagination;
+  const bookings = search.trim()
+    ? rawBookings.filter((b) => {
+        const q = search.trim().toLowerCase();
+        return (
+          b.id.toLowerCase().includes(q) ||
+          b.event?.name?.toLowerCase().includes(q) ||
+          b.event?.eventCode?.toLowerCase().includes(q)
+        );
+      })
+    : rawBookings;
+
+  const handleConfirmCancel = async () => {
+    if (!cancelTarget) return;
+    try {
+      await cancelMutation.mutateAsync(cancelTarget.id);
+      toast.success(t('bookings:messages.cancelSuccess'));
+      setCancelTarget(null);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('common:errors.generic')));
+    }
+  };
+
+  return (
+    <>
+      <Helmet>
+        <title>{`${t('bookings:title')} — ${t('common:brand')}`}</title>
+      </Helmet>
+
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+            {t('bookings:title')}
+          </h1>
+          <p className="mt-1.5 text-sm text-ink-secondary">{t('bookings:subtitle')}</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('bookings:filters.searchPlaceholder')}
+              className="pl-10"
+            />
+          </div>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="h-10 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-indigo"
+          >
+            <option value="">{t('bookings:filters.all')}</option>
+            <option value="CONFIRMED">{t('bookings:filters.CONFIRMED')}</option>
+            <option value="CANCELLED">{t('bookings:filters.CANCELLED')}</option>
+          </select>
+        </div>
+
+        {isLoading ? (
+          <Skeleton className="h-72 w-full" />
+        ) : bookings.length === 0 ? (
+          <EmptyState
+            icon={Ticket}
+            title={t('bookings:messages.emptyTitle')}
+            description={t('bookings:messages.emptyDesc')}
+            action={
+              <Button asChild>
+                <Link to="/events">{t('common:nav.explore')}</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <TableWrapper>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeaderCell>{t('bookings:fields.event')}</TableHeaderCell>
+                  <TableHeaderCell>{t('bookings:fields.tickets')}</TableHeaderCell>
+                  <TableHeaderCell>{t('bookings:fields.unitPrice')}</TableHeaderCell>
+                  <TableHeaderCell>{t('bookings:fields.totalPrice')}</TableHeaderCell>
+                  <TableHeaderCell>{t('bookings:fields.bookedAt')}</TableHeaderCell>
+                  <TableHeaderCell>{t('bookings:fields.status')}</TableHeaderCell>
+                  <TableHeaderCell className="text-right"> </TableHeaderCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {bookings.map((b) => {
+                  const eventStarted =
+                    b.event?.date && new Date(b.event.date).getTime() <= Date.now();
+                  const canCancel = b.status === 'CONFIRMED' && !eventStarted;
+
+                  return (
+                    <TableRow key={b.id}>
+                      <TableCell>
+                        <div className="font-medium text-ink-primary">{b.event?.name}</div>
+                        <div className="text-xs font-mono text-ink-muted">{b.id}</div>
+                      </TableCell>
+                      <TableCell>{formatNumber(b.tickets, language)}</TableCell>
+                      <TableCell>{formatCurrency(b.unitPrice, language)}</TableCell>
+                      <TableCell className="font-semibold">
+                        {formatCurrency(b.totalPrice, language)}
+                      </TableCell>
+                      <TableCell className="text-xs text-ink-secondary">
+                        {formatDateTime(b.bookedAt, language)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={b.status === 'CONFIRMED' ? 'success' : 'error'}>
+                          {t(`common:status.${b.status.toLowerCase()}`)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="outline" size="sm" asChild>
+                            <Link to={`/dashboard/bookings/${b.id}`}>
+                              {t('common:actions.viewDetails')}
+                            </Link>
+                          </Button>
+                          {canCancel ? (
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => setCancelTarget(b)}
+                            >
+                              {t('bookings:actions.cancelBooking')}
+                            </Button>
+                          ) : null}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </TableWrapper>
+        )}
+
+        {pagination ? (
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={setPage}
+          />
+        ) : null}
+      </div>
+
+      <Dialog open={Boolean(cancelTarget)} onOpenChange={() => setCancelTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('bookings:cancelDialog.title')}</DialogTitle>
+            <DialogDescription>
+              {cancelTarget
+                ? t('bookings:cancelDialog.description', {
+                    id: cancelTarget.id,
+                    tickets: cancelTarget.tickets,
+                  })
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCancelTarget(null)}>
+              {t('common:actions.close')}
+            </Button>
+            <Button
+              variant="destructive"
+              loading={cancelMutation.isPending}
+              onClick={handleConfirmCancel}
+            >
+              {t('bookings:cancelDialog.confirm')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

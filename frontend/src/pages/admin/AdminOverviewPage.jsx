@@ -1,0 +1,143 @@
+import { useQuery } from '@tanstack/react-query';
+import { Calendar, IndianRupee, Ticket, Users } from 'lucide-react';
+import { lazy, Suspense } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
+import { adminApi } from '@/api/adminApi.js';
+import { StatCard } from '@/components/common/EmptyState.jsx';
+import Skeleton from '@/components/ui/Skeleton.jsx';
+import { useLanguage } from '@/hooks/useLanguage.js';
+import { analyticsService } from '@/services/analyticsService.js';
+import { formatCurrency, formatNumber } from '@/utils/formatters.js';
+
+const EventRevenueBarChart = lazy(() =>
+  import('@/components/charts/AnalyticsCharts.jsx').then((m) => ({
+    default: m.EventRevenueBarChart,
+  }))
+);
+const TicketsSoldAreaChart = lazy(() =>
+  import('@/components/charts/AnalyticsCharts.jsx').then((m) => ({
+    default: m.TicketsSoldAreaChart,
+  }))
+);
+const BookingStatusDonutChart = lazy(() =>
+  import('@/components/charts/AnalyticsCharts.jsx').then((m) => ({
+    default: m.BookingStatusDonutChart,
+  }))
+);
+
+export default function AdminOverviewPage() {
+  const { t } = useTranslation(['admin', 'common']);
+  const { language } = useLanguage();
+
+  const statsQuery = useQuery({
+    queryKey: ['admin', 'stats'],
+    queryFn: ({ signal }) => adminApi.getDashboardStats(signal),
+    staleTime: 20_000,
+  });
+
+  const revenueQuery = useQuery({
+    queryKey: ['admin', 'revenue', { page: 1, limit: 8 }],
+    queryFn: ({ signal }) => adminApi.getRevenue({ page: 1, limit: 8 }, signal),
+    staleTime: 20_000,
+  });
+
+  const stats = statsQuery.data?.stats;
+  const revenueEvents = revenueQuery.data?.events || [];
+
+  const barData = analyticsService.buildEventRevenueChartData(revenueEvents);
+  const statusData = analyticsService.buildBookingStatusChartData(stats).map((item) => ({
+    ...item,
+    name: t(`common:status.${item.name.toLowerCase()}`),
+  }));
+
+  return (
+    <>
+      <Helmet>
+        <title>{`${t('admin:overview.title')} — ${t('common:brand')}`}</title>
+      </Helmet>
+
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+            {t('admin:overview.title')}
+          </h1>
+          <p className="mt-1.5 text-sm text-ink-secondary">{t('admin:overview.subtitle')}</p>
+        </div>
+
+        {statsQuery.isLoading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 w-full" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              title={t('admin:overview.totalUsers')}
+              value={formatNumber(stats?.totalUsers ?? 0, language)}
+              subtitle={t('admin:overview.activeUsers', {
+                count: formatNumber(stats?.activeUsers ?? 0, language),
+              })}
+              icon={Users}
+              accent="indigo"
+            />
+            <StatCard
+              title={t('admin:overview.totalEvents')}
+              value={formatNumber(stats?.totalEvents ?? 0, language)}
+              subtitle={t('admin:overview.upcomingEvents', {
+                count: formatNumber(stats?.upcomingEvents ?? 0, language),
+              })}
+              icon={Calendar}
+              accent="cyan"
+            />
+            <StatCard
+              title={t('admin:overview.totalBookings')}
+              value={formatNumber(stats?.totalBookings ?? 0, language)}
+              subtitle={t('admin:overview.confirmedCancelled', {
+                confirmed: formatNumber(stats?.confirmedBookings ?? 0, language),
+                cancelled: formatNumber(stats?.cancelledBookings ?? 0, language),
+              })}
+              icon={Ticket}
+              accent="amber"
+            />
+            <StatCard
+              title={t('admin:overview.totalRevenue')}
+              value={formatCurrency(stats?.totalRevenue ?? '0', language)}
+              subtitle={t('admin:overview.ticketsSold', {
+                count: formatNumber(stats?.totalTicketsSold ?? 0, language),
+              })}
+              icon={IndianRupee}
+              accent="emerald"
+            />
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <EventRevenueBarChart
+              title={t('admin:overview.revenueChartTitle')}
+              data={barData}
+            />
+          </Suspense>
+
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <TicketsSoldAreaChart
+              title={t('admin:overview.ticketsChartTitle')}
+              data={barData}
+            />
+          </Suspense>
+        </div>
+
+        <div className="max-w-xl">
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <BookingStatusDonutChart
+              title={t('admin:overview.bookingStatusChartTitle')}
+              data={statusData}
+            />
+          </Suspense>
+        </div>
+      </div>
+    </>
+  );
+}
