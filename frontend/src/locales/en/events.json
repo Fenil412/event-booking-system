@@ -28,6 +28,17 @@
     "ctaSubtitle": "Explore upcoming events and lock your seats with zero overbooking risk.",
     "viewAll": "View all events"
   },
+  "cityHub": {
+    "badge": "City Discovery",
+    "title": "Events Across India's Cultural Hubs",
+    "subtitle": "Jump directly into upcoming experiences in major venues or locate your nearest city.",
+    "detectCity": "Detect my city",
+    "detecting": "Locating...",
+    "nearestMatch": "Nearest city hub: {{city}}",
+    "exploreCity": "Explore {{city}} events",
+    "geoUnsupported": "Browser location is unavailable on this device.",
+    "geoDenied": "Location permission was denied. Pick any city hub manually below."
+  },
   "whyCards": {
     "atomicTitle": "Zero Overbooking",
     "atomicDesc": "Database row-level locks ensure seats are reserved atomically even under heavy traffic.",

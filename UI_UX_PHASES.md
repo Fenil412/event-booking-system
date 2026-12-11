@@ -61,12 +61,12 @@ This roadmap tracks every requirement from the **Master UI/UX Transformation Pro
 ## Phase 5: Homepage Transformation & Continuous Right-to-Left Category Marquee
 **Objective:** Deliver a Luma + Linear caliber discovery homepage with live API data and smooth continuous interactions.
 
+- **Status:** ✅ **Completed**
 - **Completed:**
   - Rewrote `HomePage.jsx` and created `HomeSections.jsx` (`ExploreByMoodSection`, `TrendingCarouselSection`, `ExperienceDiscoverySection`, `EventJourneySection`, `FaqAccordionSection`) + `en`/`hi`/`gu` translations.
-- **Pending Tasks:**
-  - [ ] **Fix Continuous Right-to-Left Clickable Category Marquee (`MagicEffects.jsx` + `HomePage.jsx`):** Set `animated = true` on `HomePage.jsx` with edge gradient fade masks (`[mask-image:linear-gradient(...)]`), seamless right-to-left infinite translation (`animate-marquee`), instant `pause-on-hover` and `pause-on-focus`, and clickable `<Link to="/events?category=...">` pills.
-  - [ ] **Events Near You / City Hub Discovery Section:** Build an interactive Indian City Quick-Filter strip (`Mumbai`, `New Delhi`, `Bengaluru`, `Ahmedabad`, `Pune`, `Hyderabad`, `Chennai`, `Kolkata`, `Jaipur`, `Kochi`, `Goa`) plus optional browser geolocation city helper (only triggered on explicit user click—zero unsolicited prompts) linking straight to `/events?venue=...`.
-  - [ ] **Scroll-Triggered Staggered Reveals:** Add `react-intersection-observer` / Framer Motion `whileInView` (`viewport={{ once: true, amount: 0.15 }}`) staggered reveals across Mood cards, Categories, Featured Events, and Journey steps (respecting `prefers-reduced-motion`).
+  - [x] **Fix Continuous Right-to-Left Clickable Category Marquee (`MagicEffects.jsx` + `HomePage.jsx`):** Set `animated = true` on `HomePage.jsx` with edge gradient fade masks (`[mask-image:linear-gradient(...)]`), seamless dual-track right-to-left infinite translation (`animate-marquee`), instant `pause-on-hover` and `pause-on-focus`, and clickable `<Link to="/events?category=...">` pills (`tabIndex={-1}` on clone track).
+  - [x] **Events Near You / City Hub Discovery Section (`CityHubDiscoverySection`):** Built interactive Indian City Quick-Filter strip (`Mumbai`, `New Delhi`, `Bengaluru`, `Ahmedabad`, `Pune`, `Hyderabad`, `Chennai`, `Kolkata`, `Jaipur`, `Kochi`, `Goa`) with live event count badges plus optional explicit-click browser geolocation city detector (`Haversine` nearest hub matching) linking straight to `/events?venue=...` with EN/HI/GU translations.
+  - [x] **Scroll-Triggered Staggered Reveals:** Added `ScrollReveal` (`framer-motion` `whileInView` with `viewport={{ once: true, amount: 0.15 }}` respecting `useReducedMotion()`) staggered reveals across Mood cards, City Hub cards, Categories, Featured Events, Why Choose Us cards, and Journey steps.
 
 ---
 

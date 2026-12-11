@@ -247,6 +247,10 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
       expect(screen.getByText(/Every Great Memory Starts With an Event/i)).toBeInTheDocument();
       expect(screen.getByText('Explore by Mood')).toBeInTheDocument();
       expect(screen.getByText('Your Event Journey')).toBeInTheDocument();
+      expect(screen.getByText("Events Across India's Cultural Hubs")).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /detect my city/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Mumbai/i })).toHaveAttribute('href', '/events?venue=Mumbai');
+      expect(screen.getByRole('navigation', { name: /quick category filter/i })).toBeInTheDocument();
       expect(screen.getAllByText('India AI Developers Summit').length).toBeGreaterThanOrEqual(1);
     });
 

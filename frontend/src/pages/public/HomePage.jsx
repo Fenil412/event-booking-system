@@ -28,12 +28,14 @@ import {
   AnimatedGradientText,
   MarqueeStrip,
   RevealBlock,
+  ScrollReveal,
   ShimmerButton,
 } from '@/components/animations/MagicEffects.jsx';
 import SplineTicketShowcase from '@/components/animations/SplineTicketShowcase.jsx';
 import LordIcon from '@/components/common/LordIcon.jsx';
 import EventCard from '@/components/events/EventCard.jsx';
 import {
+  CityHubDiscoverySection,
   EventJourneySection,
   ExperienceDiscoverySection,
   ExploreByMoodSection,
@@ -164,9 +166,11 @@ export default function HomePage() {
 
         <div className="relative z-10 mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
           <MarqueeStrip
+            animated
             items={EVENT_CATEGORIES.map((category) => ({
               label: t(`events:categories.${category}`),
               to: `/events?category=${encodeURIComponent(category)}`,
+              icon: CATEGORY_ICONS[category],
             }))}
           />
         </div>
@@ -180,6 +184,9 @@ export default function HomePage() {
 
       {/* Trending Carousel */}
       <TrendingCarouselSection events={events} />
+
+      {/* Events Near You / Indian City Hubs */}
+      <CityHubDiscoverySection events={events} />
 
       {/* Categories */}
       <section id="categories" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -195,27 +202,28 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {EVENT_CATEGORIES.map((category) => {
+          {EVENT_CATEGORIES.map((category, idx) => {
             const Icon = CATEGORY_ICONS[category] || Sparkles;
             return (
-              <Link
-                key={category}
-                to={`/events?category=${encodeURIComponent(category)}`}
-                data-cursor="card"
-                className="group perspective-card"
-              >
-                <Card
-                  variant="interactive"
-                  className="perspective-card-inner flex items-center gap-3.5 p-4"
+              <ScrollReveal key={category} delay={idx * 0.04}>
+                <Link
+                  to={`/events?category=${encodeURIComponent(category)}`}
+                  data-cursor="card"
+                  className="group perspective-card block"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo transition-transform group-hover:scale-110">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <span className="truncate text-sm font-semibold text-ink-primary">
-                    {t(`events:categories.${category}`)}
-                  </span>
-                </Card>
-              </Link>
+                  <Card
+                    variant="interactive"
+                    className="perspective-card-inner flex items-center gap-3.5 p-4"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo transition-transform group-hover:scale-110">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <span className="truncate text-sm font-semibold text-ink-primary">
+                      {t(`events:categories.${category}`)}
+                    </span>
+                  </Card>
+                </Link>
+              </ScrollReveal>
             );
           })}
         </div>
@@ -250,7 +258,9 @@ export default function HomePage() {
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {featuredList.map((ev, idx) => (
-                <EventCard key={ev.id} event={ev} priority={idx < 3} />
+                <ScrollReveal key={ev.id} delay={idx * 0.06} className="h-full">
+                  <EventCard event={ev} priority={idx < 3} />
+                </ScrollReveal>
               ))}
             </div>
           )}
@@ -285,14 +295,16 @@ export default function HomePage() {
               title: t('events:whyCards.instantTitle'),
               desc: t('events:whyCards.instantDesc'),
             },
-          ].map((item) => (
-            <Card key={item.title} variant="interactive" className="p-6">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo">
-                <item.icon className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="text-base font-semibold text-ink-primary">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{item.desc}</p>
-            </Card>
+          ].map((item, idx) => (
+            <ScrollReveal key={item.title} delay={idx * 0.07} className="h-full">
+              <Card variant="interactive" className="h-full p-6">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo">
+                  <item.icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-base font-semibold text-ink-primary">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{item.desc}</p>
+              </Card>
+            </ScrollReveal>
           ))}
         </div>
 

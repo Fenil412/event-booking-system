@@ -9,8 +9,10 @@ import {
   Flame,
   Handshake,
   HelpCircle,
+  LocateFixed,
   MapPin,
   Music,
+  Navigation,
   Palette,
   Search,
   Sparkles,
@@ -20,6 +22,8 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { ScrollReveal } from '@/components/animations/MagicEffects.jsx';
 import EventCard from '@/components/events/EventCard.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
@@ -154,42 +158,43 @@ export function ExploreByMoodSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {MOODS.map((mood) => {
+        {MOODS.map((mood, idx) => {
           const Icon = mood.icon;
           return (
-            <Link
-              key={mood.id}
-              to={`/events?category=${encodeURIComponent(mood.category)}`}
-              data-cursor="card"
-              className="group"
-            >
-              <Card
-                variant="interactive"
-                className={cn(
-                  'relative h-full overflow-hidden p-5 bg-gradient-to-br',
-                  mood.gradient
-                )}
+            <ScrollReveal key={mood.id} delay={idx * 0.05} className="h-full">
+              <Link
+                to={`/events?category=${encodeURIComponent(mood.category)}`}
+                data-cursor="card"
+                className="group block h-full"
               >
-                <div className="flex items-start gap-4">
-                  <div
-                    className={cn(
-                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-surface-border bg-surface-card shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3',
-                      mood.accent
-                    )}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                <Card
+                  variant="interactive"
+                  className={cn(
+                    'relative h-full overflow-hidden p-5 bg-gradient-to-br',
+                    mood.gradient
+                  )}
+                >
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={cn(
+                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-surface-border bg-surface-card shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3',
+                        mood.accent
+                      )}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-semibold text-ink-primary transition-colors group-hover:text-brand-indigo">
+                        {mood.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                        {mood.subtitle}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-ink-primary transition-colors group-hover:text-brand-indigo">
-                      {mood.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                      {mood.subtitle}
-                    </p>
-                  </div>
-                </div>
-              </Card>
-            </Link>
+                </Card>
+              </Link>
+            </ScrollReveal>
           );
         })}
       </div>
@@ -367,26 +372,182 @@ export function EventJourneySection() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {JOURNEY_STEPS.map((step) => {
+        {JOURNEY_STEPS.map((step, idx) => {
           const Icon = step.icon;
           return (
-            <div
-              key={step.num}
-              className="relative rounded-2xl border border-surface-border bg-surface-secondary p-5 transition-colors hover:border-brand-indigo/40"
-            >
-              <div className="mb-3 flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-brand-indigo">{step.num}</span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+            <ScrollReveal key={step.num} delay={idx * 0.06} className="h-full">
+              <div className="relative h-full rounded-2xl border border-surface-border bg-surface-secondary p-5 transition-colors hover:border-brand-indigo/40">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-brand-indigo">{step.num}</span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
                 </div>
+                <h3 className="text-sm font-semibold text-ink-primary">{step.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{step.desc}</p>
               </div>
-              <h3 className="text-sm font-semibold text-ink-primary">{step.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{step.desc}</p>
-            </div>
+            </ScrollReveal>
           );
         })}
       </div>
     </div>
+  );
+}
+
+const INDIA_CITY_HUBS = [
+  { name: 'Mumbai', query: 'Mumbai', lat: 19.076, lng: 72.8777 },
+  { name: 'New Delhi', query: 'Delhi', lat: 28.6139, lng: 77.209 },
+  { name: 'Bengaluru', query: 'Bengaluru', lat: 12.9716, lng: 77.5946 },
+  { name: 'Ahmedabad', query: 'Ahmedabad', lat: 23.0225, lng: 72.5714 },
+  { name: 'Pune', query: 'Pune', lat: 18.5204, lng: 73.8567 },
+  { name: 'Hyderabad', query: 'Hyderabad', lat: 17.385, lng: 78.4867 },
+  { name: 'Chennai', query: 'Chennai', lat: 13.0827, lng: 80.2707 },
+  { name: 'Kolkata', query: 'Kolkata', lat: 22.5726, lng: 88.3639 },
+  { name: 'Jaipur', query: 'Jaipur', lat: 26.9124, lng: 75.7873 },
+  { name: 'Kochi', query: 'Kochi', lat: 9.9312, lng: 76.2673 },
+  { name: 'Goa', query: 'Goa', lat: 15.2993, lng: 74.124 },
+];
+
+function getHaversineKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 6371 * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+export function CityHubDiscoverySection({ events = [] }) {
+  const { t } = useTranslation('events');
+  const [locating, setLocating] = useState(false);
+  const [detectedCity, setDetectedCity] = useState(null);
+
+  const handleDetectCity = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      toast.error(t('cityHub.geoUnsupported', { defaultValue: 'Browser location is unavailable on this device.' }));
+      return;
+    }
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        let closest = INDIA_CITY_HUBS[0];
+        let minDistance = Infinity;
+        for (const hub of INDIA_CITY_HUBS) {
+          const dist = getHaversineKm(latitude, longitude, hub.lat, hub.lng);
+          if (dist < minDistance) {
+            minDistance = dist;
+            closest = hub;
+          }
+        }
+        setDetectedCity(closest);
+        setLocating(false);
+        toast.success(
+          t('cityHub.nearestMatch', {
+            city: closest.name,
+            defaultValue: `Nearest city hub: ${closest.name}`,
+          })
+        );
+      },
+      () => {
+        setLocating(false);
+        toast.error(
+          t('cityHub.geoDenied', {
+            defaultValue: 'Location permission was denied. Pick any city hub manually below.',
+          })
+        );
+      },
+      { timeout: 8000, maximumAge: 300000 }
+    );
+  };
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <ScrollReveal>
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <Badge variant="indigo" className="mb-2">
+              <MapPin className="h-3 w-3" aria-hidden="true" />
+              <span>{t('cityHub.badge', { defaultValue: 'City Discovery' })}</span>
+            </Badge>
+            <h2 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+              {t('cityHub.title', { defaultValue: "Events Across India's Cultural Hubs" })}
+            </h2>
+            <p className="mt-1.5 text-sm text-ink-secondary">
+              {t('cityHub.subtitle', {
+                defaultValue: 'Jump directly into upcoming experiences in major venues or locate your nearest city.',
+              })}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {detectedCity ? (
+              <Button variant="primary" size="sm" asChild>
+                <Link to={`/events?venue=${encodeURIComponent(detectedCity.query)}`}>
+                  <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {t('cityHub.exploreCity', {
+                      city: detectedCity.name,
+                      defaultValue: `Explore ${detectedCity.name} events`,
+                    })}
+                  </span>
+                </Link>
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleDetectCity}
+              disabled={locating}
+            >
+              <LocateFixed className={cn('h-3.5 w-3.5', locating && 'animate-spin')} aria-hidden="true" />
+              <span>
+                {locating
+                  ? t('cityHub.detecting', { defaultValue: 'Locating...' })
+                  : t('cityHub.detectCity', { defaultValue: 'Detect my city' })}
+              </span>
+            </Button>
+          </div>
+        </div>
+
+        <nav aria-label="Indian city hubs" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {INDIA_CITY_HUBS.map((city, idx) => {
+            const matchCount = events.filter((ev) =>
+              String(ev.venue || '').toLowerCase().includes(city.query.toLowerCase())
+            ).length;
+            const isMatchedCity = detectedCity?.name === city.name;
+
+            return (
+              <ScrollReveal key={city.name} delay={idx * 0.025}>
+                <Link
+                  to={`/events?venue=${encodeURIComponent(city.query)}`}
+                  data-cursor="link"
+                  className={cn(
+                    'group flex items-center justify-between gap-2 rounded-xl border bg-surface-card px-3.5 py-2.5 text-sm font-medium transition-all hover:-translate-y-0.5 hover:border-brand-indigo/60 hover:bg-brand-indigo/5 hover:text-brand-indigo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]',
+                    isMatchedCity
+                      ? 'border-brand-indigo bg-brand-indigo/10 text-brand-indigo shadow-sm'
+                      : 'border-surface-border text-ink-primary'
+                  )}
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-indigo/80 group-hover:text-brand-indigo" aria-hidden="true" />
+                    <span className="truncate">{city.name}</span>
+                  </span>
+                  {matchCount > 0 ? (
+                    <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold text-ink-secondary">
+                      {matchCount}
+                    </span>
+                  ) : null}
+                </Link>
+              </ScrollReveal>
+            );
+          })}
+        </nav>
+      </ScrollReveal>
+    </section>
   );
 }
 

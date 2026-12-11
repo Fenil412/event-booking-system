@@ -48,7 +48,7 @@ export function SpotlightBackground() {
   );
 }
 
-/** Clickable category pill strip (static by default; optional hover-pausable marquee) */
+/** Clickable category pill strip (static by default; seamless right-to-left hover/focus-pausable marquee when animated) */
 export function MarqueeStrip({ items = [], className, animated = false }) {
   if (!items.length) return null;
 
@@ -56,24 +56,38 @@ export function MarqueeStrip({ items = [], className, animated = false }) {
     typeof item === 'string' ? { label: item, to: null } : item
   );
 
-  const renderPill = (item, idx) => {
+  const renderPill = (item, idx, isClone = false) => {
+    const Icon = item.icon;
     const pillClass = cn(
-      'inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-card px-4 py-1.5 text-xs font-medium text-ink-secondary shadow-sm transition-all',
+      'inline-flex shrink-0 items-center gap-2 rounded-full border border-surface-border bg-surface-card px-4 py-1.5 text-xs font-medium text-ink-secondary shadow-sm transition-all duration-200',
       item.to &&
-        'cursor-pointer hover:-translate-y-0.5 hover:border-brand-indigo/60 hover:bg-brand-indigo/10 hover:text-brand-indigo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo'
+        'cursor-pointer hover:-translate-y-0.5 hover:border-brand-indigo/60 hover:bg-brand-indigo/10 hover:text-brand-indigo hover:shadow-md hover:shadow-indigo-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]'
     );
 
     if (item.to) {
       return (
-        <Link key={`${item.label}-${idx}`} to={item.to} className={pillClass}>
-          {item.label}
+        <Link
+          key={`${item.label}-${idx}-${isClone ? 'clone' : 'main'}`}
+          to={item.to}
+          tabIndex={isClone ? -1 : undefined}
+          aria-hidden={isClone ? 'true' : undefined}
+          data-cursor="link"
+          className={pillClass}
+        >
+          {Icon ? <Icon className="h-3.5 w-3.5 text-brand-indigo" aria-hidden="true" /> : null}
+          <span>{item.label}</span>
         </Link>
       );
     }
 
     return (
-      <div key={`${item.label}-${idx}`} className={pillClass}>
-        {item.label}
+      <div
+        key={`${item.label}-${idx}-${isClone ? 'clone' : 'main'}`}
+        aria-hidden={isClone ? 'true' : undefined}
+        className={pillClass}
+      >
+        {Icon ? <Icon className="h-3.5 w-3.5 text-brand-indigo" aria-hidden="true" /> : null}
+        <span>{item.label}</span>
       </div>
     );
   };
@@ -82,20 +96,29 @@ export function MarqueeStrip({ items = [], className, animated = false }) {
     return (
       <nav aria-label="Quick category filter" className={cn('py-3', className)}>
         <div className="flex flex-wrap items-center justify-center gap-2.5">
-          {normalized.map(renderPill)}
+          {normalized.map((item, idx) => renderPill(item, idx, false))}
         </div>
       </nav>
     );
   }
 
-  const doubled = [...normalized, ...normalized];
-
   return (
-    <div className={cn('group relative overflow-hidden py-3', className)}>
-      <div className="flex w-max animate-marquee gap-4 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
-        {doubled.map(renderPill)}
+    <nav
+      aria-label="Quick category filter"
+      className={cn(
+        'group relative overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]',
+        className
+      )}
+    >
+      <div className="flex w-max animate-marquee motion-reduce:animate-none group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
+        <div className="flex shrink-0 items-center gap-3.5 pr-3.5">
+          {normalized.map((item, idx) => renderPill(item, idx, false))}
+        </div>
+        <div className="flex shrink-0 items-center gap-3.5 pr-3.5" aria-hidden="true">
+          {normalized.map((item, idx) => renderPill(item, idx, true))}
+        </div>
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -121,6 +144,27 @@ export function RevealBlock({ children, delay = 0, className }) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Scroll-triggered staggered reveal respecting prefers-reduced-motion */
+export function ScrollReveal({ children, delay = 0, y = 18, className }) {
+  const reduced = useReducedMotion();
+
+  if (reduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
