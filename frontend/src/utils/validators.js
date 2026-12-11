@@ -25,10 +25,27 @@ export function buildAuthSchemas(t) {
       email: emailSchema,
       password: passwordSchema,
       confirmPassword: z.string().min(1, t('auth:validation.confirmRequired')),
+      role: z.enum(['USER', 'ADMIN', 'SUPER_ADMIN']).default('USER'),
+      registrationKey: z.string().optional(),
     })
-    .refine((data) => data.password === data.confirmPassword, {
-      path: ['confirmPassword'],
-      message: t('auth:validation.passwordMismatch'),
+    .superRefine((data, ctx) => {
+      if (data.password !== data.confirmPassword) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['confirmPassword'],
+          message: t('auth:validation.passwordMismatch'),
+        });
+      }
+      if (
+        (data.role === 'ADMIN' || data.role === 'SUPER_ADMIN') &&
+        !data.registrationKey?.trim()
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['registrationKey'],
+          message: t('auth:validation.registrationKeyRequired'),
+        });
+      }
     });
 
   return { loginSchema, registerSchema };

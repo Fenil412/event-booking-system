@@ -168,4 +168,52 @@ describe('Authentication & Role-Based Route Guards', () => {
       expect(authApi.register).not.toHaveBeenCalled();
     });
   });
+
+  it('requires authorization key for ADMIN/SUPER_ADMIN signup and routes verified role cleanly', async () => {
+    const user = userEvent.setup();
+    authApi.me.mockRejectedValueOnce(new Error('Unauthenticated'));
+    authApi.register.mockResolvedValueOnce({
+      user: { id: 'adm-new', name: 'Asha Admin', email: 'asha.admin@example.com', role: 'ADMIN' },
+    });
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/admin" element={<div>Admin Redirect Target</div>} />
+      </Routes>,
+      { initialEntries: ['/register'] }
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByLabelText(/full name/i), 'Asha Admin');
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'asha.admin@example.com');
+    await user.type(document.getElementById('reg-password'), 'StrongPass!123');
+    await user.type(document.getElementById('reg-confirm'), 'StrongPass!123');
+
+    // Select ADMIN role without typing key -> client Zod validation blocks request
+    await user.click(screen.getByRole('radio', { name: /^admin$/i }));
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    await waitFor(() => {
+      expect(authApi.register).not.toHaveBeenCalled();
+    });
+
+    // Type Admin authorization key -> submits role + registrationKey and navigates to /admin
+    await user.type(document.getElementById('reg-auth-key'), 'admin-secret-key-sample');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    await waitFor(() => {
+      expect(authApi.register).toHaveBeenCalledWith({
+        name: 'Asha Admin',
+        email: 'asha.admin@example.com',
+        password: 'StrongPass!123',
+        role: 'ADMIN',
+        registrationKey: 'admin-secret-key-sample',
+      });
+      expect(screen.getByText('Admin Redirect Target')).toBeInTheDocument();
+    });
+  }, 15000);
 });

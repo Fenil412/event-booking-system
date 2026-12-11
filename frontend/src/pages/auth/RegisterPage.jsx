@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Mail, Sparkles, User } from 'lucide-react';
+import { KeyRound, Mail, Shield, Sparkles, User } from 'lucide-react';
 import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
@@ -14,7 +14,15 @@ import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
 import { Input } from '@/components/ui/Input.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
+import { ROLES } from '@/utils/constants.js';
+import { cn } from '@/utils/cn.js';
 import { buildAuthSchemas } from '@/utils/validators.js';
+
+const SIGNUP_ROLES = [
+  { id: ROLES.USER, icon: User },
+  { id: ROLES.ADMIN, icon: Shield },
+  { id: ROLES.SUPER_ADMIN, icon: KeyRound },
+];
 
 export default function RegisterPage() {
   const { t } = useTranslation(['auth', 'common']);
@@ -26,6 +34,8 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
@@ -34,18 +44,41 @@ export default function RegisterPage() {
       email: '',
       password: '',
       confirmPassword: '',
+      role: ROLES.USER,
+      registrationKey: '',
     },
   });
 
+  const selectedRole = watch('role');
+  const isElevatedRole = selectedRole === ROLES.ADMIN || selectedRole === ROLES.SUPER_ADMIN;
+
+  const handleRoleChange = (nextRole) => {
+    setValue('role', nextRole, { shouldValidate: true });
+    if (nextRole === ROLES.USER) {
+      setValue('registrationKey', '', { shouldValidate: false });
+    }
+  };
+
   const onSubmit = async (values) => {
     try {
-      await registerAccount({
+      const payload = {
         name: values.name,
         email: values.email,
         password: values.password,
-      });
+        ...(values.role !== ROLES.USER
+          ? {
+              role: values.role,
+              registrationKey: values.registrationKey?.trim() || '',
+            }
+          : {}),
+      };
+      const createdUser = await registerAccount(payload);
       toast.success(t('auth:messages.registerSuccess'));
-      navigate('/dashboard', { replace: true });
+      if ([ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(createdUser?.role)) {
+        navigate('/admin', { replace: true });
+      } else {
+        navigate('/dashboard', { replace: true });
+      }
     } catch (error) {
       toast.error(getApiErrorMessage(error, t('common:errors.generic')));
     }
@@ -134,6 +167,58 @@ export default function RegisterPage() {
                   {...register('confirmPassword')}
                 />
               </FormField>
+
+              <FormField label={t('auth:fields.role')}>
+                <div
+                  role="radiogroup"
+                  aria-label={t('auth:fields.role')}
+                  className="grid grid-cols-3 gap-2"
+                >
+                  {SIGNUP_ROLES.map(({ id, icon: Icon }) => {
+                    const active = selectedRole === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => handleRoleChange(id)}
+                        className={cn(
+                          'flex flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2.5 text-xs font-semibold transition-all',
+                          active
+                            ? 'border-brand-indigo bg-brand-indigo/10 text-brand-indigo dark:text-indigo-300'
+                            : 'border-surface-border bg-surface-secondary text-ink-secondary hover:text-ink-primary'
+                        )}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                        <span>{t(`auth:roles.${id}`)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </FormField>
+
+              {isElevatedRole ? (
+                <FormField
+                  id="reg-auth-key"
+                  label={t('auth:fields.registrationKey')}
+                  error={errors.registrationKey?.message}
+                  hint={t('auth:fields.roleKeyHint')}
+                  required
+                >
+                  <PasswordInput
+                    id="reg-auth-key"
+                    autoComplete="off"
+                    placeholder={
+                      selectedRole === ROLES.SUPER_ADMIN
+                        ? t('auth:fields.superAdminKeyPlaceholder')
+                        : t('auth:fields.adminKeyPlaceholder')
+                    }
+                    error={errors.registrationKey}
+                    {...register('registrationKey')}
+                  />
+                </FormField>
+              ) : null}
 
               <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
                 {isSubmitting ? t('auth:actions.creatingAccount') : t('auth:actions.createAccount')}
