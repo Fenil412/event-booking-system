@@ -107,18 +107,27 @@ export function MarqueeStrip({ items = [], className, animated = false }) {
     <nav
       aria-label="Quick category filter"
       className={cn(
-        'group relative overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]',
+        'group relative overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]',
         className
       )}
     >
-      <div className="flex w-max animate-marquee motion-reduce:animate-none group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
-        <div className="flex shrink-0 items-center gap-3.5 pr-3.5">
+      {/* Native HTML marquee tag for smooth continuous right-to-left scrolling */}
+      <marquee
+        behavior="scroll"
+        direction="left"
+        scrollamount="5"
+        loop="-1"
+        onMouseEnter={(e) => e.currentTarget.stop?.()}
+        onMouseLeave={(e) => e.currentTarget.start?.()}
+        onFocus={(e) => e.currentTarget.stop?.()}
+        onBlur={(e) => e.currentTarget.start?.()}
+        className="block w-full align-middle"
+      >
+        <div className="inline-flex items-center gap-3.5 py-0.5 pr-6">
           {normalized.map((item, idx) => renderPill(item, idx, false))}
-        </div>
-        <div className="flex shrink-0 items-center gap-3.5 pr-3.5" aria-hidden="true">
           {normalized.map((item, idx) => renderPill(item, idx, true))}
         </div>
-      </div>
+      </marquee>
     </nav>
   );
 }

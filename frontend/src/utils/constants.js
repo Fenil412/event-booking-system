@@ -47,6 +47,64 @@ export const CATEGORY_IMAGES = {
 export const HERO_EVENT_IMAGE =
   'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1600&q=85';
 
+export const EXPERIENCE_GALLERY = [
+  {
+    id: 'concerts',
+    category: 'Music',
+    titleKey: 'gallery.musicTitle',
+    titleDefault: 'Arena Concerts & Midnight Festivals',
+    subtitleKey: 'gallery.musicDesc',
+    subtitleDefault: 'Immersive sound stages, laser production & unforgettable crowd energy.',
+    image:
+      'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1200&q=80',
+    span: 'lg:col-span-6',
+  },
+  {
+    id: 'tech',
+    category: 'Technology',
+    titleKey: 'gallery.techTitle',
+    titleDefault: 'AI & Engineering Summits',
+    subtitleKey: 'gallery.techDesc',
+    subtitleDefault: 'Keynotes, live architecture teardowns & builder workshops.',
+    image:
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80',
+    span: 'lg:col-span-6',
+  },
+  {
+    id: 'theatre',
+    category: 'Theatre',
+    titleKey: 'gallery.theatreTitle',
+    titleDefault: 'Symphony Halls & Stage Arts',
+    subtitleKey: 'gallery.theatreDesc',
+    subtitleDefault: 'Orchestral evenings, contemporary drama & acoustic performances.',
+    image:
+      'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1200&q=80',
+    span: 'lg:col-span-4',
+  },
+  {
+    id: 'workshops',
+    category: 'Workshops',
+    titleKey: 'gallery.workshopsTitle',
+    titleDefault: 'Hands-On Masterclasses',
+    subtitleKey: 'gallery.workshopsDesc',
+    subtitleDefault: 'Small-group design sprints, bootcamps & studio labs.',
+    image:
+      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+    span: 'lg:col-span-4',
+  },
+  {
+    id: 'sports',
+    category: 'Sports',
+    titleKey: 'gallery.sportsTitle',
+    titleDefault: 'Floodlit Stadium Nights',
+    subtitleKey: 'gallery.sportsDesc',
+    subtitleDefault: 'Championship matches, city marathons & premier leagues.',
+    image:
+      'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80',
+    span: 'lg:col-span-4',
+  },
+];
+
 export const FALLBACK_EVENT_IMAGE = '/assets/event-fallback.svg';
 
 export function getCategoryImage(category) {

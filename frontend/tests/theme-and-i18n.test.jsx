@@ -131,10 +131,10 @@ describe('Theme & Localization System', () => {
     const cursorSwitch = screen.getByRole('switch', { name: /toggle custom desktop cursor/i });
     const hidePointerSwitch = screen.getByRole('switch', { name: /toggle hide native pointer/i });
 
-    expect(snowfallSwitch).toHaveAttribute('aria-checked', 'false');
-    await user.click(snowfallSwitch);
     expect(snowfallSwitch).toHaveAttribute('aria-checked', 'true');
-    expect(localStorage.getItem('velora_snowfall')).toBe('true');
+    await user.click(snowfallSwitch);
+    expect(snowfallSwitch).toHaveAttribute('aria-checked', 'false');
+    expect(localStorage.getItem('velora_snowfall')).toBe('false');
 
     expect(hidePointerSwitch).toHaveAttribute('aria-checked', 'false');
     await user.click(hidePointerSwitch);
@@ -147,12 +147,12 @@ describe('Theme & Localization System', () => {
     expect(localStorage.getItem('velora_custom_cursor')).toBe('false');
   });
 
-  it('activates CustomCursor via (any-pointer: fine) on touch laptops and renders contextual label pills', () => {
+  it('activates CustomCursor across all screen sizes and renders contextual label pills', () => {
     useUiStore.getState().setCursorEnabled(true);
     useUiStore.getState().setHideNativeCursor(false);
     const origMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query) => ({
-      matches: query === '(any-pointer: fine)',
+      matches: false,
       media: query,
       onchange: null,
       addEventListener: vi.fn(),

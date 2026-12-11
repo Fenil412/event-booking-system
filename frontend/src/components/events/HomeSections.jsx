@@ -30,7 +30,11 @@ import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import { Input, SelectInput } from '@/components/ui/Input.jsx';
 import { RetroPixelBadge } from '@/components/ui/LibraryShowcasePrimitives.jsx';
-import { EVENT_CATEGORIES } from '@/utils/constants.js';
+import {
+  EVENT_CATEGORIES,
+  EXPERIENCE_GALLERY,
+  FALLBACK_EVENT_IMAGE,
+} from '@/utils/constants.js';
 import { cn } from '@/utils/cn.js';
 
 const MOODS = [
@@ -651,6 +655,78 @@ export function FaqAccordionSection() {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+export function VisualGallerySection() {
+  const { t } = useTranslation('events');
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <ScrollReveal>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <Badge variant="violet" className="mb-2">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span>{t('gallery.badge', { defaultValue: 'Editorial Spotlight' })}</span>
+            </Badge>
+            <h2 className="text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl">
+              {t('gallery.title', { defaultValue: 'Moments Captured Across Live Stages' })}
+            </h2>
+            <p className="mt-1.5 max-w-2xl text-sm text-ink-secondary">
+              {t('gallery.subtitle', {
+                defaultValue:
+                  'Explore high-energy concerts, summit stages, creative workshops, and floodlit arenas ready for your next night out.',
+              })}
+            </p>
+          </div>
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/events">{t('sections.viewAll', { defaultValue: 'View all events' })}</Link>
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+          {EXPERIENCE_GALLERY.map((item, idx) => (
+            <ScrollReveal
+              key={item.id}
+              delay={idx * 0.05}
+              className={cn('h-full', item.span)}
+            >
+              <Link
+                to={`/events?category=${encodeURIComponent(item.category)}`}
+                data-cursor="image"
+                data-cursor-label="Explore"
+                className="group relative block h-64 overflow-hidden rounded-3xl border border-surface-border bg-surface-card shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-brand-indigo/50 hover:shadow-xl sm:h-72"
+              >
+                <img
+                  src={item.image}
+                  alt={t(item.titleKey, { defaultValue: item.titleDefault })}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.src = FALLBACK_EVENT_IMAGE;
+                  }}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent transition-opacity group-hover:via-black/20" />
+                <div className="absolute left-4 top-4">
+                  <Badge variant="indigo" className="bg-black/65 text-white backdrop-blur-md">
+                    {t(`categories.${item.category}`, { defaultValue: item.category })}
+                  </Badge>
+                </div>
+                <div className="absolute bottom-4 left-4 right-4 text-white">
+                  <h3 className="text-base font-bold tracking-tight sm:text-lg">
+                    {t(item.titleKey, { defaultValue: item.titleDefault })}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-xs text-slate-200/90">
+                    {t(item.subtitleKey, { defaultValue: item.subtitleDefault })}
+                  </p>
+                </div>
+              </Link>
+            </ScrollReveal>
+          ))}
+        </div>
+      </ScrollReveal>
     </section>
   );
 }

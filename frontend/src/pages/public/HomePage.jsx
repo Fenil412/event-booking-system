@@ -22,7 +22,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   AnimatedCounter,
   AuroraBeamsBackground,
-  FestiveSnowfall,
   FloatingGeometricShapes,
 } from '@/components/animations/BackgroundEffects.jsx';
 import {
@@ -42,6 +41,7 @@ import {
   ExploreByMoodSection,
   FaqAccordionSection,
   TrendingCarouselSection,
+  VisualGallerySection,
 } from '@/components/events/HomeSections.jsx';
 import EventSkeletonGrid from '@/components/events/EventSkeleton.jsx';
 import Badge from '@/components/ui/Badge.jsx';
@@ -51,7 +51,11 @@ import { Input } from '@/components/ui/Input.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { useEventsList } from '@/hooks/useEvents.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
-import { EVENT_CATEGORIES } from '@/utils/constants.js';
+import {
+  CATEGORY_IMAGES,
+  EVENT_CATEGORIES,
+  FALLBACK_EVENT_IMAGE,
+} from '@/utils/constants.js';
 import { formatNumber } from '@/utils/formatters.js';
 
 const CATEGORY_ICONS = {
@@ -106,7 +110,6 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b border-surface-border pb-16 pt-12 sm:pb-24 sm:pt-20">
         <AuroraBeamsBackground />
         <FloatingGeometricShapes />
-        <FestiveSnowfall />
 
         <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <RevealBlock className="lg:col-span-7">
@@ -190,6 +193,9 @@ export default function HomePage() {
       {/* Events Near You / Indian City Hubs */}
       <CityHubDiscoverySection events={events} />
 
+      {/* Editorial Visual Spotlight Gallery */}
+      <VisualGallerySection />
+
       {/* Categories */}
       <section id="categories" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -206,6 +212,7 @@ export default function HomePage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {EVENT_CATEGORIES.map((category, idx) => {
             const Icon = CATEGORY_ICONS[category] || Sparkles;
+            const thumb = CATEGORY_IMAGES[category] || FALLBACK_EVENT_IMAGE;
             return (
               <ScrollReveal key={category} delay={idx * 0.04}>
                 <Link
@@ -215,12 +222,22 @@ export default function HomePage() {
                 >
                   <Card
                     variant="interactive"
-                    className="perspective-card-inner flex items-center gap-3.5 p-4"
+                    className="perspective-card-inner relative flex items-center gap-3.5 overflow-hidden p-4"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo transition-transform group-hover:scale-110">
+                    <img
+                      src={thumb}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_EVENT_IMAGE;
+                      }}
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.14] transition-all duration-500 group-hover:scale-110 group-hover:opacity-[0.24]"
+                    />
+                    <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-indigo/15 text-brand-indigo backdrop-blur-sm transition-transform group-hover:scale-110">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <span className="truncate text-sm font-semibold text-ink-primary">
+                    <span className="relative z-10 truncate text-sm font-semibold text-ink-primary">
                       {t(`events:categories.${category}`)}
                     </span>
                   </Card>

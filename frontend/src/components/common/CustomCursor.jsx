@@ -10,26 +10,17 @@ export function CustomCursor() {
   const [supported, setSupported] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-
-    const anyFinePointer = window.matchMedia('(any-pointer: fine)');
-    const finePointer = window.matchMedia('(pointer: fine)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
+    if (typeof window === 'undefined') return undefined;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const evaluate = () => {
-      const hasFinePointer = anyFinePointer.matches || finePointer.matches;
-      setSupported(cursorEnabled && hasFinePointer && !reducedMotion.matches);
+      // Support customized cursor across all screen sizes whenever enabled (unless reduced motion)
+      setSupported(cursorEnabled && !reducedMotion?.matches);
     };
 
     evaluate();
-    anyFinePointer.addEventListener?.('change', evaluate);
-    finePointer.addEventListener?.('change', evaluate);
-    reducedMotion.addEventListener?.('change', evaluate);
-
+    reducedMotion?.addEventListener?.('change', evaluate);
     return () => {
-      anyFinePointer.removeEventListener?.('change', evaluate);
-      finePointer.removeEventListener?.('change', evaluate);
-      reducedMotion.removeEventListener?.('change', evaluate);
+      reducedMotion?.removeEventListener?.('change', evaluate);
     };
   }, [cursorEnabled]);
 
@@ -55,9 +46,9 @@ export function CustomCursor() {
     let ringBorderRadius = '9999px';
     let visible = false;
     let pressed = false;
-    let touchPaused = false;
     let cursorLabel = '';
     let renderedLabel = '';
+    let touchHideTimer = null;
     let rafId = null;
 
     const applyVisuals = () => {
@@ -68,16 +59,15 @@ export function CustomCursor() {
         ringPos.x += (target.x - ringPos.x) * 0.18;
         ringPos.y += (target.y - ringPos.y) * 0.18;
 
-        const showCursor = visible && !touchPaused;
         const effectiveScale = pressed ? scale * 0.82 : scale;
-        dot.style.opacity = showCursor ? '1' : '0';
-        ring.style.opacity = showCursor ? '1' : '0';
+        dot.style.opacity = visible ? '1' : '0';
+        ring.style.opacity = visible ? '1' : '0';
         dot.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) translate(-50%, -50%) scale(${pressed ? 0.72 : 1})`;
         ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%) scale(${effectiveScale})`;
         ring.style.borderRadius = ringBorderRadius;
 
         if (pill) {
-          const showPill = showCursor && Boolean(cursorLabel);
+          const showPill = visible && Boolean(cursorLabel);
           if (cursorLabel !== renderedLabel) {
             pill.textContent = cursorLabel;
             renderedLabel = cursorLabel;
@@ -132,46 +122,56 @@ export function CustomCursor() {
       }
     };
 
-    const syncNativeCursorClass = (paused) => {
-      if (typeof document === 'undefined') return;
-      if (paused || !hideNativeCursor) {
-        document.documentElement.classList.remove('custom-cursor-active');
-      } else {
-        document.documentElement.classList.add('custom-cursor-active');
-      }
-    };
-
     const onPointerEvent = (e) => {
-      if (e.pointerType === 'touch') {
-        touchPaused = true;
-        visible = false;
-        cursorLabel = '';
-        syncNativeCursorClass(true);
-        return;
+      if (touchHideTimer) {
+        clearTimeout(touchHideTimer);
+        touchHideTimer = null;
       }
-
-      if (touchPaused) {
-        touchPaused = false;
-        syncNativeCursorClass(false);
-      }
-
       target.x = e.clientX;
       target.y = e.clientY;
+      if (e.pointerType === 'touch') {
+        pressed = e.type === 'pointerdown';
+        detectContext(e.target);
+        if (e.type === 'pointerup' || e.type === 'pointercancel') {
+          touchHideTimer = setTimeout(() => {
+            visible = false;
+            cursorLabel = '';
+          }, 500);
+        }
+        return;
+      }
       detectContext(e.target);
     };
 
-    const onMouseMove = (e) => {
-      if (touchPaused) {
-        touchPaused = false;
-        syncNativeCursorClass(false);
+    const onTouchMoveOrStart = (e) => {
+      const touch = e.touches?.[0];
+      if (!touch) return;
+      if (touchHideTimer) {
+        clearTimeout(touchHideTimer);
+        touchHideTimer = null;
       }
+      target.x = touch.clientX;
+      target.y = touch.clientY;
+      pressed = true;
+      detectContext(e.target);
+    };
+
+    const onTouchEnd = () => {
+      pressed = false;
+      touchHideTimer = setTimeout(() => {
+        visible = false;
+        cursorLabel = '';
+      }, 500);
+    };
+
+    const onMouseMove = (e) => {
       target.x = e.clientX;
       target.y = e.clientY;
       detectContext(e.target);
     };
 
     const onMouseDown = () => {
-      if (!touchPaused) pressed = true;
+      pressed = true;
     };
 
     const onMouseUp = () => {
@@ -185,6 +185,10 @@ export function CustomCursor() {
 
     window.addEventListener('pointermove', onPointerEvent, { passive: true });
     window.addEventListener('pointerdown', onPointerEvent, { passive: true });
+    window.addEventListener('pointerup', onPointerEvent, { passive: true });
+    window.addEventListener('touchstart', onTouchMoveOrStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMoveOrStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('mousedown', onMouseDown, { passive: true });
     window.addEventListener('mouseup', onMouseUp, { passive: true });
@@ -192,8 +196,13 @@ export function CustomCursor() {
     rafId = window.requestAnimationFrame(applyVisuals);
 
     return () => {
+      if (touchHideTimer) clearTimeout(touchHideTimer);
       window.removeEventListener('pointermove', onPointerEvent);
       window.removeEventListener('pointerdown', onPointerEvent);
+      window.removeEventListener('pointerup', onPointerEvent);
+      window.removeEventListener('touchstart', onTouchMoveOrStart);
+      window.removeEventListener('touchmove', onTouchMoveOrStart);
+      window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mouseup', onMouseUp);

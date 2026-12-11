@@ -259,6 +259,8 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
       expect(screen.getByRole('button', { name: /detect my city/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Mumbai/i })).toHaveAttribute('href', '/events?venue=Mumbai');
       expect(screen.getByRole('navigation', { name: /quick category filter/i })).toBeInTheDocument();
+      expect(document.querySelector('marquee')).toBeInTheDocument();
+      expect(screen.getByText('Moments Captured Across Live Stages')).toBeInTheDocument();
       expect(screen.getAllByText('India AI Developers Summit').length).toBeGreaterThanOrEqual(1);
     });
 

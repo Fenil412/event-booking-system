@@ -171,5 +171,20 @@
     "a3": "Authentication uses short-lived HTTP-only JWT cookies, SHA-256 hashed refresh token rotation with reuse detection, and double-submit X-CSRF-Token validation—zero tokens are stored in localStorage.",
     "q4": "Are final ticket prices verified on the server?",
     "a4": "Yes. Frontend previews use decimal.js for display only; the authoritative ticket price and total are locked and calculated inside the backend database transaction."
+  },
+  "gallery": {
+    "badge": "Editorial Spotlight",
+    "title": "Moments Captured Across Live Stages",
+    "subtitle": "Explore high-energy concerts, summit stages, creative workshops, and floodlit arenas ready for your next night out.",
+    "musicTitle": "Arena Concerts & Midnight Festivals",
+    "musicDesc": "Immersive sound stages, laser production & unforgettable crowd energy.",
+    "techTitle": "AI & Engineering Summits",
+    "techDesc": "Keynotes, live architecture teardowns & builder workshops.",
+    "theatreTitle": "Symphony Halls & Stage Arts",
+    "theatreDesc": "Orchestral evenings, contemporary drama & acoustic performances.",
+    "workshopsTitle": "Hands-On Masterclasses",
+    "workshopsDesc": "Small-group design sprints, bootcamps & studio labs.",
+    "sportsTitle": "Floodlit Stadium Nights",
+    "sportsDesc": "Championship matches, city marathons & premier leagues."
   }
 }

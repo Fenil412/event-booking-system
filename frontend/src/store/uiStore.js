@@ -15,7 +15,7 @@ export const useUiStore = create((set) => ({
   sidebarCollapsed: false,
   eventsLayout: 'grid',
   commandMenuOpen: false,
-  snowfallEnabled: readBoolPref('velora_snowfall', false),
+  snowfallEnabled: readBoolPref('velora_snowfall', true),
   cursorEnabled: readBoolPref('velora_custom_cursor', true),
   hideNativeCursor: readBoolPref('velora_hide_native_cursor', false),
 

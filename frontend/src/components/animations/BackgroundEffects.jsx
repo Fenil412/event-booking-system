@@ -76,33 +76,52 @@ export function ScrollProgressBar() {
 }
 
 /**
- * Optional ambient snowfall particle overlay (homepage only, disabled on touch
- * low-power viewports and prefers-reduced-motion).
+ * Ambient snowfall particle overlay working reliably across desktop & mobile
+ * viewports (Light + Dark theme visible flakes; auto-paused only in test runner).
  */
-export function FestiveSnowfall() {
+export function FestiveSnowfall({ fixed = true }) {
   const snowfallEnabled = useUiStore((s) => s.snowfallEnabled);
   const { isDark } = useTheme();
-  const [allowed, setAllowed] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const isTest = typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test';
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const wideDesktop = window.innerWidth >= 768;
-    setAllowed(snowfallEnabled && !isTest && !reduced && wideDesktop);
-  }, [snowfallEnabled]);
+    if (typeof window === 'undefined') return undefined;
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
-  if (!allowed) return null;
+  const isTest = typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test';
+  if (!snowfallEnabled || isTest) return null;
+
+  const isCompact = viewportWidth < 768;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+    <div
+      aria-hidden="true"
+      className={
+        fixed
+          ? 'pointer-events-none fixed inset-0 z-[35] overflow-hidden'
+          : 'pointer-events-none absolute inset-0 z-20 overflow-hidden'
+      }
+    >
       <Suspense fallback={null}>
         <LazySnowfall
-          snowflakeCount={45}
-          radius={[0.8, 2.6]}
-          speed={[0.4, 1.4]}
-          wind={[-0.3, 0.6]}
-          color={isDark ? 'rgba(255,255,255,0.45)' : 'rgba(99,102,241,0.28)'}
+          snowflakeCount={isCompact ? 32 : 65}
+          radius={[1.0, 3.0]}
+          speed={[0.5, 1.8]}
+          wind={[-0.4, 0.7]}
+          color={isDark ? 'rgba(224, 242, 254, 0.72)' : 'rgba(99, 102, 241, 0.42)'}
+          style={{
+            position: fixed ? 'fixed' : 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+          }}
         />
       </Suspense>
     </div>
