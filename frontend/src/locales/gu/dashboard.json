@@ -1,0 +1,45 @@
+{
+  "sidebar": {
+    "overview": "સારાંશ",
+    "myBookings": "મારી બુકિંગ",
+    "profile": "પ્રોફાઇલ",
+    "settings": "સેટિંગ્સ",
+    "explore": "ઇવેન્ટ્સ જુઓ",
+    "adminOverview": "એડમિન સારાંશ",
+    "manageEvents": "ઇવેન્ટ્સ",
+    "allBookings": "બધી બુકિંગ",
+    "revenue": "આવક વિશ્લેષણ",
+    "userManagement": "વપરાશકર્તાઓ અને ભૂમિકાઓ",
+    "auditLogs": "ઓડિટ લૉગ્સ"
+  },
+  "user": {
+    "welcome": "ફરી સ્વાગત છે, {{name}}",
+    "subtitle": "અહીં તમારા ઇવેન્ટ આરક્ષણો અને આગામી સમયપત્રકનો લાઇવ સારાંશ છે.",
+    "totalBookings": "કુલ બુકિંગ",
+    "upcomingBookings": "આગામી ઇવેન્ટ્સ",
+    "confirmedBookings": "પુષ્ટ",
+    "cancelledBookings": "રદ",
+    "recentBookings": "તાજેતરની બુકિંગ",
+    "upcomingCountdowns": "આગામી ઇવેન્ટ કાઉન્ટડાઉન",
+    "startsIn": "{{time}} માં શરૂ",
+    "chartTitle": "તમારી બુકિંગ સ્થિતિ વિભાજન"
+  },
+  "profile": {
+    "title": "ખાતાની પ્રોફાઇલ",
+    "subtitle": "તમારી વ્યક્તિગત વિગતો મેનેજ કરો. ખાતાની ભૂમિકા માત્ર એડમિન દ્વારા નિયંત્રિત થાય છે.",
+    "roleLabel": "ખાતાની ભૂમિકા",
+    "statusLabel": "ખાતાની સ્થિતિ",
+    "memberSince": "સભ્ય બન્યા",
+    "updateSuccess": "પ્રોફાઇલ સફળતાપૂર્વક અપડેટ થઈ!"
+  },
+  "settings": {
+    "title": "પસંદગીઓ અને સેટિંગ્સ",
+    "subtitle": "તમારી વિઝ્યુઅલ થીમ અને પ્રદર્શન ભાષા કસ્ટમાઇઝ કરો.",
+    "appearanceTitle": "દેખાવ",
+    "appearanceDesc": "લાઇટ, ડાર્ક અથવા તમારી ઓપરેટિંગ સિસ્ટમની થીમ વચ્ચે સ્વિચ કરો.",
+    "languageTitle": "પ્રદર્શન ભાષા",
+    "languageDesc": "બધા પાનાઓ માટે તમારી પસંદગીની ઇન્ટરફેસ ભાષા પસંદ કરો.",
+    "securityTitle": "સત્ર સુરક્ષા",
+    "securityDesc": "પ્રમાણીકરણ HTTP-only JWT કૂકીઝ અને CSRF ટોકન ચકાસણી દ્વારા સુરક્ષિત છે."
+  }
+}

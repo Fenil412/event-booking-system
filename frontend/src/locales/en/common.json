@@ -1,0 +1,81 @@
+{
+  "brand": "Velora Events",
+  "nav": {
+    "home": "Home",
+    "explore": "Explore",
+    "categories": "Categories",
+    "myBookings": "My Bookings",
+    "dashboard": "Dashboard",
+    "adminPanel": "Admin Panel",
+    "login": "Log in",
+    "register": "Get Started",
+    "logout": "Log out",
+    "profile": "Profile",
+    "settings": "Settings",
+    "commandSearch": "Quick search (Ctrl+K)"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिन्दी",
+    "gu": "ગુજરાતી"
+  },
+  "actions": {
+    "viewDetails": "View Details",
+    "bookTickets": "Book Tickets",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save Changes",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "clearFilters": "Clear Filters",
+    "retry": "Try Again",
+    "back": "Go Back",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close",
+    "search": "Search",
+    "filter": "Filter",
+    "loading": "Loading..."
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "soldOut": "Sold Out",
+    "upcoming": "Upcoming",
+    "past": "Ended"
+  },
+  "roles": {
+    "USER": "Member",
+    "ADMIN": "Admin",
+    "SUPER_ADMIN": "Super Admin"
+  },
+  "pagination": {
+    "pageOf": "Page {{page}} of {{totalPages}}",
+    "showing": "Showing {{count}} of {{total}} items"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Network error. Please verify the backend server is running.",
+    "notFoundTitle": "Page not found",
+    "notFoundDesc": "The page you are looking for does not exist or has been moved.",
+    "unauthorizedTitle": "Access Denied",
+    "unauthorizedDesc": "You do not have permission to view this page."
+  },
+  "footer": {
+    "tagline": "Crafted experiences, seamless bookings, and instant seat security.",
+    "platform": "Platform",
+    "account": "Account",
+    "securityNote": "Protected with HTTP-only JWT cookies, CSRF verification, and transactional seat locking.",
+    "copyright": "© {{year}} Velora Events. All rights reserved."
+  }
+}

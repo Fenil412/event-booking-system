@@ -1,0 +1,107 @@
+{
+  "hero": {
+    "badge": "Live Experiences & Instant Seat Locking",
+    "headline": "Discover Experiences Worth Remembering.",
+    "description": "Find extraordinary events, connect with people, and create unforgettable memories.",
+    "searchPlaceholder": "Search concerts, tech summits, venues...",
+    "ctaExplore": "Explore Events",
+    "ctaDashboard": "My Bookings"
+  },
+  "sections": {
+    "categoriesTitle": "Browse by Category",
+    "categoriesSubtitle": "Curated experiences across music, technology, workshops, and live performance.",
+    "featuredTitle": "Featured Upcoming Events",
+    "featuredSubtitle": "Real-time seat availability powered by atomic PostgreSQL reservations.",
+    "whyTitle": "Built for Reliable Live Ticketing",
+    "whySubtitle": "Every booking is backed by strict seat locks, transparent pricing, and instant confirmation.",
+    "howTitle": "How It Works",
+    "statsTitle": "Platform Overview",
+    "ctaTitle": "Ready for Your Next Live Experience?",
+    "ctaSubtitle": "Explore upcoming events and lock your seats with zero overbooking risk.",
+    "viewAll": "View all events"
+  },
+  "whyCards": {
+    "atomicTitle": "Zero Overbooking",
+    "atomicDesc": "Database row-level locks ensure seats are reserved atomically even under heavy traffic.",
+    "securityTitle": "HTTP-Only Security",
+    "securityDesc": "Sessions use short-lived HTTP-only JWT cookies, token rotation, and CSRF protection.",
+    "instantTitle": "Instant Cancellation",
+    "instantDesc": "Need a change of plans? Cancel eligible bookings before start time and restore seats immediately."
+  },
+  "howSteps": {
+    "step1Title": "Discover Events",
+    "step1Desc": "Filter by category, venue, date range, and price in real time.",
+    "step2Title": "Select Seats",
+    "step2Desc": "Preview exact backend-calculated totals with transparent INR pricing.",
+    "step3Title": "Confirm & Attend",
+    "step3Desc": "Receive instant booking confirmation with full reservation tracking."
+  },
+  "categories": {
+    "Music": "Music",
+    "Technology": "Technology",
+    "Business": "Business",
+    "Sports": "Sports",
+    "Entertainment": "Entertainment",
+    "Conferences": "Conferences",
+    "Theatre": "Theatre",
+    "Workshops": "Workshops"
+  },
+  "explore": {
+    "title": "Explore Events",
+    "subtitle": "Search and filter upcoming live events across cities and categories.",
+    "searchTitle": "Search Results",
+    "gridView": "Grid",
+    "listView": "List",
+    "emptyTitle": "No events match your filters",
+    "emptyDesc": "Try adjusting your search keywords, date range, or price filter.",
+    "filters": {
+      "search": "Search name, venue, or code",
+      "venue": "Venue",
+      "category": "Category",
+      "allCategories": "All Categories",
+      "minPrice": "Min Price (₹)",
+      "maxPrice": "Max Price (₹)",
+      "startDate": "From Date",
+      "endDate": "To Date",
+      "upcomingOnly": "Upcoming only",
+      "sortBy": "Sort By",
+      "sortDateAsc": "Soonest First",
+      "sortDateDesc": "Latest First",
+      "sortPriceAsc": "Price: Low to High",
+      "sortPriceDesc": "Price: High to Low",
+      "sortNameAsc": "Name: A–Z"
+    }
+  },
+  "details": {
+    "eventCode": "Event Code",
+    "venue": "Venue",
+    "dateTime": "Date & Time",
+    "category": "Category",
+    "ticketPrice": "Ticket Price",
+    "seatsLeft": "{{available}} of {{total}} seats left",
+    "about": "About This Event",
+    "bookingPanelTitle": "Reserve Your Seats",
+    "quantity": "Ticket Quantity",
+    "totalPreview": "Estimated Total",
+    "backendPriceNote": "Final total is authoritatively calculated on the server.",
+    "bookNow": "Book Now",
+    "confirmTitle": "Confirm Ticket Reservation",
+    "confirmDesc": "You are about to book {{tickets}} ticket(s) for {{eventName}}.",
+    "loginToBook": "Sign in to book tickets",
+    "soldOutMessage": "This event is currently sold out.",
+    "pastMessage": "This event has already started or ended.",
+    "bookingSuccess": "Tickets booked successfully!"
+  },
+  "validation": {
+    "codeMin": "Event code must be at least 2 characters",
+    "codeFormat": "Use only uppercase letters, numbers, hyphens, and underscores",
+    "nameMin": "Event name must be at least 2 characters",
+    "descriptionMin": "Description must be at least 3 characters",
+    "venueMin": "Venue must be at least 2 characters",
+    "categoryMin": "Category is required",
+    "dateRequired": "Event date and time are required",
+    "dateFuture": "Event date must be in the future",
+    "priceInvalid": "Enter a valid non-negative price (up to 2 decimals)",
+    "seatsInvalid": "Seat count must be a non-negative integer"
+  }
+}

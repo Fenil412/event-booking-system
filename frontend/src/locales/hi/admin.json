@@ -1,0 +1,75 @@
+{
+  "overview": {
+    "title": "एडमिन सारांश",
+    "subtitle": "उपयोगकर्ताओं, इवेंट्स, बुकिंग और पुष्ट राजस्व के लाइव परिचालन आंकड़े।",
+    "totalUsers": "कुल उपयोगकर्ता",
+    "activeUsers": "{{count}} सक्रिय",
+    "totalEvents": "कुल इवेंट्स",
+    "upcomingEvents": "{{count}} आगामी",
+    "totalBookings": "कुल बुकिंग",
+    "confirmedCancelled": "{{confirmed}} पुष्ट · {{cancelled}} रद्द",
+    "totalRevenue": "पुष्ट राजस्व",
+    "ticketsSold": "{{count}} टिकट बिके",
+    "revenueChartTitle": "इवेंट-वार राजस्व",
+    "ticketsChartTitle": "इवेंट के अनुसार बिके टिकट",
+    "bookingStatusChartTitle": "बुकिंग स्थिति वितरण"
+  },
+  "events": {
+    "title": "इवेंट प्रबंधन",
+    "subtitle": "इवेंट्स बनाएँ, विवरण संपादित करें, सीट क्षमता प्रबंधित करें और उपलब्धता देखें।",
+    "createTitle": "नया इवेंट बनाएँ",
+    "editTitle": "इवेंट संपादित करें",
+    "addSeatsTitle": "सीटें जोड़ें",
+    "addSeatsDesc": "{{name}} के लिए कुल और उपलब्ध सीटें बढ़ाएँ।",
+    "seatsToAdd": "जोड़ने के लिए सीटों की संख्या",
+    "deleteTitle": "इवेंट हटाएँ?",
+    "deleteDesc": "{{name}} को हटाना स्थायी है। मौजूदा बुकिंग वाले इवेंट्स हटाए नहीं जा सकते।",
+    "createBtn": "इवेंट बनाएँ",
+    "addSeatsBtn": "सीटें जोड़ें",
+    "createSuccess": "इवेंट सफलतापूर्वक बनाया गया!",
+    "updateSuccess": "इवेंट सफलतापूर्वक अपडेट किया गया!",
+    "deleteSuccess": "इवेंट सफलतापूर्वक हटाया गया!",
+    "seatsSuccess": "सीटें सफलतापूर्वक जोड़ी गईं!"
+  },
+  "bookings": {
+    "title": "सभी बुकिंग",
+    "subtitle": "सभी इवेंट्स में ग्राहक आरक्षण देखें।",
+    "customer": "ग्राहक",
+    "filterStatus": "स्थिति से फ़िल्टर करें",
+    "allStatuses": "सभी स्थितियाँ"
+  },
+  "revenue": {
+    "title": "राजस्व विश्लेषण",
+    "subtitle": "पुष्ट बुकिंग से गणना किया गया इवेंट-वार राजस्व और टिकट उपयोग।",
+    "summaryRevenue": "कुल पुष्ट राजस्व",
+    "summaryTickets": "कुल बिके टिकट",
+    "summaryEvents": "ट्रैक किए गए इवेंट्स",
+    "noData": "चयनित अवधि के लिए कोई पुष्ट राजस्व डेटा उपलब्ध नहीं है।"
+  },
+  "users": {
+    "title": "उपयोगकर्ता और भूमिका प्रबंधन",
+    "subtitle": "प्रशासनिक खाते बनाएँ, भूमिकाएँ बदलें और खातों को सक्रिय या निष्क्रिय करें।",
+    "createBtn": "खाता बनाएँ",
+    "createTitle": "प्रबंधित खाता बनाएँ",
+    "searchPlaceholder": "नाम या ईमेल से खोजें...",
+    "allRoles": "सभी भूमिकाएँ",
+    "allStatuses": "सभी स्थितियाँ",
+    "changeRole": "भूमिका बदलें",
+    "activate": "सक्रिय करें",
+    "deactivate": "निष्क्रिय करें",
+    "createSuccess": "उपयोगकर्ता खाता बनाया गया!",
+    "roleSuccess": "उपयोगकर्ता भूमिका अपडेट की गई!",
+    "statusSuccess": "उपयोगकर्ता स्थिति अपडेट की गई!"
+  },
+  "auditLogs": {
+    "title": "ऑडिट लॉग",
+    "subtitle": "अपरिवर्तनीय प्रशासनिक और सुरक्षा गतिविधि लॉग (केवल SUPER_ADMIN)।",
+    "actionFilter": "क्रिया (जैसे BOOKING_CREATED)",
+    "entityFilter": "एंटिटी प्रकार (जैसे User, Event, Booking)",
+    "actor": "कर्ता",
+    "entity": "एंटिटी",
+    "metadata": "मेटाडेटा",
+    "timestamp": "समय",
+    "empty": "आपके फ़िल्टर से कोई ऑडिट लॉग मेल नहीं खाता।"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "overview": {
+    "title": "એડમિન સારાંશ",
+    "subtitle": "વપરાશકર્તાઓ, ઇવેન્ટ્સ, બુકિંગ અને પુષ્ટ આવકના લાઇવ આંકડા.",
+    "totalUsers": "કુલ વપરાશકર્તાઓ",
+    "activeUsers": "{{count}} સક્રિય",
+    "totalEvents": "કુલ ઇવેન્ટ્સ",
+    "upcomingEvents": "{{count}} આગામી",
+    "totalBookings": "કુલ બુકિંગ",
+    "confirmedCancelled": "{{confirmed}} પુષ્ટ · {{cancelled}} રદ",
+    "totalRevenue": "પુષ્ટ આવક",
+    "ticketsSold": "{{count}} ટિકિટ વેચાઈ",
+    "revenueChartTitle": "ઇવેન્ટ મુજબ આવક",
+    "ticketsChartTitle": "ઇવેન્ટ પ્રમાણે વેચાયેલી ટિકિટો",
+    "bookingStatusChartTitle": "બુકિંગ સ્થિતિ વિતરણ"
+  },
+  "events": {
+    "title": "ઇવેન્ટ મેનેજમેન્ટ",
+    "subtitle": "ઇવેન્ટ્સ બનાવો, વિગતો સંપાદિત કરો, સીટ ક્ષમતા મેનેજ કરો અને ઉપલબ્ધતા જુઓ.",
+    "createTitle": "નવી ઇવેન્ટ બનાવો",
+    "editTitle": "ઇવેન્ટ સંપાદિત કરો",
+    "addSeatsTitle": "સીટો ઉમેરો",
+    "addSeatsDesc": "{{name}} માટે કુલ અને ઉપલબ્ધ સીટો વધારો.",
+    "seatsToAdd": "ઉમેરવાની સીટોની સંખ્યા",
+    "deleteTitle": "ઇવેન્ટ કાઢી નાખવી છે?",
+    "deleteDesc": "{{name}} ને કાઢી નાખવું કાયમી છે. હાલની બુકિંગ ધરાવતી ઇવેન્ટ્સ કાઢી શકાતી નથી.",
+    "createBtn": "ઇવેન્ટ બનાવો",
+    "addSeatsBtn": "સીટો ઉમેરો",
+    "createSuccess": "ઇવેન્ટ સફળતાપૂર્વક બનાવવામાં આવી!",
+    "updateSuccess": "ઇવેન્ટ સફળતાપૂર્વક અપડેટ થઈ!",
+    "deleteSuccess": "ઇવેન્ટ સફળતાપૂર્વક કાઢી નાખવામાં આવી!",
+    "seatsSuccess": "સીટો સફળતાપૂર્વક ઉમેરવામાં આવી!"
+  },
+  "bookings": {
+    "title": "બધી બુકિંગ",
+    "subtitle": "બધી ઇવેન્ટ્સમાં ગ્રાહક આરક્ષણો તપાસો.",
+    "customer": "ગ્રાહક",
+    "filterStatus": "સ્થિતિ પ્રમાણે ફિલ્ટર",
+    "allStatuses": "બધી સ્થિતિઓ"
+  },
+  "revenue": {
+    "title": "આવક વિશ્લેષણ",
+    "subtitle": "પુષ્ટ બુકિંગ પરથી ગણાયેલ ઇવેન્ટ મુજબ આવક અને ટિકિટ ઉપયોગ.",
+    "summaryRevenue": "કુલ પુષ્ટ આવક",
+    "summaryTickets": "કુલ વેચાયેલી ટિકિટો",
+    "summaryEvents": "ટ્રેક કરેલ ઇવેન્ટ્સ",
+    "noData": "પસંદ કરેલ સમયગાળા માટે કોઈ પુષ્ટ આવક ડેટા ઉપલબ્ધ નથી."
+  },
+  "users": {
+    "title": "વપરાશકર્તા અને ભૂમિકા મેનેજમેન્ટ",
+    "subtitle": "વહીવટી ખાતાઓ બનાવો, ભૂમિકાઓ બદલો અને ખાતા સક્રિય કે નિષ્ક્રિય કરો.",
+    "createBtn": "ખાતું બનાવો",
+    "createTitle": "મેનેજ્ડ ખાતું બનાવો",
+    "searchPlaceholder": "નામ અથવા ઇમેઇલથી શોધો...",
+    "allRoles": "બધી ભૂમિકાઓ",
+    "allStatuses": "બધી સ્થિતિઓ",
+    "changeRole": "ભૂમિકા બદલો",
+    "activate": "સક્રિય કરો",
+    "deactivate": "નિષ્ક્રિય કરો",
+    "createSuccess": "વપરાશકર્તા ખાતું બનાવવામાં આવ્યું!",
+    "roleSuccess": "વપરાશકર્તા ભૂમિકા અપડેટ થઈ!",
+    "statusSuccess": "વપરાશકર્તા સ્થિતિ અપડેટ થઈ!"
+  },
+  "auditLogs": {
+    "title": "ઓડિટ લૉગ્સ",
+    "subtitle": "અપરિવર્તનીય વહીવટી અને સુરક્ષા પ્રવૃત્તિ લૉગ (માત્ર SUPER_ADMIN).",
+    "actionFilter": "ક્રિયા (દા.ત. BOOKING_CREATED)",
+    "entityFilter": "એન્ટિટી પ્રકાર (દા.ત. User, Event, Booking)",
+    "actor": "કર્તા",
+    "entity": "એન્ટિટી",
+    "metadata": "મેટાડેટા",
+    "timestamp": "સમય",
+    "empty": "તમારા ફિલ્ટર સાથે કોઈ ઓડિટ લૉગ મેળ ખાતો નથી."
+  }
+}

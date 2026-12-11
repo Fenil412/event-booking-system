@@ -1,0 +1,81 @@
+{
+  "brand": "Velora Events",
+  "nav": {
+    "home": "હોમ",
+    "explore": "ઇવેન્ટ્સ જુઓ",
+    "categories": "શ્રેણીઓ",
+    "myBookings": "મારી બુકિંગ",
+    "dashboard": "ડેશબોર્ડ",
+    "adminPanel": "એડમિન પેનલ",
+    "login": "લૉગ ઇન",
+    "register": "શરૂ કરો",
+    "logout": "લૉગ આઉટ",
+    "profile": "પ્રોફાઇલ",
+    "settings": "સેટિંગ્સ",
+    "commandSearch": "ઝડપી શોધ (Ctrl+K)"
+  },
+  "theme": {
+    "label": "થીમ",
+    "light": "લાઇટ",
+    "dark": "ડાર્ક",
+    "system": "સિસ્ટમ"
+  },
+  "language": {
+    "label": "ભાષા",
+    "en": "English",
+    "hi": "हिन्दी",
+    "gu": "ગુજરાતી"
+  },
+  "actions": {
+    "viewDetails": "વિગતો જુઓ",
+    "bookTickets": "ટિકિટ બુક કરો",
+    "cancel": "રદ કરો",
+    "confirm": "પુષ્ટિ કરો",
+    "save": "ફેરફારો સાચવો",
+    "create": "બનાવો",
+    "edit": "સંપાદિત કરો",
+    "delete": "કાઢી નાખો",
+    "clearFilters": "ફિલ્ટર સાફ કરો",
+    "retry": "ફરી પ્રયાસ કરો",
+    "back": "પાછા જાઓ",
+    "previous": "પાછલું",
+    "next": "આગળ",
+    "close": "બંધ કરો",
+    "search": "શોધો",
+    "filter": "ફિલ્ટર",
+    "loading": "લોડ થઈ રહ્યું છે..."
+  },
+  "status": {
+    "active": "સક્રિય",
+    "inactive": "નિષ્ક્રિય",
+    "confirmed": "પુષ્ટ",
+    "cancelled": "રદ",
+    "soldOut": "ટિકિટ પૂર્ણ",
+    "upcoming": "આગામી",
+    "past": "સમાપ્ત"
+  },
+  "roles": {
+    "USER": "સભ્ય",
+    "ADMIN": "એડમિન",
+    "SUPER_ADMIN": "સુપર એડમિન"
+  },
+  "pagination": {
+    "pageOf": "પાનું {{page}} / {{totalPages}}",
+    "showing": "{{total}} માંથી {{count}} વસ્તુઓ દર્શાવે છે"
+  },
+  "errors": {
+    "generic": "કંઈક ખોટું થયું. કૃપા કરીને ફરી પ્રયાસ કરો.",
+    "network": "નેટવર્ક ભૂલ. કૃપા કરીને ચકાસો કે બેકએન્ડ સર્વર ચાલી રહ્યું છે.",
+    "notFoundTitle": "પાનું મળ્યું નથી",
+    "notFoundDesc": "તમે જે પાનું શોધી રહ્યા છો તે અસ્તિત્વમાં નથી અથવા ખસેડાયું છે.",
+    "unauthorizedTitle": "પ્રવેશ નકારાયો",
+    "unauthorizedDesc": "તમને આ પાનું જોવાની પરવાનગી નથી."
+  },
+  "footer": {
+    "tagline": "યાદગાર અનુભવો, સરળ બુકિંગ અને તાત્કાલિક સીટ સુરક્ષા.",
+    "platform": "પ્લેટફોર્મ",
+    "account": "ખાતું",
+    "securityNote": "HTTP-only JWT કૂકીઝ, CSRF ચકાસણી અને ટ્રાન્ઝેક્શનલ સીટ લૉકિંગ દ્વારા સુરક્ષિત.",
+    "copyright": "© {{year}} Velora Events. સર્વ હક્ક અબાધિત."
+  }
+}

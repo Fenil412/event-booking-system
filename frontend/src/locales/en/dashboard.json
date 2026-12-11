@@ -1,0 +1,45 @@
+{
+  "sidebar": {
+    "overview": "Overview",
+    "myBookings": "My Bookings",
+    "profile": "Profile",
+    "settings": "Settings",
+    "explore": "Explore Events",
+    "adminOverview": "Admin Overview",
+    "manageEvents": "Events",
+    "allBookings": "All Bookings",
+    "revenue": "Revenue Analytics",
+    "userManagement": "Users & Roles",
+    "auditLogs": "Audit Logs"
+  },
+  "user": {
+    "welcome": "Welcome back, {{name}}",
+    "subtitle": "Here is a live summary of your event reservations and upcoming schedule.",
+    "totalBookings": "Total Bookings",
+    "upcomingBookings": "Upcoming Events",
+    "confirmedBookings": "Confirmed",
+    "cancelledBookings": "Cancelled",
+    "recentBookings": "Recent Reservations",
+    "upcomingCountdowns": "Upcoming Event Countdowns",
+    "startsIn": "Starts in {{time}}",
+    "chartTitle": "Your Booking Status Breakdown"
+  },
+  "profile": {
+    "title": "Account Profile",
+    "subtitle": "Manage your personal details. Account role is managed strictly by administrators.",
+    "roleLabel": "Account Role",
+    "statusLabel": "Account Status",
+    "memberSince": "Member Since",
+    "updateSuccess": "Profile updated successfully!"
+  },
+  "settings": {
+    "title": "Preferences & Settings",
+    "subtitle": "Customize your visual theme and display language.",
+    "appearanceTitle": "Appearance",
+    "appearanceDesc": "Switch between Light, Dark, or follow your operating system theme.",
+    "languageTitle": "Display Language",
+    "languageDesc": "Choose your preferred interface language across all pages.",
+    "securityTitle": "Session Security",
+    "securityDesc": "Authentication is protected by HTTP-only JWT cookies and CSRF token verification."
+  }
+}

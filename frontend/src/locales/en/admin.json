@@ -1,0 +1,75 @@
+{
+  "overview": {
+    "title": "Admin Overview",
+    "subtitle": "Live operational metrics across users, events, bookings, and confirmed revenue.",
+    "totalUsers": "Total Users",
+    "activeUsers": "{{count}} active",
+    "totalEvents": "Total Events",
+    "upcomingEvents": "{{count}} upcoming",
+    "totalBookings": "Total Bookings",
+    "confirmedCancelled": "{{confirmed}} confirmed · {{cancelled}} cancelled",
+    "totalRevenue": "Confirmed Revenue",
+    "ticketsSold": "{{count}} tickets sold",
+    "revenueChartTitle": "Event-Wise Revenue",
+    "ticketsChartTitle": "Tickets Sold by Event",
+    "bookingStatusChartTitle": "Booking Status Distribution"
+  },
+  "events": {
+    "title": "Event Management",
+    "subtitle": "Create events, edit details, manage seat capacity, and monitor availability.",
+    "createTitle": "Create New Event",
+    "editTitle": "Edit Event",
+    "addSeatsTitle": "Add Seats",
+    "addSeatsDesc": "Atomically increase total and available seats for {{name}}.",
+    "seatsToAdd": "Number of Seats to Add",
+    "deleteTitle": "Delete Event?",
+    "deleteDesc": "Deleting {{name}} is permanent. Events with existing bookings cannot be deleted.",
+    "createBtn": "Create Event",
+    "addSeatsBtn": "Add Seats",
+    "createSuccess": "Event created successfully!",
+    "updateSuccess": "Event updated successfully!",
+    "deleteSuccess": "Event deleted successfully!",
+    "seatsSuccess": "Seats added successfully!"
+  },
+  "bookings": {
+    "title": "All Bookings",
+    "subtitle": "Inspect all customer reservations across events.",
+    "customer": "Customer",
+    "filterStatus": "Filter by Status",
+    "allStatuses": "All Statuses"
+  },
+  "revenue": {
+    "title": "Revenue Analytics",
+    "subtitle": "Event-wise revenue and ticket utilization calculated from confirmed bookings.",
+    "summaryRevenue": "Total Confirmed Revenue",
+    "summaryTickets": "Total Tickets Sold",
+    "summaryEvents": "Tracked Events",
+    "noData": "No confirmed revenue data available for the selected range."
+  },
+  "users": {
+    "title": "User & Role Management",
+    "subtitle": "Create administrative accounts, manage roles, and activate or deactivate users.",
+    "createBtn": "Create Account",
+    "createTitle": "Create Managed Account",
+    "searchPlaceholder": "Search by name or email...",
+    "allRoles": "All Roles",
+    "allStatuses": "All Statuses",
+    "changeRole": "Change Role",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "createSuccess": "User account created!",
+    "roleSuccess": "User role updated!",
+    "statusSuccess": "User status updated!"
+  },
+  "auditLogs": {
+    "title": "Audit Logs",
+    "subtitle": "Immutable administrative and security activity trail (SUPER_ADMIN only).",
+    "actionFilter": "Action (e.g. BOOKING_CREATED)",
+    "entityFilter": "Entity Type (e.g. User, Event, Booking)",
+    "actor": "Actor",
+    "entity": "Entity",
+    "metadata": "Metadata",
+    "timestamp": "Timestamp",
+    "empty": "No audit log entries match your filters."
+  }
+}

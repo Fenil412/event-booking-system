@@ -1,0 +1,45 @@
+{
+  "sidebar": {
+    "overview": "सारांश",
+    "myBookings": "मेरी बुकिंग",
+    "profile": "प्रोफ़ाइल",
+    "settings": "सेटिंग्स",
+    "explore": "इवेंट्स देखें",
+    "adminOverview": "एडमिन सारांश",
+    "manageEvents": "इवेंट्स",
+    "allBookings": "सभी बुकिंग",
+    "revenue": "राजस्व विश्लेषण",
+    "userManagement": "उपयोगकर्ता और भूमिकाएँ",
+    "auditLogs": "ऑडिट लॉग"
+  },
+  "user": {
+    "welcome": "वापसी पर स्वागत है, {{name}}",
+    "subtitle": "यहाँ आपके इवेंट आरक्षण और आगामी कार्यक्रम का लाइव सारांश है।",
+    "totalBookings": "कुल बुकिंग",
+    "upcomingBookings": "आगामी इवेंट्स",
+    "confirmedBookings": "पुष्ट",
+    "cancelledBookings": "रद्द",
+    "recentBookings": "हाल की बुकिंग",
+    "upcomingCountdowns": "आगामी इवेंट काउंटडाउन",
+    "startsIn": "{{time}} में शुरू",
+    "chartTitle": "आपकी बुकिंग स्थिति विवरण"
+  },
+  "profile": {
+    "title": "खाता प्रोफ़ाइल",
+    "subtitle": "अपना व्यक्तिगत विवरण प्रबंधित करें। खाता भूमिका केवल प्रशासकों द्वारा नियंत्रित होती है।",
+    "roleLabel": "खाता भूमिका",
+    "statusLabel": "खाता स्थिति",
+    "memberSince": "सदस्य बने",
+    "updateSuccess": "प्रोफ़ाइल सफलतापूर्वक अपडेट की गई!"
+  },
+  "settings": {
+    "title": "प्राथमिकताएँ और सेटिंग्स",
+    "subtitle": "अपनी विज़ुअल थीम और प्रदर्शन भाषा अनुकूलित करें।",
+    "appearanceTitle": "दिखावट",
+    "appearanceDesc": "लाइट, डार्क या अपने ऑपरेटिंग सिस्टम की थीम के बीच स्विच करें।",
+    "languageTitle": "प्रदर्शन भाषा",
+    "languageDesc": "सभी पृष्ठों के लिए अपनी पसंदीदा इंटरफ़ेस भाषा चुनें।",
+    "securityTitle": "सत्र सुरक्षा",
+    "securityDesc": "प्रमाणीकरण HTTP-only JWT कुकीज़ और CSRF टोकन सत्यापन द्वारा सुरक्षित है।"
+  }
+}

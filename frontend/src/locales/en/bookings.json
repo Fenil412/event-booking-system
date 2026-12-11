@@ -1,0 +1,39 @@
+{
+  "title": "My Bookings",
+  "subtitle": "Track your ticket reservations, view event details, and manage cancellations.",
+  "detailsTitle": "Booking Details",
+  "fields": {
+    "bookingId": "Booking ID",
+    "event": "Event",
+    "tickets": "Tickets",
+    "unitPrice": "Price / Ticket",
+    "totalPrice": "Total Paid",
+    "bookedAt": "Booked On",
+    "cancelledAt": "Cancelled On",
+    "status": "Status"
+  },
+  "filters": {
+    "all": "All Bookings",
+    "CONFIRMED": "Confirmed",
+    "CANCELLED": "Cancelled",
+    "searchPlaceholder": "Filter by event name or booking ID..."
+  },
+  "actions": {
+    "cancelBooking": "Cancel Booking",
+    "cancelling": "Cancelling...",
+    "viewEvent": "View Event",
+    "backToBookings": "Back to My Bookings"
+  },
+  "cancelDialog": {
+    "title": "Cancel this booking?",
+    "description": "Cancelling booking {{id}} will restore {{tickets}} seat(s) back to the event inventory. This action cannot be undone.",
+    "confirm": "Yes, Cancel Booking"
+  },
+  "messages": {
+    "cancelSuccess": "Booking cancelled and seats restored.",
+    "emptyTitle": "No bookings yet",
+    "emptyDesc": "Explore upcoming events and reserve your first seat.",
+    "cannotCancelPast": "Cannot cancel after the event has started.",
+    "alreadyCancelled": "This booking is already cancelled."
+  }
+}
