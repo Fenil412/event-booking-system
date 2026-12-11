@@ -22,6 +22,7 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
 
   const isSoldOut = event.availableSeats <= 0;
   const isPast = new Date(event.date).getTime() <= Date.now();
+  const isLowSeats = !isSoldOut && !isPast && event.availableSeats <= 15;
   const categoryLabel = t(`events:categories.${event.category}`, {
     defaultValue: event.category,
   });
@@ -91,7 +92,11 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
 
   return (
     <Card3D>
-      <Card variant="interactive" className="group flex h-full flex-col overflow-hidden">
+      <Card
+        variant="interactive"
+        data-cursor="card"
+        className="group flex h-full flex-col overflow-hidden"
+      >
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
           <img
             src={imgSrc}
@@ -101,14 +106,22 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
             onError={() => setImgSrc(FALLBACK_EVENT_IMAGE)}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-          <div className="absolute left-3 top-3 flex items-center gap-2">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+          <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
             <Badge variant="indigo" className="bg-black/60 text-white backdrop-blur-md">
               {categoryLabel}
             </Badge>
             {isPast ? (
               <Badge variant="warning" className="bg-black/60 text-amber-200 backdrop-blur-md">
                 {t('common:status.past')}
+              </Badge>
+            ) : isSoldOut ? (
+              <Badge variant="error" className="bg-black/60 text-rose-200 backdrop-blur-md">
+                {t('common:status.soldOut')}
+              </Badge>
+            ) : isLowSeats ? (
+              <Badge variant="warning" className="bg-black/60 text-amber-200 backdrop-blur-md">
+                Selling Fast
               </Badge>
             ) : null}
           </div>

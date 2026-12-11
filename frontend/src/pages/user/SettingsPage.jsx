@@ -1,12 +1,18 @@
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, Sparkles } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
+import Switch from '@/components/ui/Switch.jsx';
+import useUiStore from '@/store/uiStore.js';
 
 export default function SettingsPage() {
   const { t } = useTranslation(['dashboard', 'common']);
+  const snowfallEnabled = useUiStore((s) => s.snowfallEnabled);
+  const setSnowfallEnabled = useUiStore((s) => s.setSnowfallEnabled);
+  const cursorEnabled = useUiStore((s) => s.cursorEnabled);
+  const setCursorEnabled = useUiStore((s) => s.setCursorEnabled);
 
   return (
     <>
@@ -39,6 +45,47 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent>
             <LanguageSwitcher variant="segmented" />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-brand-indigo" aria-hidden="true" />
+              <span>Visual Experience &amp; Motion</span>
+            </CardTitle>
+            <CardDescription>
+              Toggle optional interactive effects. Respects OS reduced-motion preferences automatically.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-surface-border bg-surface-secondary px-4 py-3">
+              <div>
+                <p className="text-sm font-medium text-ink-primary">Interactive Desktop Cursor</p>
+                <p className="text-xs text-ink-secondary">
+                  Smooth trailing focus halo on buttons, links, cards, and media (desktop only).
+                </p>
+              </div>
+              <Switch
+                checked={cursorEnabled}
+                onCheckedChange={setCursorEnabled}
+                aria-label="Toggle custom desktop cursor"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-surface-border bg-surface-secondary px-4 py-3">
+              <div>
+                <p className="text-sm font-medium text-ink-primary">Ambient Homepage Snowfall</p>
+                <p className="text-xs text-ink-secondary">
+                  Subtle decorative snow particles behind the homepage hero section.
+                </p>
+              </div>
+              <Switch
+                checked={snowfallEnabled}
+                onCheckedChange={setSnowfallEnabled}
+                aria-label="Toggle ambient snowfall"
+              />
+            </div>
           </CardContent>
         </Card>
 

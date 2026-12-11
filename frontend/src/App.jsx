@@ -3,6 +3,8 @@ import { MotionConfig } from 'framer-motion';
 import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { ScrollProgressBar } from '@/components/animations/BackgroundEffects.jsx';
+import CustomCursor from '@/components/common/CustomCursor.jsx';
 import { ErrorBoundary } from '@/components/common/EmptyState.jsx';
 import { TooltipProvider } from '@/components/ui/Tooltip.jsx';
 import { AuthProvider } from '@/context/AuthContext.jsx';
@@ -40,7 +42,8 @@ function ThemedToaster() {
       richColors
       closeButton
       toastOptions={{
-        duration: 4000,
+        duration: 4200,
+        className: 'rounded-2xl border border-surface-border shadow-xl backdrop-blur-md',
       }}
     />
   );
@@ -58,6 +61,8 @@ export function App() {
               <AuthProvider>
                 <TooltipProvider delayDuration={200}>
                   <BrowserRouter>
+                    <ScrollProgressBar />
+                    <CustomCursor />
                     <AppRoutes />
                     <ThemedToaster />
                   </BrowserRouter>

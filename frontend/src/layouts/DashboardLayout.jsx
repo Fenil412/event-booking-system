@@ -23,6 +23,12 @@ import BrandLogo from '@/assets/icons/BrandLogo.jsx';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
 import Badge from '@/components/ui/Badge.jsx';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/Tooltip.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import useUiStore from '@/store/uiStore.js';
 import { ROLES } from '@/utils/constants.js';
@@ -49,27 +55,40 @@ function SidebarShell({ items, sectionTitle }) {
     .map((part) => part.replace(/-/g, ' '));
 
   const renderLinks = (onClickItem) => (
-    <nav className="flex-1 space-y-1 px-2.5 py-4" aria-label={sectionTitle}>
-      {items.map(({ to, icon: Icon, label, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          onClick={onClickItem}
-          className={({ isActive }) =>
-            cn(
-              'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-              isActive
-                ? 'bg-brand-indigo/15 text-brand-indigo dark:text-indigo-300'
-                : 'text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
-            )
-          }
-        >
-          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {!collapsed ? <span className="truncate">{label}</span> : null}
-        </NavLink>
-      ))}
-    </nav>
+    <TooltipProvider delayDuration={150}>
+      <nav className="flex-1 space-y-1 px-2.5 py-4" aria-label={sectionTitle}>
+        {items.map(({ to, icon: Icon, label, end }) => {
+          const link = (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={onClickItem}
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-brand-indigo/15 text-brand-indigo dark:text-indigo-300'
+                    : 'text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
+                )
+              }
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {!collapsed ? <span className="truncate">{label}</span> : null}
+            </NavLink>
+          );
+
+          if (!collapsed) return link;
+
+          return (
+            <Tooltip key={to}>
+              <TooltipTrigger asChild>{link}</TooltipTrigger>
+              <TooltipContent side="right">{label}</TooltipContent>
+            </Tooltip>
+          );
+        })}
+      </nav>
+    </TooltipProvider>
   );
 
   return (

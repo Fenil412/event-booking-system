@@ -1,6 +1,7 @@
-import { ShieldCheck, Sparkles } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import BrandLogo from '@/assets/icons/BrandLogo.jsx';
 
 export function Footer() {
   const { t } = useTranslation('common');
@@ -11,10 +12,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
-            <Link to="/" className="inline-flex items-center gap-2 font-bold text-ink-primary">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-indigo to-brand-violet text-white">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-              </span>
+            <Link to="/" className="inline-flex items-center gap-2.5 font-bold text-ink-primary">
+              <BrandLogo className="h-8 w-8 rounded-lg shadow-sm" />
               <span>{t('brand')}</span>
             </Link>
             <p className="mt-3 max-w-sm text-sm text-ink-secondary">{t('footer.tagline')}</p>

@@ -7,11 +7,12 @@ import {
   Search,
   Settings,
   Shield,
+  Snowflake,
   Ticket,
   User,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -45,9 +46,19 @@ export function Navbar() {
   const { t } = useTranslation(['common', 'auth']);
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const cmdOpen = useUiStore((s) => s.commandMenuOpen);
   const setCmdOpen = useUiStore((s) => s.setCommandMenuOpen);
+  const snowfallEnabled = useUiStore((s) => s.snowfallEnabled);
+  const setSnowfallEnabled = useUiStore((s) => s.setSnowfallEnabled);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const isAdmin = user && [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role);
 
@@ -60,48 +71,60 @@ export function Navbar() {
 
   const navLinkClass = ({ isActive }) =>
     cn(
-      'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+      'relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
       isActive
         ? 'bg-brand-indigo/10 text-brand-indigo dark:text-indigo-300'
         : 'text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
     );
 
+  const renderAnimatedLink = (to, label, end = false) => (
+    <NavLink to={to} end={end} className={navLinkClass}>
+      {({ isActive }) => (
+        <>
+          <span>{label}</span>
+          {isActive ? (
+            <motion.span
+              layoutId="navbar-active-underline"
+              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-brand-indigo to-brand-cyan"
+            />
+          ) : null}
+        </>
+      )}
+    </NavLink>
+  );
+
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-surface-border glass-panel">
+      <header
+        className={cn(
+          'sticky top-0 z-40 border-b transition-all duration-300 glass-panel',
+          scrolled
+            ? 'border-brand-indigo/25 shadow-lg shadow-indigo-500/5'
+            : 'border-surface-border'
+        )}
+      >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <Link
               to="/"
-              className="flex items-center gap-2.5 font-bold tracking-tight text-ink-primary"
+              className="group flex items-center gap-2.5 font-bold tracking-tight text-ink-primary"
             >
-              <BrandLogo className="h-9 w-9 shadow-md shadow-indigo-500/25 rounded-xl" />
+              <BrandLogo className="h-9 w-9 rounded-xl shadow-md shadow-indigo-500/25 transition-transform duration-300 group-hover:scale-105" />
               <span className="text-base sm:text-lg">{t('common:brand')}</span>
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
-              <NavLink to="/" end className={navLinkClass}>
-                {t('common:nav.home')}
-              </NavLink>
-              <NavLink to="/events" className={navLinkClass}>
-                {t('common:nav.explore')}
-              </NavLink>
+              {renderAnimatedLink('/', t('common:nav.home'), true)}
+              {renderAnimatedLink('/events', t('common:nav.explore'))}
               <Link
                 to="/#categories"
                 className="rounded-lg px-3 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink-primary"
               >
                 {t('common:nav.categories')}
               </Link>
-              {isAuthenticated ? (
-                <NavLink to="/dashboard/bookings" className={navLinkClass}>
-                  {t('common:nav.myBookings')}
-                </NavLink>
-              ) : null}
-              {isAdmin ? (
-                <NavLink to="/admin" className={navLinkClass}>
-                  {t('common:nav.adminPanel')}
-                </NavLink>
-              ) : null}
+              {isAuthenticated ? renderAnimatedLink('/dashboard/bookings', t('common:nav.myBookings')) : null}
+              {isAdmin ? renderAnimatedLink('/admin', t('common:nav.adminPanel')) : null}
             </nav>
           </div>
 
@@ -123,6 +146,28 @@ export function Navbar() {
                   </button>
                 </TooltipTrigger>
                 <TooltipContent>{t('common:nav.commandSearch')}</TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => setSnowfallEnabled(!snowfallEnabled)}
+                    aria-label="Toggle Ambient Snowfall"
+                    aria-pressed={snowfallEnabled}
+                    className={cn(
+                      'inline-flex h-9 w-9 items-center justify-center rounded-xl border transition-colors',
+                      snowfallEnabled
+                        ? 'border-brand-cyan/50 bg-brand-cyan/10 text-brand-cyan'
+                        : 'border-surface-border bg-surface-secondary text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
+                    )}
+                  >
+                    <Snowflake className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {snowfallEnabled ? 'Snowfall: On' : 'Snowfall: Off'}
+                </TooltipContent>
               </Tooltip>
             </TooltipProvider>
 

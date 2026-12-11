@@ -1,5 +1,6 @@
+import { motion } from 'framer-motion';
 import { Suspense, lazy } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { PageLoader } from '@/components/ui/Skeleton.jsx';
 import AdminLayout from '@/layouts/AdminLayout.jsx';
 import { DashboardLayout } from '@/layouts/DashboardLayout.jsx';
@@ -32,9 +33,17 @@ const SuperAdminUsersPage = lazy(() => import('@/pages/superadmin/SuperAdminUser
 const AuditLogsPage = lazy(() => import('@/pages/superadmin/AuditLogsPage.jsx'));
 
 export function AppRoutes() {
+  const location = useLocation();
+
   return (
     <Suspense fallback={<PageLoader />}>
-      <Routes>
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0.92, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+      >
+        <Routes location={location}>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/events" element={<ExploreEventsPage />} />
@@ -69,6 +78,7 @@ export function AppRoutes() {
           </Route>
         </Route>
       </Routes>
+      </motion.div>
     </Suspense>
   );
 }

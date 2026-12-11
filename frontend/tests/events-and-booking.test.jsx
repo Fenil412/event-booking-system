@@ -13,6 +13,7 @@ import { ThemeProvider } from '@/context/ThemeContext.jsx';
 import i18n from '@/i18n.js';
 import EventDetailsPage from '@/pages/public/EventDetailsPage.jsx';
 import ExploreEventsPage from '@/pages/public/ExploreEventsPage.jsx';
+import HomePage from '@/pages/public/HomePage.jsx';
 import MyBookingsPage from '@/pages/user/MyBookingsPage.jsx';
 
 vi.mock('@/api/authApi.js', () => ({
@@ -225,5 +226,34 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
     await waitFor(() => {
       expect(bookingApi.cancel).toHaveBeenCalledWith('bk-55');
     });
+  });
+
+  it('renders transformed homepage hero, moods, journey, FAQ accordion, and real events', async () => {
+    const user = userEvent.setup();
+    authApi.me.mockRejectedValueOnce(new Error('Guest'));
+    eventApi.list.mockResolvedValue({
+      events: [sampleEvent],
+      pagination: { page: 1, limit: 9, total: 1, totalPages: 1 },
+    });
+
+    renderApp(
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+      </Routes>,
+      ['/']
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Every Great Memory Starts With an Event/i)).toBeInTheDocument();
+      expect(screen.getByText('Explore by Mood')).toBeInTheDocument();
+      expect(screen.getByText('Your Event Journey')).toBeInTheDocument();
+      expect(screen.getAllByText('India AI Developers Summit').length).toBeGreaterThanOrEqual(1);
+    });
+
+    const faqQuestion = screen.getByRole('button', {
+      name: /Can I cancel my booking if my plans change/i,
+    });
+    await user.click(faqQuestion);
+    expect(faqQuestion).toHaveAttribute('aria-expanded', 'true');
   });
 });

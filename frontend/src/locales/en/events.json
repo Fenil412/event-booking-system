@@ -1,8 +1,8 @@
 {
   "hero": {
     "badge": "Live Experiences & Instant Seat Locking",
-    "headline": "Discover Experiences Worth Remembering.",
-    "description": "Find extraordinary events, connect with people, and create unforgettable memories.",
+    "headline": "Every Great Memory Starts With an Event.",
+    "description": "Discover experiences, meet extraordinary people, and be part of something unforgettable.",
     "searchPlaceholder": "Search concerts, tech summits, venues...",
     "ctaExplore": "Explore Events",
     "ctaDashboard": "My Bookings"
@@ -10,13 +10,21 @@
   "sections": {
     "categoriesTitle": "Browse by Category",
     "categoriesSubtitle": "Curated experiences across music, technology, workshops, and live performance.",
+    "moodsTitle": "Explore by Mood",
+    "moodsSubtitle": "Choose the atmosphere that matches what you want to experience next.",
+    "trendingTitle": "Trending Upcoming Events",
+    "trendingSubtitle": "Swipe or browse upcoming live experiences backed by real-time availability.",
+    "discoverTitle": "Find Your Next Experience",
+    "discoverSubtitle": "Filter instantly by category, city or venue, and budget.",
     "featuredTitle": "Featured Upcoming Events",
     "featuredSubtitle": "Real-time seat availability powered by atomic PostgreSQL reservations.",
     "whyTitle": "Built for Reliable Live Ticketing",
     "whySubtitle": "Every booking is backed by strict seat locks, transparent pricing, and instant confirmation.",
-    "howTitle": "How It Works",
-    "statsTitle": "Platform Overview",
-    "ctaTitle": "Ready for Your Next Live Experience?",
+    "howTitle": "Your Event Journey",
+    "faqTitle": "Frequently Asked Questions",
+    "faqSubtitle": "Everything you need to know about reservations, pricing, and cancellations.",
+    "statsTitle": "Platform Highlights",
+    "ctaTitle": "Your Next Unforgettable Experience Awaits.",
     "ctaSubtitle": "Explore upcoming events and lock your seats with zero overbooking risk.",
     "viewAll": "View all events"
   },

@@ -91,6 +91,18 @@ export default function EventDetailsPage() {
     try {
       const result = await bookMutation.mutateAsync({ eventId: event.id, tickets });
       toast.success(t('events:details.bookingSuccess'));
+      if (typeof import.meta !== 'undefined' && import.meta.env?.MODE !== 'test') {
+        import('canvas-confetti')
+          .then((mod) =>
+            mod.default({
+              particleCount: 70,
+              spread: 68,
+              origin: { y: 0.62 },
+              disableForReducedMotion: true,
+            })
+          )
+          .catch(() => {});
+      }
       setConfirmOpen(false);
       navigate(`/dashboard/bookings/${result.booking.id}`);
     } catch (error) {

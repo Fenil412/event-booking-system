@@ -1,11 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HelmetProvider } from 'react-helmet-async';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { describe, expect, it } from 'vitest';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
 import { ThemeProvider } from '@/context/ThemeContext.jsx';
 import i18n from '@/i18n.js';
+import SettingsPage from '@/pages/user/SettingsPage.jsx';
 import { LANGUAGE_STORAGE_KEY, THEME_STORAGE_KEY } from '@/utils/constants.js';
 import { calculatePreviewTotal, formatCurrency, formatDate } from '@/utils/formatters.js';
 
@@ -90,5 +92,32 @@ describe('Theme & Localization System', () => {
     expect(calculatePreviewTotal('499.99', 3)).toBe('1499.97');
     expect(calculatePreviewTotal('19.99', 3)).toBe('59.97');
     expect(calculatePreviewTotal('0', 2)).toBe('0.00');
+  });
+
+  it('toggles visual experience switches for cursor and ambient snowfall in SettingsPage', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <HelmetProvider>
+        <I18nextProvider i18n={i18n}>
+          <ThemeProvider>
+            <SettingsPage />
+          </ThemeProvider>
+        </I18nextProvider>
+      </HelmetProvider>
+    );
+
+    const snowfallSwitch = screen.getByRole('switch', { name: /toggle ambient snowfall/i });
+    const cursorSwitch = screen.getByRole('switch', { name: /toggle custom desktop cursor/i });
+
+    expect(snowfallSwitch).toHaveAttribute('aria-checked', 'false');
+    await user.click(snowfallSwitch);
+    expect(snowfallSwitch).toHaveAttribute('aria-checked', 'true');
+    expect(localStorage.getItem('velora_snowfall')).toBe('true');
+
+    expect(cursorSwitch).toHaveAttribute('aria-checked', 'true');
+    await user.click(cursorSwitch);
+    expect(cursorSwitch).toHaveAttribute('aria-checked', 'false');
+    expect(localStorage.getItem('velora_custom_cursor')).toBe('false');
   });
 });
