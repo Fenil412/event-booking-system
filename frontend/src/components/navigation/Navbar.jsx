@@ -1,0 +1,272 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Search,
+  Settings,
+  Shield,
+  Sparkles,
+  Ticket,
+  User,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import CommandMenu from '@/components/common/CommandMenu.jsx';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
+import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+import Button from '@/components/ui/Button.jsx';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/DropdownMenu.jsx';
+import { useAuth } from '@/hooks/useAuth.js';
+import { ROLES } from '@/utils/constants.js';
+import { cn } from '@/utils/cn.js';
+
+export function Navbar() {
+  const { t } = useTranslation(['common', 'auth']);
+  const { user, isAuthenticated, logout } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const isAdmin = user && [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role);
+
+  const handleLogout = async () => {
+    await logout();
+    toast.success(t('auth:messages.logoutSuccess'));
+    setMobileOpen(false);
+    navigate('/');
+  };
+
+  const navLinkClass = ({ isActive }) =>
+    cn(
+      'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+      isActive
+        ? 'bg-brand-indigo/10 text-brand-indigo dark:text-indigo-300'
+        : 'text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
+    );
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-surface-border glass-panel">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-6">
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 font-bold tracking-tight text-ink-primary"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-indigo to-brand-violet text-white shadow-md shadow-indigo-500/25">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="text-base sm:text-lg">{t('common:brand')}</span>
+            </Link>
+
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+              <NavLink to="/" end className={navLinkClass}>
+                {t('common:nav.home')}
+              </NavLink>
+              <NavLink to="/events" className={navLinkClass}>
+                {t('common:nav.explore')}
+              </NavLink>
+              <Link
+                to="/#categories"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink-primary"
+              >
+                {t('common:nav.categories')}
+              </Link>
+              {isAuthenticated ? (
+                <NavLink to="/dashboard/bookings" className={navLinkClass}>
+                  {t('common:nav.myBookings')}
+                </NavLink>
+              ) : null}
+            </nav>
+          </div>
+
+          <div className="hidden items-center gap-2.5 md:flex">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary px-3 text-xs text-ink-secondary transition-colors hover:border-brand-indigo/40 hover:text-ink-primary"
+              aria-label={t('common:nav.commandSearch')}
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden lg:inline">{t('common:actions.search')}</span>
+              <kbd className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            <ThemeSwitcher />
+            <LanguageSwitcher />
+
+            {isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary px-2.5 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-muted"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand-indigo/15 text-xs font-bold text-brand-indigo">
+                      {user.name?.charAt(0)?.toUpperCase() || 'U'}
+                    </span>
+                    <span className="max-w-[120px] truncate">{user.name}</span>
+                    <ChevronDown className="h-3.5 w-3.5 text-ink-muted" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56">
+                  <DropdownMenuLabel className="flex items-center justify-between">
+                    <span className="truncate">{user.email}</span>
+                    <Badge variant="indigo">{t(`common:roles.${user.role}`)}</Badge>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate('/dashboard')}>
+                    <LayoutDashboard className="h-4 w-4" />
+                    <span>{t('common:nav.dashboard')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/dashboard/bookings')}>
+                    <Ticket className="h-4 w-4" />
+                    <span>{t('common:nav.myBookings')}</span>
+                  </DropdownMenuItem>
+                  {isAdmin ? (
+                    <DropdownMenuItem onClick={() => navigate('/admin')}>
+                      <Shield className="h-4 w-4 text-brand-violet" />
+                      <span>{t('common:nav.adminPanel')}</span>
+                    </DropdownMenuItem>
+                  ) : null}
+                  <DropdownMenuItem onClick={() => navigate('/dashboard/profile')}>
+                    <User className="h-4 w-4" />
+                    <span>{t('common:nav.profile')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate('/dashboard/settings')}>
+                    <Settings className="h-4 w-4" />
+                    <span>{t('common:nav.settings')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    className="text-rose-600 focus:text-rose-600 dark:text-rose-400"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>{t('common:nav.logout')}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to="/login">{t('common:nav.login')}</Link>
+                </Button>
+                <Button size="sm" asChild>
+                  <Link to="/register">{t('common:nav.register')}</Link>
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeSwitcher />
+            <LanguageSwitcher />
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label="Toggle Menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-surface-border bg-surface-secondary text-ink-primary"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {mobileOpen ? (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="border-t border-surface-border bg-surface-secondary md:hidden"
+            >
+              <div className="flex flex-col gap-2 px-4 py-4">
+                <Link
+                  to="/"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-muted"
+                >
+                  {t('common:nav.home')}
+                </Link>
+                <Link
+                  to="/events"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-muted"
+                >
+                  {t('common:nav.explore')}
+                </Link>
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-xl px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-muted"
+                    >
+                      {t('common:nav.dashboard')}
+                    </Link>
+                    <Link
+                      to="/dashboard/bookings"
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-xl px-3 py-2 text-sm font-medium text-ink-primary hover:bg-surface-muted"
+                    >
+                      {t('common:nav.myBookings')}
+                    </Link>
+                    {isAdmin ? (
+                      <Link
+                        to="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        className="rounded-xl px-3 py-2 text-sm font-medium text-brand-indigo hover:bg-surface-muted"
+                      >
+                        {t('common:nav.adminPanel')}
+                      </Link>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="mt-2 rounded-xl bg-rose-500/10 px-3 py-2 text-left text-sm font-semibold text-rose-500"
+                    >
+                      {t('common:nav.logout')}
+                    </button>
+                  </>
+                ) : (
+                  <div className="mt-2 flex gap-2">
+                    <Button variant="outline" className="flex-1" asChild>
+                      <Link to="/login" onClick={() => setMobileOpen(false)}>
+                        {t('common:nav.login')}
+                      </Link>
+                    </Button>
+                    <Button className="flex-1" asChild>
+                      <Link to="/register" onClick={() => setMobileOpen(false)}>
+                        {t('common:nav.register')}
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </header>
+
+      <CommandMenu open={cmdOpen} onOpenChange={setCmdOpen} />
+    </>
+  );
+}
+
+export default Navbar;
