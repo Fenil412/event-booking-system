@@ -11,6 +11,11 @@ import errorHandler from './middlewares/errorHandler.js';
 import notFound from './middlewares/notFound.js';
 import { apiRateLimiter } from './middlewares/rateLimiter.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import {
+  adminBookingRouter,
+  bookingRouter,
+  eventBookingRouter,
+} from './modules/bookings/bookings.routes.js';
 import eventRoutes from './modules/events/events.routes.js';
 import { adminUserRouter, userRouter } from './modules/users/users.routes.js';
 import ApiResponse from './utils/ApiResponse.js';
@@ -80,6 +85,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRouter);
 app.use('/api/admin/users', adminUserRouter);
 app.use('/api/events', eventRoutes);
+app.use('/api/events', eventBookingRouter);
+app.use('/api/bookings', bookingRouter);
+app.use('/api/admin/bookings', adminBookingRouter);
 
 app.get(
   '/api/health',

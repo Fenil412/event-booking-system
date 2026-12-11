@@ -33,6 +33,10 @@ Production-quality REST API backend built with **Node.js (ES Modules)**, **Expre
   - Event management (`POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats`) restricted to `ADMIN` and `SUPER_ADMIN` with unique `eventCode`, future date check, `Decimal(12, 2)` pricing, seat invariants, and booking-safe deletion
   - Public browsing & search (`GET /api/events`, `GET /api/events/search`, `GET /api/events/:id`) supporting filtering by `q`, `name`, `venue`, `category`, date range, price range, pagination, and sorting
 
+- **Phase 6 — Ticket Booking & Concurrent Booking Protection**
+  - Atomic ticket booking (`POST /api/events/:id/book`) using PostgreSQL transactions (`READ COMMITTED`), `SELECT ... FOR UPDATE` row-level locks, conditional atomic seat updates (`available_seats >= tickets`), bounded serialization/deadlock retries, and exact `Decimal` pricing saved at booking time
+  - Booking history & ownership checks (`GET /api/bookings/me`, `GET /api/bookings/:id`, `GET /api/admin/bookings`)
+
 ## Connecting Supabase via Prisma ORM
 
 Set your Supabase PostgreSQL URLs in `backend/.env`:
