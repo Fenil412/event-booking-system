@@ -1,83 +1,204 @@
-# Event Ticket Booking System — Backend
+# Event Ticket Booking System — Backend API
 
-Production-quality REST API backend built with **Node.js (ES Modules)**, **Express.js**, **Supabase PostgreSQL**, **Prisma ORM**, **JWT (HTTP-only cookies)**, **Zod**, **Pino**, and **Jest + Supertest**.
+Production-grade REST API backend for an Event Ticket Booking System built strictly in **JavaScript (ES Modules)** with **Node.js**, **Express 5**, **PostgreSQL (Supabase)**, **Prisma ORM 7**, **HTTP-only JWT cookies**, **Zod**, **Pino**, **Swagger/OpenAPI**, and **Jest + Supertest** following **Test-Driven Development (TDD)**.
 
-## Completed Phases
+---
 
-- **Phase 1 — Project Initialization & Configuration**
-  - ESM project setup (`"type": "module"`)
-  - Modular folder structure (`src/config`, `src/modules`, `src/middlewares`, `src/utils`, `tests`, `prisma`, `docs`, `prompts`)
-  - Validated environment loader (`src/config/env.js`) requiring all variables strictly from `backend/.env` with zero hardcoded defaults
-  - Structured Pino logger with sensitive field redaction (`src/config/logger.js`)
-  - Centralized error handling, 404 handler, Helmet, CORS, payload size limits, and `GET /api/health`
+## Tech Stack
 
-- **Phase 2 — PostgreSQL & Prisma Database Design (Supabase Ready)**
-  - `prisma.config.js` + `prisma/schema.prisma` defining `User`, `Event`, `Booking`, `RefreshToken`, and `AuditLog` models with `Decimal(12, 2)` monetary columns, foreign keys, cascade/restrict policies, and indexes
-  - Initial PostgreSQL migration (`prisma/migrations/20261210000001_init/migration.sql`) including database-level `CHECK` constraints
-  - `src/config/database.js` using `PrismaClient` with `@prisma/adapter-pg` and `pg.Pool` (automatic SSL handling for Supabase PostgreSQL)
-  - Idempotent Super Admin seed script (`prisma/seed.js`) using `SEED_SUPER_ADMIN_*` from `.env`
+- **Runtime & Language:** Node.js (`v24+`), JavaScript (ES Modules, `"type": "module"`)
+- **Framework:** Express `^5.3.0`
+- **Database & ORM:** PostgreSQL (Supabase) + Prisma `7.10.1` (`@prisma/adapter-pg` + `pg`)
+- **Auth & Security:** `jsonwebtoken`, `bcrypt` (12 rounds), HTTP-only cookies, `helmet`, `cors`, `express-rate-limit`, double-submit CSRF (`X-CSRF-Token`), prototype-pollution sanitization
+- **Validation & Monetary Math:** `zod` (`.strict()` schemas), `decimal.js` (`Decimal(12, 2)`, zero floating-point arithmetic)
+- **Logging & Docs:** `pino`, `pino-http`, `swagger-ui-express` (OpenAPI 3.0.3)
+- **Testing:** `jest`, `supertest`
 
-- **Phase 3 — Authentication, Authorization & Security Hardening**
-  - JWT access + refresh tokens (`src/utils/jwt.js`) stored exclusively in `HttpOnly` cookies (`src/utils/cookie.js`)
-  - Refresh token rotation, SHA-256 hashed refresh token storage in PostgreSQL, logout revocation, and reuse detection
-  - Double-submit cookie CSRF protection (`src/middlewares/csrf.js`), rate limiting (`src/middlewares/rateLimiter.js`), Zod validation (`src/middlewares/validate.js`)
-  - Database-verified `authenticate` and RBAC `authorize` middlewares (`src/middlewares/authenticate.js`, `src/middlewares/authorize.js`)
-  - Auth endpoints: `GET /api/auth/csrf-token`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me`
+---
 
-- **Phase 4 — User & Role Management**
-  - Profile management (`GET /api/users/me`, `PUT /api/users/me`) rejecting forbidden fields (`role`, `isActive`) and duplicate emails
-  - Admin user directory (`GET /api/admin/users`, `GET /api/admin/users/:id`) with pagination, search, filtering, and sorting
-  - Super Admin user/role governance (`POST /api/admin/users`, `PATCH /api/admin/users/:id/status`, `PATCH /api/admin/users/:id/role`) with self-lockout prevention, refresh token revocation on deactivation, and atomic `AuditLog` entries
+## Project Structure
 
-- **Phase 5 — Event CRUD & Search APIs**
-  - Event management (`POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats`) restricted to `ADMIN` and `SUPER_ADMIN` with unique `eventCode`, future date check, `Decimal(12, 2)` pricing, seat invariants, and booking-safe deletion
-  - Public browsing & search (`GET /api/events`, `GET /api/events/search`, `GET /api/events/:id`) supporting filtering by `q`, `name`, `venue`, `category`, date range, price range, pagination, and sorting
+```text
+backend/
+├── prisma/
+│   ├── migrations/
+│   │   ├── 20261210000001_init/migration.sql
+│   │   └── migration_lock.toml
+│   ├── apply-constraints.js
+│   ├── schema.prisma
+│   └── seed.js
+├── src/
+│   ├── config/
+│   │   ├── database.js
+│   │   ├── env.js
+│   │   └── logger.js
+│   ├── middlewares/
+│   │   ├── authenticate.js
+│   │   ├── authorize.js
+│   │   ├── csrf.js
+│   │   ├── errorHandler.js
+│   │   ├── notFound.js
+│   │   ├── rateLimiter.js
+│   │   ├── sanitize.js
+│   │   └── validate.js
+│   ├── modules/
+│   │   ├── admin/
+│   │   ├── auth/
+│   │   ├── bookings/
+│   │   ├── events/
+│   │   └── users/
+│   ├── utils/
+│   │   ├── ApiError.js
+│   │   ├── ApiResponse.js
+│   │   ├── asyncHandler.js
+│   │   ├── cookie.js
+│   │   └── jwt.js
+│   ├── app.js
+│   └── server.js
+├── tests/
+│   ├── admin/
+│   ├── auth/
+│   ├── bookings/
+│   ├── docs/
+│   ├── events/
+│   ├── security/
+│   ├── users/
+│   ├── core.test.js
+│   ├── database.test.js
+│   └── health.test.js
+├── docs/
+│   └── openapi.js
+├── prompts/
+│   └── ai-session-history.md
+├── .env.example
+├── .gitignore
+├── jest.config.js
+├── package.json
+├── prisma.config.js
+└── README.md
+```
 
-- **Phase 6 — Ticket Booking & Concurrent Booking Protection**
-  - Atomic ticket booking (`POST /api/events/:id/book`) using PostgreSQL transactions (`READ COMMITTED`), `SELECT ... FOR UPDATE` row-level locks, conditional atomic seat updates (`available_seats >= tickets`), bounded serialization/deadlock retries, and exact `Decimal` pricing saved at booking time
-  - Booking history & ownership checks (`GET /api/bookings/me`, `GET /api/bookings/:id`, `GET /api/admin/bookings`)
+---
 
-- **Phase 7 — Booking Cancellation**
-  - Transactional cancellation (`POST /api/bookings/:id/cancel`) enforcing strict owner-only access (including blocking admins from cancelling others' bookings), pre-event cutoff checks, double-cancellation prevention (`409`), and atomic seat restoration with `AuditLog` tracking
+## Setup & Installation
 
-- **Phase 8 — Admin Dashboard & Audit Logs**
-  - Admin analytics (`GET /api/admin/dashboard/stats`, `GET /api/admin/dashboard/revenue`, `GET /api/admin/dashboard/events`) restricted to `ADMIN` and `SUPER_ADMIN` with exact `Decimal` revenue totals (excluding cancelled bookings)
-  - Administrative activity log viewer (`GET /api/admin/audit-logs`) restricted strictly to `SUPER_ADMIN` with pagination, action/entity/actor, and date range filtering
+### 1. Install Dependencies
 
-- **Phase 9 — Security Hardening & Error Handling**
-  - Recursive input sanitization (`src/middlewares/sanitize.js`) stripping prototype pollution keys (`__proto__`, `constructor`, `prototype`) and null bytes
-  - Hardened centralized error handler (`src/middlewares/errorHandler.js`) normalizing Prisma/Zod/CORS/payload/JSON errors without leaking DB internals or stack traces in production
-  - Verified Helmet headers, strict CORS preflight/origin rejection, payload limits, and Pino secret redaction
-
-- **Phase 11 — Swagger / OpenAPI Documentation**
-  - OpenAPI 3.0.3 specification (`docs/openapi.js`) documenting all 25 endpoints, cookie-based JWT auth, CSRF header requirements, role permissions, schemas, and error responses
-  - Interactive Swagger UI served at `/api-docs` and raw specification at `/api-docs.json`
-
-## Connecting Supabase via Prisma ORM
-
-Set your Supabase PostgreSQL URLs in `backend/.env`:
-- `DATABASE_URL`: Supabase **Transaction Pooler** URL (port `6543`, `?pgbouncer=true`)
-- `DIRECT_URL`: Supabase **Direct / Session** URL (port `5432`, used by Prisma migrations)
-- `TEST_DATABASE_URL`: Dedicated test database URL
-
-## Running & Database Commands
-
-```bash
+```powershell
 cd backend
-cp .env.example .env
+npm install
+```
 
-# Generate Prisma client
+### 2. Configure Environment Variables
+
+All backend configuration is loaded strictly from `backend/.env` (with zero hardcoded defaults in application code).
+
+```powershell
+cp .env.example .env
+```
+
+Update `backend/.env` with your values:
+- `DATABASE_URL`: Supabase Transaction Pooler URI (port `6543`, `?pgbouncer=true`)
+- `DIRECT_URL`: Supabase Direct / Session URI (port `5432`, used by Prisma migrations)
+- `TEST_DATABASE_URL`: Dedicated local/test PostgreSQL database URI (never point tests at production)
+- `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET`: Strong secrets (minimum 32 characters)
+- `CORS_ORIGIN`: Comma-separated allowed origins (e.g., `http://localhost:5173`)
+- `PORT`: Server port (e.g., `3000` or `4000` if port `3000` is occupied locally)
+- `SEED_SUPER_ADMIN_*`: Initial `SUPER_ADMIN` credentials used only by `prisma/seed.js`
+
+*(If a database password contains special characters like `@`, URL-encode them, e.g. `%40`.)*
+
+### 3. Generate Prisma Client, Migrate & Seed
+
+```powershell
+# Generate Prisma Client
 npm run prisma:generate
 
 # Apply migrations to Supabase / PostgreSQL
 npm run prisma:deploy
 
-# Seed initial SUPER_ADMIN
-npm run prisma:seed
+# Ensure PostgreSQL CHECK constraints are applied
+npm run prisma:constraints
 
-# Start development server
+# Seed initial SUPER_ADMIN account
+npm run prisma:seed
+```
+
+For the dedicated test database (`TEST_DATABASE_URL`):
+```powershell
+npm run prisma:test:deploy
+```
+
+### 4. Run the Server
+
+```powershell
+# Development (nodemon + pino-pretty)
 npm run dev
 
-# Run Jest + Supertest suite
-npm test
+# Production
+npm start
 ```
+
+Open interactive API documentation:
+- Swagger UI: `http://localhost:<PORT>/api-docs`
+- OpenAPI JSON: `http://localhost:<PORT>/api-docs.json`
+- Health check: `http://localhost:<PORT>/api/health`
+
+---
+
+## API Endpoints Overview
+
+| Area | Method & Path | Auth / Role |
+|---|---|---|
+| Health | `GET /api/health` | Public |
+| Docs | `GET /api-docs`, `GET /api-docs.json` | Public |
+| Auth | `GET /api/auth/csrf-token` | Public |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login` | Public (rate-limited) |
+| Auth | `POST /api/auth/refresh`, `POST /api/auth/logout` | Cookie + CSRF |
+| Auth | `GET /api/auth/me` | Authenticated |
+| Users | `GET /api/users/me`, `PUT /api/users/me` | Authenticated |
+| Admin Users | `GET /api/admin/users`, `GET /api/admin/users/:id` | `ADMIN`, `SUPER_ADMIN` |
+| Admin Users | `POST /api/admin/users`, `PATCH /api/admin/users/:id/status`, `PATCH /api/admin/users/:id/role` | `SUPER_ADMIN` |
+| Events | `GET /api/events`, `GET /api/events/search`, `GET /api/events/:id` | Public |
+| Events | `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats` | `ADMIN`, `SUPER_ADMIN` |
+| Bookings | `POST /api/events/:id/book`, `GET /api/bookings/me`, `GET /api/bookings/:id` | Authenticated (owner / admin read) |
+| Bookings | `POST /api/bookings/:id/cancel` | Authenticated (strict owner only) |
+| Bookings | `GET /api/admin/bookings` | `ADMIN`, `SUPER_ADMIN` |
+| Dashboard | `GET /api/admin/dashboard/stats`, `/revenue`, `/events` | `ADMIN`, `SUPER_ADMIN` |
+| Audit Logs | `GET /api/admin/audit-logs` | `SUPER_ADMIN` |
+
+---
+
+## Key Security & Concurrency Guarantees
+
+- **HTTP-Only Cookie Auth + Rotation:** JWT access and refresh tokens are stored exclusively in `HttpOnly` cookies (never returned in response JSON or stored in `localStorage`). Refresh tokens are SHA-256 hashed in PostgreSQL, rotated atomically on refresh, revoked on logout, and protected by **reuse detection** that revokes all active user sessions if a rotated token is replayed.
+- **Database-Verified RBAC:** `authenticate` verifies the user's `role` and `isActive` status directly from PostgreSQL on every request; deactivated accounts are immediately blocked (`403`).
+- **CSRF & Hardening:** Double-submit `X-CSRF-Token` validation on state-changing cookie requests, `helmet` security headers, strict origin `cors`, IP rate limiting, request payload limits (`10kb`), recursive prototype-pollution sanitization, Pino credential redaction, and safe error normalization.
+- **Concurrent Booking & Cancellation Protection:** `bookTickets` and `cancelBooking` run inside PostgreSQL `READ COMMITTED` transactions with `SELECT ... FOR UPDATE` row-level locks, conditional atomic SQL seat updates (`available_seats >= tickets` / `available_seats + tickets <= total_seats`), bounded retries on transient serialization/deadlock errors, and exact `decimal.js` arithmetic.
+
+---
+
+## Testing & Verification
+
+```powershell
+cd backend
+
+# Run full test suite
+npm test
+
+# Run with coverage report
+npm run test:coverage
+```
+
+- **Latest verified run:** **17 test suites, 80/80 tests passing** against the dedicated PostgreSQL test database (`TEST_DATABASE_URL`), covering unit validation, RBAC, JWT/refresh reuse detection, CSRF, rate limiting, concurrent booking/cancellation race conditions, security hardening, and OpenAPI docs.
+
+---
+
+## My AI Usage
+
+AI tools were used transparently throughout development in accordance with the Incubyte AI Usage Policy:
+
+- **Antigravity AI:** Assisted with initial project scaffolding, Prisma 7 + Supabase PostgreSQL schema/migration setup, security auditing, environment/database troubleshooting, and generating/refining Jest + Supertest unit, integration, security, and concurrency test suites (including `Co-authored-by: Antigravity AI <antigravity-ai@noreply.local>` on AI-assisted commits).
+- **GitHub Copilot:** Used for inline autocomplete suggestions on repetitive module boilerplate (controllers, routes, and validation definitions).
+- **Manual Ownership & Verification:** All business rules, RBAC restrictions, PostgreSQL locking/transaction invariants, `.env` security boundaries, and test assertions were manually reviewed, adjusted where needed, and verified via live database runs and automated tests.
+- **Prompt & Session Archive:** Detailed phase-by-phase notes are preserved in [backend/prompts/ai-session-history.md](./prompts/ai-session-history.md).
