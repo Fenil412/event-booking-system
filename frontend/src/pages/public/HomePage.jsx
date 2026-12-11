@@ -137,7 +137,7 @@ export default function HomePage() {
                   className="h-11 pl-10"
                 />
               </div>
-              <ShimmerButton type="submit" className="shrink-0">
+              <ShimmerButton type="submit" className="shrink-0" data-cursor-label="Explore">
                 <span>{t('events:hero.ctaExplore')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </ShimmerButton>

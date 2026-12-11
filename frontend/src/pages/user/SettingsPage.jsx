@@ -13,6 +13,8 @@ export default function SettingsPage() {
   const setSnowfallEnabled = useUiStore((s) => s.setSnowfallEnabled);
   const cursorEnabled = useUiStore((s) => s.cursorEnabled);
   const setCursorEnabled = useUiStore((s) => s.setCursorEnabled);
+  const hideNativeCursor = useUiStore((s) => s.hideNativeCursor);
+  const setHideNativeCursor = useUiStore((s) => s.setHideNativeCursor);
 
   return (
     <>
@@ -70,6 +72,21 @@ export default function SettingsPage() {
                 checked={cursorEnabled}
                 onCheckedChange={setCursorEnabled}
                 aria-label="Toggle custom desktop cursor"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-surface-border bg-surface-secondary px-4 py-3">
+              <div>
+                <p className="text-sm font-medium text-ink-primary">Hide Native Pointer</p>
+                <p className="text-xs text-ink-secondary">
+                  Show only the custom desktop cursor on interactive elements while preserving native text I-beams in inputs.
+                </p>
+              </div>
+              <Switch
+                checked={hideNativeCursor && cursorEnabled}
+                disabled={!cursorEnabled}
+                onCheckedChange={setHideNativeCursor}
+                aria-label="Toggle hide native pointer"
               />
             </div>
 

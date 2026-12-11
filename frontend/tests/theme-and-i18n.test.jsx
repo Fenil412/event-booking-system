@@ -1,8 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HelmetProvider } from 'react-helmet-async';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import CustomCursor from '@/components/common/CustomCursor.jsx';
+import useUiStore from '@/store/uiStore.js';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
 import { ThemeProvider } from '@/context/ThemeContext.jsx';
@@ -109,15 +111,55 @@ describe('Theme & Localization System', () => {
 
     const snowfallSwitch = screen.getByRole('switch', { name: /toggle ambient snowfall/i });
     const cursorSwitch = screen.getByRole('switch', { name: /toggle custom desktop cursor/i });
+    const hidePointerSwitch = screen.getByRole('switch', { name: /toggle hide native pointer/i });
 
     expect(snowfallSwitch).toHaveAttribute('aria-checked', 'false');
     await user.click(snowfallSwitch);
     expect(snowfallSwitch).toHaveAttribute('aria-checked', 'true');
     expect(localStorage.getItem('velora_snowfall')).toBe('true');
 
+    expect(hidePointerSwitch).toHaveAttribute('aria-checked', 'false');
+    await user.click(hidePointerSwitch);
+    expect(hidePointerSwitch).toHaveAttribute('aria-checked', 'true');
+    expect(localStorage.getItem('velora_hide_native_cursor')).toBe('true');
+
     expect(cursorSwitch).toHaveAttribute('aria-checked', 'true');
     await user.click(cursorSwitch);
     expect(cursorSwitch).toHaveAttribute('aria-checked', 'false');
     expect(localStorage.getItem('velora_custom_cursor')).toBe('false');
+  });
+
+  it('activates CustomCursor via (any-pointer: fine) on touch laptops and renders contextual label pills', () => {
+    useUiStore.getState().setCursorEnabled(true);
+    useUiStore.getState().setHideNativeCursor(false);
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === '(any-pointer: fine)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      render(
+        <>
+          <CustomCursor />
+          <button type="button" data-cursor-label="Explore">
+            Explore CTA
+          </button>
+        </>
+      );
+
+      expect(screen.getByTestId('custom-cursor-layer')).toBeInTheDocument();
+      const cta = screen.getByRole('button', { name: /explore cta/i });
+      fireEvent.mouseMove(cta, { clientX: 120, clientY: 160 });
+      expect(screen.getByTestId('custom-cursor-pill')).toBeInTheDocument();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
   });
 });

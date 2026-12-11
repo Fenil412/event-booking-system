@@ -29,7 +29,12 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
 
   if (layout === 'list') {
     return (
-      <Card variant="interactive" className="flex flex-col overflow-hidden sm:flex-row">
+      <Card
+        variant="interactive"
+        data-cursor="card"
+        data-cursor-label="View"
+        className="flex flex-col overflow-hidden sm:flex-row"
+      >
         <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden sm:w-64">
           <img
             src={imgSrc}
@@ -95,6 +100,7 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
       <Card
         variant="interactive"
         data-cursor="card"
+        data-cursor-label="View"
         className="group flex h-full flex-col overflow-hidden"
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
@@ -168,7 +174,7 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
               {isSoldOut || isPast ? (
                 <span>{isSoldOut ? t('common:status.soldOut') : t('common:status.past')}</span>
               ) : (
-                <Link to={`/events/${event.id}`}>
+                <Link to={`/events/${event.id}`} data-cursor-label="Book">
                   <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t('common:actions.bookTickets')}</span>
                 </Link>

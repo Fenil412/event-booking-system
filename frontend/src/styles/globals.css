@@ -23,6 +23,26 @@
   * {
     border-color: var(--border-color);
   }
+
+  /* Optional native cursor hiding when custom desktop cursor mode is active; always keep native text/select cursors */
+  html.custom-cursor-active,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active [role='button'],
+  html.custom-cursor-active [data-cursor] {
+    cursor: none !important;
+  }
+
+  html.custom-cursor-active input,
+  html.custom-cursor-active textarea,
+  html.custom-cursor-active [contenteditable='true'],
+  html.custom-cursor-active [contenteditable='true'] * {
+    cursor: text !important;
+  }
+
+  html.custom-cursor-active select {
+    cursor: pointer !important;
+  }
 }
 
 @layer utilities {

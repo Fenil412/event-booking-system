@@ -17,6 +17,7 @@ export const useUiStore = create((set) => ({
   commandMenuOpen: false,
   snowfallEnabled: readBoolPref('velora_snowfall', false),
   cursorEnabled: readBoolPref('velora_custom_cursor', true),
+  hideNativeCursor: readBoolPref('velora_hide_native_cursor', false),
 
   toggleSidebarCollapsed: () =>
     set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
@@ -47,6 +48,16 @@ export const useUiStore = create((set) => ({
       // ignore
     }
     set({ cursorEnabled: next });
+  },
+
+  setHideNativeCursor: (enabled) => {
+    const next = Boolean(enabled);
+    try {
+      localStorage.setItem('velora_hide_native_cursor', String(next));
+    } catch {
+      // ignore
+    }
+    set({ hideNativeCursor: next });
   },
 }));
 

@@ -40,7 +40,7 @@ html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
-  transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity !important;
+  transition-property: background-color, border-color, color, fill, stroke, stop-color, box-shadow, opacity !important;
   transition-duration: 600ms !important;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }

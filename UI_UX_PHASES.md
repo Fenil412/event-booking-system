@@ -73,12 +73,12 @@ This roadmap tracks every requirement from the **Master UI/UX Transformation Pro
 ## Phase 6: Custom Desktop Cursor & 600ms Theme Crossfade Polish
 **Objective:** Make desktop cursor interaction unmistakably smooth and refine full-site Light/Dark/System crossfade transitions.
 
+- **Status:** ✅ **Completed**
 - **Completed:**
   - Created `ThemeContext.jsx` 620ms `.theme-transitioning` crossfade, `ThemeSwitcher.jsx` Framer Motion spring morph, and `CustomCursor.jsx` RAF loop.
-- **Pending Tasks:**
-  - [ ] **Fix `CustomCursor.jsx` Windows Touch-Laptop Detection:** Update media check from `(pointer: fine)` to `(any-pointer: fine)` so Windows laptops with touchscreens still render the desktop custom cursor cleanly on mouse movement, disabling dynamically only when a touch event fires (`pointerType === 'touch'`).
-  - [ ] **Enhance Cursor Visual States & Optional Native Cursor Hide:** Add crisp contrast halo + inner ring morphing + contextual subtle label pill (`View`, `Book`, `Zoom`, `Explore`) on `[data-cursor-label]` targets, and add optional `cursor-none` toggle preference on `<html>` when custom cursor is active (never hiding native cursor inside inputs/textareas/selects).
-  - [ ] Verify 600ms theme crossfade cleanly transitions Recharts legends, India SVG map, 3D Isometric Pillars, Dialog backdrops, and Sonner toasts without flash or flicker.
+  - [x] **Fix `CustomCursor.jsx` Windows Touch-Laptop Detection:** Updated pointer query from `(pointer: fine)` to `(any-pointer: fine)` with `(pointer: fine)` fallback so Windows hybrid laptops render the desktop custom cursor cleanly on mouse movement, dynamically pausing on touch pointer input (`e.pointerType === 'touch'`).
+  - [x] **Enhance Cursor Visual States & Optional Native Cursor Hide:** Added high-contrast outer ring halo & inner dot border, contextual `[data-cursor-label]` pill (`Explore`, `View`, `Book`, `Zoom`) updated directly via RAF DOM ref, and persisted `hideNativeCursor` preference in `uiStore.js` + `SettingsPage.jsx` (`html.custom-cursor-active` keeping native `cursor: text` inside inputs/textareas/selects).
+  - [x] Verified 600ms `.theme-transitioning` crossfade includes SVG `stop-color`, Recharts legends/axes, India SVG map, 3D Isometric Pillars, Dialog overlays (`bg-slate-950/45 dark:bg-black/70`), and Sonner toasts cleanly without flicker.
 
 ---
 

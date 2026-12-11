@@ -17,7 +17,7 @@ export function AnimatedGradientText({ children, className }) {
 }
 
 /** Magic UI inspired shimmer CTA button */
-export function ShimmerButton({ children, className, onClick, type = 'button', disabled }) {
+export function ShimmerButton({ children, className, onClick, type = 'button', disabled, ...props }) {
   return (
     <button
       type={type}
@@ -27,6 +27,7 @@ export function ShimmerButton({ children, className, onClick, type = 'button', d
         'group relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-50',
         className
       )}
+      {...props}
     >
       <span
         aria-hidden="true"
