@@ -51,16 +51,34 @@ app.use(
 );
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || env.allowedOrigins.includes(origin)) {
-        return callback(null, true);
+  cors((req, callback) => {
+    const requestOrigin = req.get('Origin');
+    const serverHost = req.get('Host');
+    let isSameOrigin = false;
+
+    if (requestOrigin && serverHost) {
+      try {
+        isSameOrigin = new URL(requestOrigin).host === serverHost;
+      } catch {
+        isSameOrigin = false;
       }
-      return callback(new Error('Origin not allowed by CORS'));
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    }
+
+    if (
+      !requestOrigin ||
+      isSameOrigin ||
+      env.allowedOrigins.includes(requestOrigin)
+    ) {
+      callback(null, {
+        origin: true,
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+      });
+      return;
+    }
+
+    callback(new Error('Origin not allowed by CORS'));
   })
 );
 
@@ -97,8 +115,27 @@ app.use(
   swaggerUi.serve,
   swaggerUi.setup(openApiSpec, {
     customSiteTitle: 'Event Ticket Booking System API Docs',
+    customJsStr: `window.__CSRF_COOKIE_NAME__ = ${JSON.stringify(env.CSRF_COOKIE_NAME)};`,
     swaggerOptions: {
       withCredentials: true,
+      requestInterceptor: (req) => {
+        const method = (req.method || 'GET').toUpperCase();
+        if (
+          !['GET', 'HEAD', 'OPTIONS'].includes(method) &&
+          typeof document !== 'undefined'
+        ) {
+          const cookieName = window.__CSRF_COOKIE_NAME__ || 'csrfToken';
+          const match = document.cookie
+            .split('; ')
+            .find((row) => row.startsWith(`${cookieName}=`));
+          if (match && !req.headers['X-CSRF-Token'] && !req.headers['x-csrf-token']) {
+            req.headers['X-CSRF-Token'] = decodeURIComponent(
+              match.slice(cookieName.length + 1)
+            );
+          }
+        }
+        return req;
+      },
     },
   })
 );

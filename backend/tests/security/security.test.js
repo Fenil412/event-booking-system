@@ -141,6 +141,17 @@ describe('Phase 9 (Security & Error Handling Hardening)', () => {
         .set('Access-Control-Request-Method', 'POST');
 
       expect(blocked.status).toBe(403);
+
+      const sameOrigin = await request(app)
+        .post('/api/auth/login')
+        .set('Host', 'localhost:4000')
+        .set('Origin', 'http://localhost:4000')
+        .send({ email: 'nobody@example.com', password: 'WrongPassword123!' });
+
+      expect(sameOrigin.status).toBe(401);
+      expect(sameOrigin.headers['access-control-allow-origin']).toBe(
+        'http://localhost:4000'
+      );
     });
 
     it('sets all required Helmet security headers', async () => {
