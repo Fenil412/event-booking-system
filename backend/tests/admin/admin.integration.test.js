@@ -222,5 +222,27 @@ describe('Phase 8 (Integration): Admin Dashboard & Audit Logs', () => {
     expect(auditRes.body.data.pagination).toEqual(
       expect.objectContaining({ page: 1, limit: 20 })
     );
+
+    // Additional revenue sort modes and date range filter
+    const revByTickets = await request(app)
+      .get('/api/admin/dashboard/revenue?sortBy=ticketsSold&sortOrder=asc')
+      .set('Cookie', admin.cookies);
+    expect(revByTickets.status).toBe(200);
+    expect(revByTickets.body.data.events[0].eventCode).toBe('EVT-D2');
+
+    const revByName = await request(app)
+      .get('/api/admin/dashboard/revenue?sortBy=name&sortOrder=asc')
+      .set('Cookie', admin.cookies);
+    expect(revByName.status).toBe(200);
+    expect(revByName.body.data.events[0].eventCode).toBe('EVT-D2');
+
+    const revByDateRange = await request(app)
+      .get(
+        `/api/admin/dashboard/revenue?sortBy=date&sortOrder=asc&startDate=${encodeURIComponent(offsetDaysIso(1))}`
+      )
+      .set('Cookie', admin.cookies);
+    expect(revByDateRange.status).toBe(200);
+    expect(revByDateRange.body.data.events).toHaveLength(1);
+    expect(revByDateRange.body.data.events[0].eventCode).toBe('EVT-D1');
   });
 });

@@ -263,6 +263,45 @@ describe('Phase 4 (Integration): User & Role Management', () => {
         .send({ isActive: false });
       expect(selfDeactivate.status).toBe(400);
 
+      // Search users and handle missing user IDs + duplicate email on admin create
+      const searchRes = await request(app)
+        .get('/api/admin/users?q=managedadmin')
+        .set('Cookie', superAdmin.cookies);
+      expect(searchRes.status).toBe(200);
+      expect(searchRes.body.data.users).toHaveLength(1);
+
+      const dupCreateRes = await request(app)
+        .post('/api/admin/users')
+        .set('Cookie', superAdmin.cookies)
+        .set('X-CSRF-Token', superAdmin.csrfToken)
+        .send({
+          name: 'Dup Admin',
+          email: 'managedadmin@example.com',
+          password: 'StrongPassword123!',
+          role: 'ADMIN',
+        });
+      expect(dupCreateRes.status).toBe(409);
+
+      const missingId = '00000000-0000-4000-8000-000000000099';
+      expect(
+        (
+          await request(app)
+            .patch(`/api/admin/users/${missingId}/status`)
+            .set('Cookie', superAdmin.cookies)
+            .set('X-CSRF-Token', superAdmin.csrfToken)
+            .send({ isActive: false })
+        ).status
+      ).toBe(404);
+      expect(
+        (
+          await request(app)
+            .patch(`/api/admin/users/${missingId}/role`)
+            .set('Cookie', superAdmin.cookies)
+            .set('X-CSRF-Token', superAdmin.csrfToken)
+            .send({ role: 'ADMIN' })
+        ).status
+      ).toBe(404);
+
       const auditLogs = await prisma.auditLog.findMany({
         where: { actorId: superAdmin.user.id },
         orderBy: { createdAt: 'asc' },

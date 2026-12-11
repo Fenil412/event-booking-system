@@ -2,6 +2,7 @@ import express from 'express';
 import { Writable } from 'node:stream';
 import pino from 'pino';
 import request from 'supertest';
+import { ZodError, z } from 'zod';
 import app from '../../src/app.js';
 import { disconnectDatabase } from '../../src/config/database.js';
 import errorHandler from '../../src/middlewares/errorHandler.js';
@@ -64,6 +65,19 @@ describe('Phase 9 (Security & Error Handling Hardening)', () => {
       testApp.get('/raw-db-crash', () => {
         throw new Error('FATAL: password authentication failed for postgres://secret@db');
       });
+      testApp.get('/p2023', () => {
+        const err = new Error('Inconsistent column data');
+        err.code = 'P2023';
+        throw err;
+      });
+      testApp.get('/p1001', () => {
+        const err = new Error('Can not reach database server');
+        err.code = 'P1001';
+        throw err;
+      });
+      testApp.get('/zod-direct', () => {
+        z.object({ email: z.string().email() }).parse({ email: 'bad' });
+      });
 
       testApp.use(errorHandler);
 
@@ -89,6 +103,10 @@ describe('Phase 9 (Security & Error Handling Hardening)', () => {
       });
       expect(JSON.stringify(r4.body)).not.toContain('postgres://');
       expect(r4.body.stack).toBeUndefined();
+
+      expect((await request(testApp).get('/p2023')).status).toBe(400);
+      expect((await request(testApp).get('/p1001')).status).toBe(503);
+      expect((await request(testApp).get('/zod-direct')).status).toBe(422);
     });
   });
 

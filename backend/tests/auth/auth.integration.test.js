@@ -282,5 +282,34 @@ describe('Phase 3 (Integration): Authentication & Authorization', () => {
       expect(meRes.status).toBe(200);
       expect(meRes.body.data.user.role).toBe('ADMIN');
     });
+
+    it('rejects missing, invalid, and expired refresh tokens, and handles logout without cookie', async () => {
+      const noCookieRefresh = await request(app).post('/api/auth/refresh');
+      expect(noCookieRefresh.status).toBe(401);
+
+      const badCookieRefresh = await request(app)
+        .post('/api/auth/refresh')
+        .set('Cookie', ['refreshToken=bad.jwt.value', `${env.CSRF_COOKIE_NAME}=tok`])
+        .set('X-CSRF-Token', 'tok');
+      expect(badCookieRefresh.status).toBe(401);
+
+      const unknownValidJwt = jwt.sign(
+        {
+          sub: '00000000-0000-4000-8000-000000000001',
+          jti: '00000000-0000-4000-8000-000000000002',
+          type: 'refresh',
+        },
+        env.JWT_REFRESH_SECRET,
+        { expiresIn: '1h' }
+      );
+      const unknownDbRefresh = await request(app)
+        .post('/api/auth/refresh')
+        .set('Cookie', [`refreshToken=${unknownValidJwt}`, `${env.CSRF_COOKIE_NAME}=tok`])
+        .set('X-CSRF-Token', 'tok');
+      expect(unknownDbRefresh.status).toBe(401);
+
+      const logoutNoCookie = await request(app).post('/api/auth/logout');
+      expect(logoutNoCookie.status).toBe(200);
+    });
   });
 });

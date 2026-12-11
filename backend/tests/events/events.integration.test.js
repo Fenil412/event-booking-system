@@ -310,6 +310,118 @@ describe('Phase 5 (Integration): Event CRUD & Search APIs', () => {
       );
       expect(detailRes.status).toBe(200);
       expect(detailRes.body.data.event.eventCode).toBe('EVT-S3');
+
+      const byQuery = await request(app).get('/api/events/search?q=Distributed&upcoming=true');
+      expect(byQuery.status).toBe(200);
+      expect(byQuery.body.data.events).toHaveLength(1);
+      expect(byQuery.body.data.events[0].eventCode).toBe('EVT-S2');
+
+      const upcomingList = await request(app).get('/api/events?upcoming=true');
+      expect(upcomingList.status).toBe(200);
+      expect(upcomingList.body.data.events).toHaveLength(3);
+    });
+
+    it('handles event update edge cases: 404 missing, 409 duplicate eventCode, and 400 reducing totalSeats below booked', async () => {
+      const admin = await createAndLoginUser({
+        name: 'Edge Admin',
+        email: 'edge-admin@example.com',
+        role: 'ADMIN',
+      });
+      const buyer = await createAndLoginUser({
+        name: 'Edge Buyer',
+        email: 'edge-buyer@example.com',
+      });
+
+      const ev1 = await prisma.event.create({
+        data: {
+          eventCode: 'EVT-E1',
+          name: 'Event 1',
+          description: 'Desc 1',
+          venue: 'Venue 1',
+          category: 'Tech',
+          date: new Date(futureIso(8)),
+          ticketPrice: '20.00',
+          totalSeats: 10,
+          availableSeats: 5,
+        },
+      });
+      await prisma.event.create({
+        data: {
+          eventCode: 'EVT-E2',
+          name: 'Event 2',
+          description: 'Desc 2',
+          venue: 'Venue 2',
+          category: 'Tech',
+          date: new Date(futureIso(9)),
+          ticketPrice: '20.00',
+          totalSeats: 10,
+          availableSeats: 10,
+        },
+      });
+
+      await prisma.booking.create({
+        data: {
+          userId: buyer.user.id,
+          eventId: ev1.id,
+          tickets: 5,
+          unitPrice: '20.00',
+          totalPrice: '100.00',
+          status: 'CONFIRMED',
+        },
+      });
+
+      // Duplicate eventCode on update
+      const dupUpdate = await request(app)
+        .put(`/api/events/${ev1.id}`)
+        .set('Cookie', admin.cookies)
+        .set('X-CSRF-Token', admin.csrfToken)
+        .send({ eventCode: 'EVT-E2' });
+      expect(dupUpdate.status).toBe(409);
+
+      // Reducing totalSeats below booked (5) must fail with 400
+      const shrinkFail = await request(app)
+        .put(`/api/events/${ev1.id}`)
+        .set('Cookie', admin.cookies)
+        .set('X-CSRF-Token', admin.csrfToken)
+        .send({ totalSeats: 3 });
+      expect(shrinkFail.status).toBe(400);
+
+      // Increasing totalSeats updates availableSeats proportionally
+      const expandOk = await request(app)
+        .put(`/api/events/${ev1.id}`)
+        .set('Cookie', admin.cookies)
+        .set('X-CSRF-Token', admin.csrfToken)
+        .send({ totalSeats: 20 });
+      expect(expandOk.status).toBe(200);
+      expect(expandOk.body.data.event.availableSeats).toBe(15);
+
+      const missingId = '00000000-0000-4000-8000-000000000099';
+      expect(
+        (
+          await request(app)
+            .put(`/api/events/${missingId}`)
+            .set('Cookie', admin.cookies)
+            .set('X-CSRF-Token', admin.csrfToken)
+            .send({ name: 'Ghost' })
+        ).status
+      ).toBe(404);
+      expect(
+        (
+          await request(app)
+            .delete(`/api/events/${missingId}`)
+            .set('Cookie', admin.cookies)
+            .set('X-CSRF-Token', admin.csrfToken)
+        ).status
+      ).toBe(404);
+      expect(
+        (
+          await request(app)
+            .post(`/api/events/${missingId}/add-seats`)
+            .set('Cookie', admin.cookies)
+            .set('X-CSRF-Token', admin.csrfToken)
+            .send({ seats: 5 })
+        ).status
+      ).toBe(404);
     });
   });
 });

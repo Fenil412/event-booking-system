@@ -59,11 +59,30 @@ describe('Phase 3 (Unit): JWT Utilities & Auth Validation', () => {
       expect(hashA).toHaveLength(64);
     });
 
-    it('parses duration strings to milliseconds accurately', () => {
+    it('parses duration strings to milliseconds accurately and rejects invalid formats', () => {
       expect(parseDurationToMs('15m')).toBe(15 * 60 * 1000);
       expect(parseDurationToMs('7d')).toBe(7 * 24 * 60 * 60 * 1000);
       expect(parseDurationToMs('30s')).toBe(30 * 1000);
       expect(parseDurationToMs('2h')).toBe(2 * 60 * 60 * 1000);
+      expect(parseDurationToMs(60)).toBe(60 * 1000);
+      expect(() => parseDurationToMs('invalid')).toThrow(/Unsupported token duration/);
+    });
+
+    it('rejects tokens with mismatched type claims', () => {
+      const refreshAsAccess = signRefreshToken({ userId: 'u1', tokenId: 't1' });
+      expect(() => verifyAccessToken(refreshAsAccess)).toThrow();
+
+      const wrongTypeAccess = jwt.sign(
+        { sub: 'u1', type: 'refresh' },
+        env.JWT_ACCESS_SECRET
+      );
+      expect(() => verifyAccessToken(wrongTypeAccess)).toThrow();
+
+      const wrongTypeRefresh = jwt.sign(
+        { sub: 'u1', jti: 't1', type: 'access' },
+        env.JWT_REFRESH_SECRET
+      );
+      expect(() => verifyRefreshToken(wrongTypeRefresh)).toThrow();
     });
   });
 

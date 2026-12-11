@@ -237,6 +237,21 @@ describe('Phase 6 (Integration): Ticket Booking & Concurrent Protection', () => 
       expect(adminListRes.status).toBe(200);
       expect(adminListRes.body.data.bookings).toHaveLength(2);
       expect(adminListRes.body.data.bookings[0].user.passwordHash).toBeUndefined();
+
+      // Missing booking and missing event 404 checks
+      const missingId = '00000000-0000-4000-8000-000000000099';
+      expect(
+        (await request(app).get(`/api/bookings/${missingId}`).set('Cookie', userA.cookies)).status
+      ).toBe(404);
+      expect(
+        (
+          await request(app)
+            .post(`/api/events/${missingId}/book`)
+            .set('Cookie', userA.cookies)
+            .set('X-CSRF-Token', userA.csrfToken)
+            .send({ tickets: 1 })
+        ).status
+      ).toBe(404);
     });
   });
 

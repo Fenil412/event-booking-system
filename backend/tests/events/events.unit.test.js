@@ -112,5 +112,25 @@ describe('Phase 5 (Unit): Events Validation Schemas', () => {
     expect(
       searchEventsQuerySchema.safeParse({ minPrice: '200', maxPrice: '50' }).success
     ).toBe(false);
+
+    expect(
+      searchEventsQuerySchema.safeParse({
+        startDate: '2026-12-20T00:00:00.000Z',
+        endDate: '2026-12-10T00:00:00.000Z',
+      }).success
+    ).toBe(false);
+
+    expect(
+      createEventSchema.safeParse({
+        eventCode: 'EVT-BAD-DEC',
+        name: 'Bad Decimal',
+        description: 'More than 2 decimal places',
+        venue: 'Hall A',
+        category: 'Music',
+        date: futureDate,
+        ticketPrice: '12.345',
+        totalSeats: 10,
+      }).success
+    ).toBe(false);
   });
 });
