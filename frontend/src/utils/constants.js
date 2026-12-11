@@ -47,8 +47,7 @@ export const CATEGORY_IMAGES = {
 export const HERO_EVENT_IMAGE =
   'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1600&q=85';
 
-export const FALLBACK_EVENT_IMAGE =
-  'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80';
+export const FALLBACK_EVENT_IMAGE = '/assets/event-fallback.svg';
 
 export function getCategoryImage(category) {
   if (!category) return FALLBACK_EVENT_IMAGE;
