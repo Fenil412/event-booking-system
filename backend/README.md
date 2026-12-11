@@ -40,6 +40,10 @@ Production-quality REST API backend built with **Node.js (ES Modules)**, **Expre
 - **Phase 7 — Booking Cancellation**
   - Transactional cancellation (`POST /api/bookings/:id/cancel`) enforcing strict owner-only access (including blocking admins from cancelling others' bookings), pre-event cutoff checks, double-cancellation prevention (`409`), and atomic seat restoration with `AuditLog` tracking
 
+- **Phase 8 — Admin Dashboard & Audit Logs**
+  - Admin analytics (`GET /api/admin/dashboard/stats`, `GET /api/admin/dashboard/revenue`, `GET /api/admin/dashboard/events`) restricted to `ADMIN` and `SUPER_ADMIN` with exact `Decimal` revenue totals (excluding cancelled bookings)
+  - Administrative activity log viewer (`GET /api/admin/audit-logs`) restricted strictly to `SUPER_ADMIN` with pagination, action/entity/actor, and date range filtering
+
 ## Connecting Supabase via Prisma ORM
 
 Set your Supabase PostgreSQL URLs in `backend/.env`:

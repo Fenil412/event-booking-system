@@ -10,6 +10,7 @@ import csrfProtection from './middlewares/csrf.js';
 import errorHandler from './middlewares/errorHandler.js';
 import notFound from './middlewares/notFound.js';
 import { apiRateLimiter } from './middlewares/rateLimiter.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import {
   adminBookingRouter,
@@ -88,6 +89,7 @@ app.use('/api/events', eventRoutes);
 app.use('/api/events', eventBookingRouter);
 app.use('/api/bookings', bookingRouter);
 app.use('/api/admin/bookings', adminBookingRouter);
+app.use('/api/admin', adminRoutes);
 
 app.get(
   '/api/health',
