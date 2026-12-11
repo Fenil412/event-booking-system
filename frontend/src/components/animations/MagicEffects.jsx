@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { cn } from '@/utils/cn.js';
 
 /** Magic UI inspired animated gradient text */
@@ -47,22 +48,52 @@ export function SpotlightBackground() {
   );
 }
 
-/** Magic UI inspired horizontal infinite marquee */
-export function MarqueeStrip({ items = [], className }) {
+/** Clickable category pill strip (static by default; optional hover-pausable marquee) */
+export function MarqueeStrip({ items = [], className, animated = false }) {
   if (!items.length) return null;
-  const doubled = [...items, ...items];
+
+  const normalized = items.map((item) =>
+    typeof item === 'string' ? { label: item, to: null } : item
+  );
+
+  const renderPill = (item, idx) => {
+    const pillClass = cn(
+      'inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface-card px-4 py-1.5 text-xs font-medium text-ink-secondary shadow-sm transition-all',
+      item.to &&
+        'cursor-pointer hover:-translate-y-0.5 hover:border-brand-indigo/60 hover:bg-brand-indigo/10 hover:text-brand-indigo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo'
+    );
+
+    if (item.to) {
+      return (
+        <Link key={`${item.label}-${idx}`} to={item.to} className={pillClass}>
+          {item.label}
+        </Link>
+      );
+    }
+
+    return (
+      <div key={`${item.label}-${idx}`} className={pillClass}>
+        {item.label}
+      </div>
+    );
+  };
+
+  if (!animated) {
+    return (
+      <nav aria-label="Quick category filter" className={cn('py-3', className)}>
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {normalized.map(renderPill)}
+        </div>
+      </nav>
+    );
+  }
+
+  const doubled = [...normalized, ...normalized];
 
   return (
-    <div className={cn('relative overflow-hidden py-3', className)}>
-      <div className="flex w-max animate-marquee gap-4">
-        {doubled.map((item, idx) => (
-          <div
-            key={`${item}-${idx}`}
-            className="rounded-full border border-surface-border bg-surface-card px-4 py-1.5 text-xs font-medium text-ink-secondary shadow-sm"
-          >
-            {item}
-          </div>
-        ))}
+    <div className={cn('group relative overflow-hidden py-3', className)}>
+      <div className="flex w-max animate-marquee gap-4 group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
+        {doubled.map(renderPill)}
       </div>
     </div>
   );

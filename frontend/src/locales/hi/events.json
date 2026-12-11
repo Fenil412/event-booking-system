@@ -76,6 +76,8 @@
     "eventCode": "इवेंट कोड",
     "venue": "स्थान",
     "dateTime": "तिथि और समय",
+    "dateOnly": "इवेंट तिथि",
+    "timeOnly": "प्रारंभ समय",
     "category": "श्रेणी",
     "ticketPrice": "टिकट मूल्य",
     "seatsAvailable": "उपलब्ध सीटें",

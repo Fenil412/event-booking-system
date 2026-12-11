@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/Table.jsx';
 import { useCancelBooking, useMyBookings } from '@/hooks/useBookings.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
+import { FALLBACK_EVENT_IMAGE, getCategoryImage } from '@/utils/constants.js';
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
 
 export default function MyBookingsPage() {
@@ -166,8 +167,23 @@ export default function MyBookingsPage() {
                   return (
                     <TableRow key={b.id}>
                       <TableCell>
-                        <div className="font-medium text-ink-primary">{b.event?.name}</div>
-                        <div className="text-xs font-mono text-ink-muted">{b.id}</div>
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={b.event?.imageUrl || getCategoryImage(b.event?.category)}
+                            alt={b.event?.name || 'Event'}
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.src = FALLBACK_EVENT_IMAGE;
+                            }}
+                            className="h-10 w-14 shrink-0 rounded-lg border border-surface-border object-cover"
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate font-medium text-ink-primary">
+                              {b.event?.name}
+                            </div>
+                            <div className="text-xs font-mono text-ink-muted">{b.id}</div>
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell>{formatNumber(b.tickets, language)}</TableCell>
                       <TableCell>{formatCurrency(b.unitPrice, language)}</TableCell>

@@ -29,7 +29,7 @@ export function BookingCard({ booking, onCancelRequest }) {
             onError={(e) => {
               e.currentTarget.src = FALLBACK_EVENT_IMAGE;
             }}
-            className="hidden h-14 w-20 shrink-0 rounded-xl border border-surface-border object-cover sm:block"
+            className="h-14 w-20 shrink-0 rounded-xl border border-surface-border object-cover"
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">

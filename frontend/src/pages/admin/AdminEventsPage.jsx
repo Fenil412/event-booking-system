@@ -265,7 +265,7 @@ export default function AdminEventsPage() {
           if (!open) setEditingEvent(null);
         }}
       >
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingEvent ? t('admin:events.editTitle') : t('admin:events.createTitle')}

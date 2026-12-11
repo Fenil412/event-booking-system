@@ -76,6 +76,8 @@
     "eventCode": "Event Code",
     "venue": "Venue",
     "dateTime": "Date & Time",
+    "dateOnly": "Event Date",
+    "timeOnly": "Start Time",
     "category": "Category",
     "ticketPrice": "Ticket Price",
     "seatsAvailable": "Available Seats",

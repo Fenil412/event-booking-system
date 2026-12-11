@@ -169,7 +169,10 @@ export default function HomePage() {
 
         <div className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
           <MarqueeStrip
-            items={EVENT_CATEGORIES.map((c) => t(`events:categories.${c}`))}
+            items={EVENT_CATEGORIES.map((category) => ({
+              label: t(`events:categories.${category}`),
+              to: `/events?category=${encodeURIComponent(category)}`,
+            }))}
           />
         </div>
       </section>

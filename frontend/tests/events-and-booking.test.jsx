@@ -208,6 +208,10 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
 
     await waitFor(() => {
       expect(screen.getByText('India AI Developers Summit')).toBeInTheDocument();
+      expect(screen.getByAltText('India AI Developers Summit')).toHaveAttribute(
+        'src',
+        'https://res.cloudinary.com/demo/image/upload/incubyte/ai-summit.webp'
+      );
     });
 
     await user.click(screen.getByRole('button', { name: /cancel booking/i }));

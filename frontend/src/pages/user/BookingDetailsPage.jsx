@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card.j
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import { useBookingDetails, useCancelBooking } from '@/hooks/useBookings.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
+import { FALLBACK_EVENT_IMAGE, getCategoryImage } from '@/utils/constants.js';
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
 
 export default function BookingDetailsPage() {
@@ -79,6 +80,16 @@ export default function BookingDetailsPage() {
 
           <CardContent className="grid grid-cols-1 gap-6 pt-6 md:grid-cols-2">
             <div className="space-y-4">
+              <div className="overflow-hidden rounded-2xl border border-surface-border bg-surface-secondary">
+                <img
+                  src={booking.event?.imageUrl || getCategoryImage(booking.event?.category)}
+                  alt={booking.event?.name || 'Event'}
+                  onError={(e) => {
+                    e.currentTarget.src = FALLBACK_EVENT_IMAGE;
+                  }}
+                  className="h-44 w-full object-cover"
+                />
+              </div>
               <div>
                 <p className="text-xs text-ink-muted">{t('bookings:fields.event')}</p>
                 <p className="mt-1 text-lg font-semibold text-ink-primary">

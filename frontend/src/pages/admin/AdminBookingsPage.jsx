@@ -26,6 +26,7 @@ import {
   TableWrapper,
 } from '@/components/ui/Table.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
+import { FALLBACK_EVENT_IMAGE, getCategoryImage } from '@/utils/constants.js';
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
 
 export default function AdminBookingsPage() {
@@ -103,8 +104,25 @@ export default function AdminBookingsPage() {
                       <div className="text-xs text-ink-muted">{b.user?.email}</div>
                     </TableCell>
                     <TableCell>
-                      <div className="font-medium">{b.event?.name}</div>
-                      <div className="font-mono text-xs text-ink-muted">{b.event?.eventCode}</div>
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={b.event?.imageUrl || getCategoryImage(b.event?.category)}
+                          alt={b.event?.name || 'Event'}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.src = FALLBACK_EVENT_IMAGE;
+                          }}
+                          className="h-10 w-14 shrink-0 rounded-lg border border-surface-border object-cover"
+                        />
+                        <div className="min-w-0">
+                          <div className="truncate font-medium text-ink-primary">
+                            {b.event?.name}
+                          </div>
+                          <div className="font-mono text-xs text-ink-muted">
+                            {b.event?.eventCode}
+                          </div>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell>{formatNumber(b.tickets, language)}</TableCell>
                     <TableCell className="font-semibold">

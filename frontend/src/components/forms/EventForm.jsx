@@ -12,12 +12,22 @@ import { buildEventFormSchema } from '@/utils/validators.js';
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-function toLocalDateTimeInput(iso) {
-  if (!iso) return '';
+function toLocalDateTimeParts(iso) {
+  if (!iso) return { datePart: '', timePart: '18:00' };
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+  if (Number.isNaN(d.getTime())) return { datePart: '', timePart: '18:00' };
   const offset = d.getTimezoneOffset() * 60000;
-  return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+  const localIso = new Date(d.getTime() - offset).toISOString();
+  return {
+    datePart: localIso.slice(0, 10),
+    timePart: localIso.slice(11, 16),
+  };
+}
+
+function getTodayLocalDate() {
+  const d = new Date();
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().slice(0, 10);
 }
 
 export function EventForm({
@@ -28,6 +38,8 @@ export function EventForm({
 }) {
   const { t } = useTranslation(['events', 'common']);
   const isEdit = Boolean(initialEvent);
+  const [datePart, setDatePart] = useState('');
+  const [timePart, setTimePart] = useState('18:00');
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [removeImage, setRemoveImage] = useState(false);
@@ -42,6 +54,7 @@ export function EventForm({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(schema),
@@ -52,17 +65,22 @@ export function EventForm({
     setRemoveImage(false);
     setImageError('');
     if (initialEvent) {
+      const parts = toLocalDateTimeParts(initialEvent.date);
+      setDatePart(parts.datePart);
+      setTimePart(parts.timePart);
       reset({
         eventCode: initialEvent.eventCode,
         name: initialEvent.name,
         description: initialEvent.description,
         venue: initialEvent.venue,
         category: initialEvent.category,
-        date: toLocalDateTimeInput(initialEvent.date),
+        date: parts.datePart ? `${parts.datePart}T${parts.timePart}` : '',
         ticketPrice: String(initialEvent.ticketPrice),
         totalSeats: initialEvent.totalSeats,
       });
     } else {
+      setDatePart('');
+      setTimePart('18:00');
       reset({
         eventCode: '',
         name: '',
@@ -75,6 +93,26 @@ export function EventForm({
       });
     }
   }, [initialEvent, reset]);
+
+  const handleDatePartChange = (e) => {
+    const nextDate = e.target.value;
+    setDatePart(nextDate);
+    setValue('date', nextDate ? `${nextDate}T${timePart || '18:00'}` : '', {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const handleTimePartChange = (e) => {
+    const nextTime = e.target.value;
+    setTimePart(nextTime);
+    if (datePart) {
+      setValue('date', `${datePart}T${nextTime || '18:00'}`, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+  };
 
   useEffect(() => {
     if (!imageFile) {
@@ -177,21 +215,42 @@ export function EventForm({
         />
       </FormField>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <input type="hidden" {...register('date')} />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField
           id="event-date"
-          label={t('events:details.dateTime')}
+          label={t('events:details.dateOnly', { defaultValue: 'Event Date' })}
           error={errors.date?.message}
           required
         >
           <Input
             id="event-date"
-            type="datetime-local"
+            type="date"
+            min={isEdit ? undefined : getTodayLocalDate()}
+            value={datePart}
+            onChange={handleDatePartChange}
             error={errors.date?.message}
-            {...register('date')}
+            className="min-w-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
           />
         </FormField>
 
+        <FormField
+          id="event-time"
+          label={t('events:details.timeOnly', { defaultValue: 'Start Time' })}
+          required
+        >
+          <Input
+            id="event-time"
+            type="time"
+            value={timePart}
+            onChange={handleTimePartChange}
+            className="min-w-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+          />
+        </FormField>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField
           id="event-price"
           label={t('events:details.ticketPrice')}
