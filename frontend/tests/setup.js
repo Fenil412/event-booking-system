@@ -5,6 +5,8 @@ import { afterEach, vi } from 'vitest';
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  document.body.removeAttribute('data-scroll-locked');
+  document.body.style.pointerEvents = '';
 });
 
 if (!window.matchMedia) {

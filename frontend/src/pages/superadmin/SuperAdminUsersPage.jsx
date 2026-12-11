@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, Shield, UserCheck, UserX } from 'lucide-react';
+import { Eye, Plus, Search, Shield, UserCheck, UserX } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { adminApi } from '@/api/adminApi.js';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
+import UserDetailsDialog from '@/components/admin/UserDetailsDialog.jsx';
 import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
@@ -48,6 +49,7 @@ export default function SuperAdminUsersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [roleTarget, setRoleTarget] = useState(null);
   const [nextRole, setNextRole] = useState('USER');
+  const [detailUserId, setDetailUserId] = useState(null);
 
   const debouncedQ = useDebounce(search, 350);
 
@@ -217,6 +219,15 @@ export default function SuperAdminUsersPage() {
                           <Button
                             variant="outline"
                             size="sm"
+                            onClick={() => setDetailUserId(u.id)}
+                            aria-label={t('common:actions.viewDetails')}
+                            title={t('common:actions.viewDetails')}
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
                             disabled={isSelf}
                             onClick={() => {
                               setRoleTarget(u);
@@ -347,6 +358,10 @@ export default function SuperAdminUsersPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <UserDetailsDialog
+        userId={detailUserId}
+        onClose={() => setDetailUserId(null)}
+      />
     </>
   );
 }

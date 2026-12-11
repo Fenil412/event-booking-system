@@ -10,7 +10,6 @@ import {
   Menu,
   Settings,
   Shield,
-  Sparkles,
   Ticket,
   User,
   Users,
@@ -20,15 +19,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import BrandLogo from '@/assets/icons/BrandLogo.jsx';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
+import useUiStore from '@/store/uiStore.js';
 import { ROLES } from '@/utils/constants.js';
 import { cn } from '@/utils/cn.js';
 
 function SidebarShell({ items, sectionTitle }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useUiStore((s) => s.sidebarCollapsed);
+  const toggleSidebarCollapsed = useUiStore((s) => s.toggleSidebarCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, logout } = useAuth();
   const { t } = useTranslation(['dashboard', 'common', 'auth']);
@@ -81,14 +83,12 @@ function SidebarShell({ items, sectionTitle }) {
       >
         <div className="flex h-16 items-center justify-between border-b border-surface-border px-4">
           <Link to="/" className="flex items-center gap-2 font-bold text-ink-primary">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-indigo to-brand-violet text-white">
-              <Sparkles className="h-4 w-4" />
-            </span>
+            <BrandLogo className="h-8 w-8 shrink-0 rounded-lg" />
             {!collapsed ? <span className="truncate">{t('common:brand')}</span> : null}
           </Link>
           <button
             type="button"
-            onClick={() => setCollapsed((c) => !c)}
+            onClick={toggleSidebarCollapsed}
             aria-label="Toggle Sidebar"
             className="rounded-lg p-1.5 text-ink-secondary hover:bg-surface-muted hover:text-ink-primary"
           >
@@ -120,7 +120,7 @@ function SidebarShell({ items, sectionTitle }) {
           <aside className="relative z-10 flex w-72 flex-col border-r border-surface-border bg-surface-secondary">
             <div className="flex h-16 items-center justify-between border-b border-surface-border px-4">
               <Link to="/" className="flex items-center gap-2 font-bold">
-                <Sparkles className="h-5 w-5 text-brand-indigo" />
+                <BrandLogo className="h-7 w-7 rounded-lg" />
                 <span>{t('common:brand')}</span>
               </Link>
               <button

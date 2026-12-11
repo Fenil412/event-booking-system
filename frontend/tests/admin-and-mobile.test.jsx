@@ -119,6 +119,7 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
 
     await waitFor(() => {
       expect(eventApi.addSeats).toHaveBeenCalledWith('evt-adm-1', 10);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: /edit/i }));
@@ -127,6 +128,7 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
 
     await waitFor(() => {
       expect(eventApi.update).toHaveBeenCalled();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: /delete/i }));
@@ -135,6 +137,7 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
 
     await waitFor(() => {
       expect(eventApi.remove).toHaveBeenCalledWith('evt-adm-1');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
 
@@ -155,6 +158,17 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
       ],
       pagination: { page: 1, limit: 12, total: 1, totalPages: 1 },
     });
+    adminApi.getUserById.mockResolvedValue({
+      user: {
+        id: 'u-10',
+        name: 'Priya Patel',
+        email: 'priya@example.com',
+        role: 'ADMIN',
+        isActive: true,
+        createdAt: '2027-01-01T10:00:00.000Z',
+        updatedAt: '2027-01-03T10:00:00.000Z',
+      },
+    });
     adminApi.getAuditLogs.mockResolvedValue({
       auditLogs: [
         {
@@ -170,10 +184,17 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
       pagination: { page: 1, limit: 15, total: 1, totalPages: 1 },
     });
 
+    const user = userEvent.setup();
     const first = renderUi(<SuperAdminUsersPage />);
     await waitFor(() => {
       expect(screen.getByText('Priya Patel')).toBeInTheDocument();
       expect(screen.getByText('priya@example.com')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /view details/i }));
+    await waitFor(() => {
+      expect(adminApi.getUserById).toHaveBeenCalledWith('u-10', expect.any(AbortSignal));
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
     first.unmount();
 

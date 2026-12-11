@@ -7,7 +7,6 @@ import {
   Search,
   Settings,
   Shield,
-  Sparkles,
   Ticket,
   User,
   X,
@@ -16,9 +15,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import BrandLogo from '@/assets/icons/BrandLogo.jsx';
 import CommandMenu from '@/components/common/CommandMenu.jsx';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
+import { Avatar, AvatarFallback } from '@/components/ui/Avatar.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import {
@@ -30,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/DropdownMenu.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
+import useUiStore from '@/store/uiStore.js';
 import { ROLES } from '@/utils/constants.js';
 import { cn } from '@/utils/cn.js';
 
@@ -37,7 +39,8 @@ export function Navbar() {
   const { t } = useTranslation(['common', 'auth']);
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [cmdOpen, setCmdOpen] = useState(false);
+  const cmdOpen = useUiStore((s) => s.commandMenuOpen);
+  const setCmdOpen = useUiStore((s) => s.setCommandMenuOpen);
   const navigate = useNavigate();
 
   const isAdmin = user && [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role);
@@ -66,9 +69,7 @@ export function Navbar() {
               to="/"
               className="flex items-center gap-2.5 font-bold tracking-tight text-ink-primary"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-indigo to-brand-violet text-white shadow-md shadow-indigo-500/25">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-              </span>
+              <BrandLogo className="h-9 w-9 shadow-md shadow-indigo-500/25 rounded-xl" />
               <span className="text-base sm:text-lg">{t('common:brand')}</span>
             </Link>
 
@@ -115,11 +116,13 @@ export function Navbar() {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary px-2.5 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-muted"
+                    className="inline-flex h-9 items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary px-2 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-muted"
                   >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand-indigo/15 text-xs font-bold text-brand-indigo">
-                      {user.name?.charAt(0)?.toUpperCase() || 'U'}
-                    </span>
+                    <Avatar className="h-6 w-6">
+                      <AvatarFallback>
+                        {user.name?.charAt(0)?.toUpperCase() || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
                     <span className="max-w-[120px] truncate">{user.name}</span>
                     <ChevronDown className="h-3.5 w-3.5 text-ink-muted" />
                   </button>

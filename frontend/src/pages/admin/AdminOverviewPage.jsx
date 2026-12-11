@@ -4,7 +4,7 @@ import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/api/adminApi.js';
-import { StatCard } from '@/components/common/EmptyState.jsx';
+import DashboardStatsGrid from '@/components/dashboard/DashboardStatsGrid.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { analyticsService } from '@/services/analyticsService.js';
@@ -72,45 +72,47 @@ export default function AdminOverviewPage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard
-              title={t('admin:overview.totalUsers')}
-              value={formatNumber(stats?.totalUsers ?? 0, language)}
-              subtitle={t('admin:overview.activeUsers', {
-                count: formatNumber(stats?.activeUsers ?? 0, language),
-              })}
-              icon={Users}
-              accent="indigo"
-            />
-            <StatCard
-              title={t('admin:overview.totalEvents')}
-              value={formatNumber(stats?.totalEvents ?? 0, language)}
-              subtitle={t('admin:overview.upcomingEvents', {
-                count: formatNumber(stats?.upcomingEvents ?? 0, language),
-              })}
-              icon={Calendar}
-              accent="cyan"
-            />
-            <StatCard
-              title={t('admin:overview.totalBookings')}
-              value={formatNumber(stats?.totalBookings ?? 0, language)}
-              subtitle={t('admin:overview.confirmedCancelled', {
-                confirmed: formatNumber(stats?.confirmedBookings ?? 0, language),
-                cancelled: formatNumber(stats?.cancelledBookings ?? 0, language),
-              })}
-              icon={Ticket}
-              accent="amber"
-            />
-            <StatCard
-              title={t('admin:overview.totalRevenue')}
-              value={formatCurrency(stats?.totalRevenue ?? '0', language)}
-              subtitle={t('admin:overview.ticketsSold', {
-                count: formatNumber(stats?.totalTicketsSold ?? 0, language),
-              })}
-              icon={IndianRupee}
-              accent="emerald"
-            />
-          </div>
+          <DashboardStatsGrid
+            items={[
+              {
+                title: t('admin:overview.totalUsers'),
+                value: formatNumber(stats?.totalUsers ?? 0, language),
+                subtitle: t('admin:overview.activeUsers', {
+                  count: formatNumber(stats?.activeUsers ?? 0, language),
+                }),
+                icon: Users,
+                accent: 'indigo',
+              },
+              {
+                title: t('admin:overview.totalEvents'),
+                value: formatNumber(stats?.totalEvents ?? 0, language),
+                subtitle: t('admin:overview.upcomingEvents', {
+                  count: formatNumber(stats?.upcomingEvents ?? 0, language),
+                }),
+                icon: Calendar,
+                accent: 'cyan',
+              },
+              {
+                title: t('admin:overview.totalBookings'),
+                value: formatNumber(stats?.totalBookings ?? 0, language),
+                subtitle: t('admin:overview.confirmedCancelled', {
+                  confirmed: formatNumber(stats?.confirmedBookings ?? 0, language),
+                  cancelled: formatNumber(stats?.cancelledBookings ?? 0, language),
+                }),
+                icon: Ticket,
+                accent: 'amber',
+              },
+              {
+                title: t('admin:overview.totalRevenue'),
+                value: formatCurrency(stats?.totalRevenue ?? '0', language),
+                subtitle: t('admin:overview.ticketsSold', {
+                  count: formatNumber(stats?.totalTicketsSold ?? 0, language),
+                }),
+                icon: IndianRupee,
+                accent: 'emerald',
+              },
+            ]}
+          />
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

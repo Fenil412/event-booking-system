@@ -4,15 +4,10 @@ import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { bookingApi } from '@/api/bookingApi.js';
+import BookingDetailsModal from '@/components/admin/BookingDetailsModal.jsx';
+import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
 import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
-import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/Dialog.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import {
   Table,
@@ -109,9 +104,7 @@ export default function AdminBookingsPage() {
                       {formatDateTime(b.bookedAt, language)}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={b.status === 'CONFIRMED' ? 'success' : 'error'}>
-                        {t(`common:status.${b.status.toLowerCase()}`)}
-                      </Badge>
+                      <BookingStatusBadge status={b.status} />
                     </TableCell>
                     <TableCell className="text-right">
                       <Button variant="outline" size="sm" onClick={() => setSelected(b)}>
@@ -134,39 +127,7 @@ export default function AdminBookingsPage() {
         ) : null}
       </div>
 
-      <Dialog open={Boolean(selected)} onOpenChange={() => setSelected(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('bookings:detailsTitle')}</DialogTitle>
-          </DialogHeader>
-          {selected ? (
-            <div className="space-y-2.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-ink-secondary">{t('bookings:fields.bookingId')}</span>
-                <span className="font-mono text-xs">{selected.id}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-secondary">{t('admin:bookings.customer')}</span>
-                <span>{selected.user?.email}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-secondary">{t('bookings:fields.event')}</span>
-                <span>{selected.event?.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-secondary">{t('bookings:fields.tickets')}</span>
-                <span>{selected.tickets}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-secondary">{t('bookings:fields.totalPrice')}</span>
-                <span className="font-bold text-brand-indigo">
-                  {formatCurrency(selected.totalPrice, language)}
-                </span>
-              </div>
-            </div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      <BookingDetailsModal booking={selected} onClose={() => setSelected(null)} />
     </>
   );
 }

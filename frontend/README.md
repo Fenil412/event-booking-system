@@ -8,18 +8,23 @@ Production-grade, multilingual (`English`, `हिन्दी`, `ગુજર�
 
 ```text
 frontend/
-├── public/
+├── public/assets/                  # Local fallback SVG event cover artwork
 ├── tests/                          # Vitest + React Testing Library test suites
 ├── src/
 │   ├── api/                        # Axios instance (HTTP-only cookies, CSRF, single-flight refresh) & resource APIs
+│   ├── assets/icons/               # Vector BrandLogo emblem
 │   ├── components/
+│   │   ├── admin/                  # AddSeatsDialog, DeleteEventDialog, BookingDetailsModal, UserDetailsDialog
 │   │   ├── animations/             # MagicEffects (AnimatedGradientText, ShimmerButton, SpotlightBackground, MarqueeStrip, Card3D, RevealBlock)
+│   │   ├── bookings/               # BookingCard, BookingStatusBadge, BookingConfirmDialog, CancelBookingDialog
 │   │   ├── charts/                 # Theme-aware Recharts visualizations (Bar, Area, Donut)
 │   │   ├── common/                 # ThemeSwitcher, LanguageSwitcher, CommandMenu (Ctrl+K), Pagination, StatCard, EmptyState, ErrorBoundary
+│   │   ├── dashboard/              # DashboardStatsGrid, UpcomingCountdownCard
 │   │   ├── events/                 # EventCard, EventFilters, EventSkeleton
+│   │   ├── forms/                  # FormField, PasswordInput, EventForm
 │   │   ├── layout/                 # Footer
 │   │   ├── navigation/             # Responsive sticky Navbar with mobile drawer
-│   │   └── ui/                     # Accessible Radix/shadcn-style primitives (Button, Input, Card, Badge, Dialog, DropdownMenu, Select, Tabs, Popover, Table, Skeleton)
+│   │   └── ui/                     # Accessible Radix/shadcn-style primitives (Avatar, Badge, Button, Card, Dialog, DropdownMenu, Input, Popover, Select, Skeleton, Switch, Table, Tabs, Tooltip)
 │   ├── context/                    # AuthContext, ThemeContext
 │   ├── hooks/                      # useAuth, useTheme, useLanguage, useDebounce, useEvents, useBookings
 │   ├── layouts/                    # PublicLayout, DashboardLayout, AdminLayout
@@ -32,6 +37,7 @@ frontend/
 │   │   └── superadmin/             # SuperAdminUsersPage, AuditLogsPage
 │   ├── routes/                     # AppRoutes (React.lazy + Suspense), ProtectedRoute, RoleBasedRoute
 │   ├── services/                   # analyticsService (Decimal.js aggregation)
+│   ├── store/                      # uiStore (Zustand store for sidebar collapse, layout mode, command palette)
 │   ├── styles/                     # themes.css (CSS variables), globals.css, animations.css
 │   └── utils/                      # cn, constants, formatters (Intl & Decimal.js), validators (Zod)
 ```
