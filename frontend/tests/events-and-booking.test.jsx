@@ -1,0 +1,216 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { HelmetProvider } from 'react-helmet-async';
+import { I18nextProvider } from 'react-i18next';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { authApi } from '@/api/authApi.js';
+import { bookingApi } from '@/api/bookingApi.js';
+import { eventApi } from '@/api/eventApi.js';
+import { AuthProvider } from '@/context/AuthContext.jsx';
+import { ThemeProvider } from '@/context/ThemeContext.jsx';
+import i18n from '@/i18n.js';
+import EventDetailsPage from '@/pages/public/EventDetailsPage.jsx';
+import ExploreEventsPage from '@/pages/public/ExploreEventsPage.jsx';
+import MyBookingsPage from '@/pages/user/MyBookingsPage.jsx';
+
+vi.mock('@/api/authApi.js', () => ({
+  authApi: {
+    me: vi.fn(),
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn(),
+    refresh: vi.fn(),
+    getCsrfToken: vi.fn(),
+  },
+}));
+
+vi.mock('@/api/eventApi.js', () => ({
+  eventApi: {
+    list: vi.fn(),
+    search: vi.fn(),
+    getById: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    addSeats: vi.fn(),
+  },
+}));
+
+vi.mock('@/api/bookingApi.js', () => ({
+  bookingApi: {
+    book: vi.fn(),
+    getMyBookings: vi.fn(),
+    getById: vi.fn(),
+    cancel: vi.fn(),
+    getAllAdmin: vi.fn(),
+  },
+}));
+
+function renderApp(ui, initialEntries = ['/']) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  return render(
+    <HelmetProvider>
+      <QueryClientProvider client={queryClient}>
+        <I18nextProvider i18n={i18n}>
+          <ThemeProvider>
+            <AuthProvider>
+              <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+            </AuthProvider>
+          </ThemeProvider>
+        </I18nextProvider>
+      </QueryClientProvider>
+    </HelmetProvider>
+  );
+}
+
+const sampleEvent = {
+  id: 'evt-1',
+  eventCode: 'TECH-2027-MUM',
+  name: 'India AI Developers Summit',
+  description: 'Deep-dive systems architecture conference.',
+  venue: 'Jio World Convention Centre, Mumbai',
+  category: 'Technology',
+  date: '2028-03-15T10:00:00.000Z',
+  ticketPrice: '1500.00',
+  totalSeats: 200,
+  availableSeats: 42,
+};
+
+describe('Event Discovery, Booking & Cancellation Flows', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await i18n.changeLanguage('en');
+  });
+
+  it('lists and searches events cleanly', async () => {
+    const user = userEvent.setup();
+    authApi.me.mockRejectedValueOnce(new Error('Guest'));
+    eventApi.list.mockResolvedValue({
+      events: [sampleEvent],
+      pagination: { page: 1, limit: 12, total: 1, totalPages: 1 },
+    });
+    eventApi.search.mockResolvedValue({
+      events: [{ ...sampleEvent, id: 'evt-2', name: 'Mumbai Jazz Night', category: 'Music' }],
+      pagination: { page: 1, limit: 12, total: 1, totalPages: 1 },
+    });
+
+    renderApp(
+      <Routes>
+        <Route path="/events" element={<ExploreEventsPage />} />
+      </Routes>,
+      ['/events']
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('India AI Developers Summit')).toBeInTheDocument();
+    });
+
+    const searchInput = screen.getByPlaceholderText(/search name, venue, or code/i);
+    await user.type(searchInput, 'Jazz');
+
+    await waitFor(
+      () => {
+        expect(eventApi.search).toHaveBeenCalled();
+        expect(screen.getByText('Mumbai Jazz Night')).toBeInTheDocument();
+      },
+      { timeout: 2000 }
+    );
+  });
+
+  it('adjusts ticket quantity, updates preview total, and books tickets via API', async () => {
+    const user = userEvent.setup();
+    authApi.me.mockResolvedValueOnce({
+      user: { id: 'u1', name: 'Asha', email: 'asha@example.com', role: 'USER' },
+    });
+    eventApi.getById.mockResolvedValue({ event: sampleEvent });
+    bookingApi.book.mockResolvedValueOnce({
+      booking: {
+        id: 'bk-101',
+        tickets: 2,
+        totalPrice: '3000.00',
+        status: 'CONFIRMED',
+      },
+    });
+
+    renderApp(
+      <Routes>
+        <Route path="/events/:id" element={<EventDetailsPage />} />
+        <Route path="/dashboard/bookings/:id" element={<div>Booking Confirmed Screen</div>} />
+      </Routes>,
+      ['/events/evt-1']
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('India AI Developers Summit')).toBeInTheDocument();
+    });
+
+    const plusBtn = screen.getByRole('button', { name: /increase/i });
+    await user.click(plusBtn);
+
+    expect(screen.getByText(/3,000/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /book now/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /^confirm$/i }));
+
+    await waitFor(() => {
+      expect(bookingApi.book).toHaveBeenCalledWith('evt-1', 2);
+      expect(screen.getByText('Booking Confirmed Screen')).toBeInTheDocument();
+    });
+  });
+
+  it('allows a user to view and cancel their own confirmed booking', async () => {
+    const user = userEvent.setup();
+    authApi.me.mockResolvedValueOnce({
+      user: { id: 'u1', name: 'Asha', email: 'asha@example.com', role: 'USER' },
+    });
+    bookingApi.getMyBookings.mockResolvedValue({
+      bookings: [
+        {
+          id: 'bk-55',
+          tickets: 2,
+          totalPrice: '3000.00',
+          status: 'CONFIRMED',
+          bookedAt: '2027-01-10T10:00:00.000Z',
+          event: sampleEvent,
+        },
+      ],
+      pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+    });
+    bookingApi.cancel.mockResolvedValueOnce({
+      booking: { id: 'bk-55', status: 'CANCELLED' },
+    });
+
+    renderApp(
+      <Routes>
+        <Route path="/dashboard/bookings" element={<MyBookingsPage />} />
+      </Routes>,
+      ['/dashboard/bookings']
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('India AI Developers Summit')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /cancel booking/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /yes, cancel booking/i }));
+
+    await waitFor(() => {
+      expect(bookingApi.cancel).toHaveBeenCalledWith('bk-55');
+    });
+  });
+});

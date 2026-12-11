@@ -1,0 +1,94 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { I18nextProvider, useTranslation } from 'react-i18next';
+import { describe, expect, it } from 'vitest';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
+import ThemeSwitcher from '@/components/common/ThemeSwitcher.jsx';
+import { ThemeProvider } from '@/context/ThemeContext.jsx';
+import i18n from '@/i18n.js';
+import { LANGUAGE_STORAGE_KEY, THEME_STORAGE_KEY } from '@/utils/constants.js';
+import { calculatePreviewTotal, formatCurrency, formatDate } from '@/utils/formatters.js';
+
+function TranslationProbe() {
+  const { t } = useTranslation('common');
+  return (
+    <div>
+      <p data-testid="nav-explore">{t('nav.explore')}</p>
+      <p data-testid="inr-sample">{formatCurrency('1499.50', i18n.language)}</p>
+      <p data-testid="date-sample">{formatDate('2027-05-10T14:00:00.000Z', i18n.language)}</p>
+    </div>
+  );
+}
+
+describe('Theme & Localization System', () => {
+  it('switches between Light, Dark, and System themes and persists preference', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <ThemeSwitcher variant="segmented" />
+        </ThemeProvider>
+      </I18nextProvider>
+    );
+
+    const lightRadio = screen.getByRole('radio', { name: /light/i });
+    const darkRadio = screen.getByRole('radio', { name: /dark/i });
+    const systemRadio = screen.getByRole('radio', { name: /system/i });
+
+    await user.click(lightRadio);
+    expect(document.documentElement.classList.contains('light')).toBe(true);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+
+    await user.click(darkRadio);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+
+    await user.click(systemRadio);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('system');
+  });
+
+  it('switches cleanly between English, Hindi, and Gujarati and formats INR currency', async () => {
+    const user = userEvent.setup();
+    await i18n.changeLanguage('en');
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <LanguageSwitcher variant="segmented" />
+          <TranslationProbe />
+        </ThemeProvider>
+      </I18nextProvider>
+    );
+
+    expect(screen.getByTestId('nav-explore')).toHaveTextContent('Explore');
+    expect(screen.getByTestId('inr-sample').textContent).toContain('₹');
+
+    await user.click(screen.getByRole('radio', { name: 'हिन्दी' }));
+    await waitFor(() => {
+      expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('hi');
+      expect(document.documentElement.lang).toBe('hi');
+      expect(screen.getByTestId('nav-explore').textContent).not.toBe('Explore');
+    });
+
+    await user.click(screen.getByRole('radio', { name: 'ગુજરાતી' }));
+    await waitFor(() => {
+      expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('gu');
+      expect(document.documentElement.lang).toBe('gu');
+      expect(screen.getByTestId('nav-explore').textContent).not.toBe('Explore');
+    });
+
+    await user.click(screen.getByRole('radio', { name: 'English' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('nav-explore')).toHaveTextContent('Explore');
+    });
+  });
+
+  it('uses exact decimal arithmetic for ticket preview totals without floating-point drift', () => {
+    expect(calculatePreviewTotal('499.99', 3)).toBe('1499.97');
+    expect(calculatePreviewTotal('19.99', 3)).toBe('59.97');
+    expect(calculatePreviewTotal('0', 2)).toBe('0.00');
+  });
+});
