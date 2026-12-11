@@ -11,6 +11,7 @@ import { eventApi } from '@/api/eventApi.js';
 import { AuthProvider } from '@/context/AuthContext.jsx';
 import { ThemeProvider } from '@/context/ThemeContext.jsx';
 import i18n from '@/i18n.js';
+import DigitalTicketPass from '@/components/bookings/DigitalTicketPass.jsx';
 import EventDetailsPage from '@/pages/public/EventDetailsPage.jsx';
 import ExploreEventsPage from '@/pages/public/ExploreEventsPage.jsx';
 import HomePage from '@/pages/public/HomePage.jsx';
@@ -264,5 +265,33 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
     });
     await user.click(faqQuestion);
     expect(faqQuestion).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('renders 3D DigitalTicketPass with booking details and copyable pass reference', async () => {
+    const user = userEvent.setup();
+    authApi.me.mockRejectedValueOnce(new Error('Guest'));
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: writeTextMock },
+      configurable: true,
+    });
+
+    renderApp(
+      <DigitalTicketPass
+        booking={{
+          id: 'bk-pass-99',
+          tickets: 2,
+          totalPrice: '3000.00',
+          status: 'CONFIRMED',
+          event: sampleEvent,
+        }}
+      />
+    );
+
+    expect(screen.getByTestId('digital-ticket-pass')).toBeInTheDocument();
+    expect(screen.getByText('Velora Digital Pass')).toBeInTheDocument();
+    expect(screen.getByText('India AI Developers Summit')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /copy pass reference/i }));
+    expect(writeTextMock).toHaveBeenCalledWith('bk-pass-99');
   });
 });

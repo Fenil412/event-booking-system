@@ -23,6 +23,7 @@ import {
   AnimatedCounter,
   AuroraBeamsBackground,
   FestiveSnowfall,
+  FloatingGeometricShapes,
 } from '@/components/animations/BackgroundEffects.jsx';
 import {
   AnimatedGradientText,
@@ -104,6 +105,7 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-surface-border pb-16 pt-12 sm:pb-24 sm:pt-20">
         <AuroraBeamsBackground />
+        <FloatingGeometricShapes />
         <FestiveSnowfall />
 
         <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">

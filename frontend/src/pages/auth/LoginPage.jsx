@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
+import { FloatingGeometricShapes } from '@/components/animations/BackgroundEffects.jsx';
 import { RevealBlock, SpotlightBackground } from '@/components/animations/MagicEffects.jsx';
 import FormField from '@/components/forms/FormField.jsx';
 import PasswordInput from '@/components/forms/PasswordInput.jsx';
@@ -83,6 +84,7 @@ export default function LoginPage() {
 
       <div className="bg-mesh-aurora relative flex min-h-[82vh] items-center justify-center px-4 py-12">
         <SpotlightBackground />
+        <FloatingGeometricShapes />
         <RevealBlock className="relative z-10 w-full max-w-md">
           <Card variant="elevated" className="border-brand-indigo/20">
           <CardHeader className="text-center">

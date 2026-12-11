@@ -34,6 +34,29 @@ export function AuroraBeamsBackground() {
   );
 }
 
+/** Lightweight CSS transform-only geometric shapes (disabled on small mobile & reduced-motion) */
+export function FloatingGeometricShapes() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block"
+    >
+      <div
+        className="animate-float absolute left-[8%] top-[18%] h-12 w-12 rotate-45 rounded-2xl border border-brand-indigo/20 bg-brand-indigo/5 backdrop-blur-[1px]"
+        style={{ animationDelay: '-1s' }}
+      />
+      <div
+        className="animate-float absolute right-[10%] top-[24%] h-8 w-20 -rotate-12 rounded-full border border-brand-cyan/25 bg-brand-cyan/5"
+        style={{ animationDelay: '-3s' }}
+      />
+      <div
+        className="animate-float absolute bottom-[16%] left-[16%] h-10 w-10 rotate-12 rounded-xl border border-brand-violet/25 bg-brand-violet/5"
+        style={{ animationDelay: '-4.5s' }}
+      />
+    </div>
+  );
+}
+
 /** Subtle thin gradient scroll progress bar along top of viewport */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();

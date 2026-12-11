@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
+import DigitalTicketPass from '@/components/bookings/DigitalTicketPass.jsx';
 import CopyButton from '@/components/common/CopyButton.jsx';
 import {
   Dialog,
@@ -8,7 +8,6 @@ import {
   DialogTitle,
 } from '@/components/ui/Dialog.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
-import { FALLBACK_EVENT_IMAGE, getCategoryImage } from '@/utils/constants.js';
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
 
 export function BookingDetailsModal({ booking, onClose }) {
@@ -27,26 +26,9 @@ export function BookingDetailsModal({ booking, onClose }) {
           <DialogTitle>{t('bookings:detailsTitle')}</DialogTitle>
         </DialogHeader>
         {booking ? (
-          <div className="space-y-3 text-sm">
-            <div className="flex items-center gap-3 rounded-xl border border-surface-border bg-surface-secondary p-3">
-              <img
-                src={booking.event?.imageUrl || getCategoryImage(booking.event?.category)}
-                alt={booking.event?.name || 'Event'}
-                onError={(e) => {
-                  e.currentTarget.src = FALLBACK_EVENT_IMAGE;
-                }}
-                className="h-14 w-20 shrink-0 rounded-lg border border-surface-border object-cover"
-              />
-              <div className="min-w-0">
-                <p className="truncate font-semibold text-ink-primary">{booking.event?.name}</p>
-                <p className="font-mono text-xs text-ink-muted">{booking.event?.eventCode}</p>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-ink-secondary">{t('bookings:fields.status')}</span>
-              <BookingStatusBadge status={booking.status} />
-            </div>
-            <div className="flex items-center justify-between gap-4">
+          <div className="space-y-4 text-sm">
+            <DigitalTicketPass booking={booking} compact />
+            <div className="flex items-center justify-between gap-4 border-t border-surface-border pt-3">
               <span className="text-ink-secondary">{t('bookings:fields.bookingId')}</span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="break-all font-mono text-xs">{booking.id}</span>

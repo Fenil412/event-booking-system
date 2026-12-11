@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
 import CancelBookingDialog from '@/components/bookings/CancelBookingDialog.jsx';
+import DigitalTicketPass from '@/components/bookings/DigitalTicketPass.jsx';
 import CopyButton from '@/components/common/CopyButton.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
@@ -69,6 +70,8 @@ export default function BookingDetailsPage() {
           <ArrowLeft className="h-4 w-4" />
           <span>{t('bookings:actions.backToBookings')}</span>
         </Link>
+
+        <DigitalTicketPass booking={booking} />
 
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 border-b border-surface-border">

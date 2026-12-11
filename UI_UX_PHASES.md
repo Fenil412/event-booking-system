@@ -98,12 +98,12 @@ This roadmap tracks every requirement from the **Master UI/UX Transformation Pro
 ## Phase 8: Visual Effects — Spline 3D, Aurora, Snowfall & Page Transitions
 **Objective:** Refine interactive 3D visuals, background atmospherics, Lordicon animations, and smooth route Fade-In / Fade-Out transitions cleanly.
 
+- **Status:** ✅ **Completed**
 - **Completed:**
   - Built `AuroraBeamsBackground`, `ScrollProgressBar`, `FestiveSnowfall`, `LordIcon`, and `SplineTicketShowcase`.
-- **Pending Tasks:**
-  - [ ] **True Fade-In / Fade-Out Route Transitions (`AppRoutes.jsx`):** Wrap routes with `<AnimatePresence mode="wait">` using fast `160ms` opacity/y transitions so switching pages feels fluid without delaying clicks.
-  - [ ] **Digital Ticket 3D Modal/Card View (`BookingDetailsPage.jsx` & `BookingDetailsModal.jsx`):** Render confirmed bookings as a tactile 3D holographic boarding/event pass with interactive sheen on hover and copyable Ticket Reference.
-  - [ ] **Subtle Floating Geometric Accent Shapes (`HomePage.jsx` / Auth):** Lightweight CSS `transform`-only floating shapes respecting reduced-motion and desktop performance budgets.
+  - [x] **True Fade-In / Fade-Out Route Transitions (`AppRoutes.jsx`):** Wrapped `<Routes>` inside `<AnimatePresence mode="wait" initial={false}>` with a `160ms` opacity/y `motion.div` transition respecting `useReducedMotion()`.
+  - [x] **Digital Ticket 3D Modal/Card View (`DigitalTicketPass.jsx` -> `BookingDetailsPage.jsx` & `BookingDetailsModal.jsx`):** Built interactive holographic 3D boarding/event pass with pointer tilt, iridescent gradient sheen, perforated cutout divider, deterministic barcode, and copyable `Copy pass reference` button.
+  - [x] **Subtle Floating Geometric Accent Shapes (`FloatingGeometricShapes` in `BackgroundEffects.jsx`):** Added lightweight CSS `transform`-only floating geometric shapes on `HomePage.jsx`, `LoginPage.jsx`, and `RegisterPage.jsx` hidden on mobile and disabled automatically under `prefers-reduced-motion`.
 
 ---
 

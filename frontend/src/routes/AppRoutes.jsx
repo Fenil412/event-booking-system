@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Suspense, lazy } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { PageLoader } from '@/components/ui/Skeleton.jsx';
@@ -34,16 +34,19 @@ const AuditLogsPage = lazy(() => import('@/pages/superadmin/AuditLogsPage.jsx'))
 
 export function AppRoutes() {
   const location = useLocation();
+  const reducedMotion = useReducedMotion();
 
   return (
     <Suspense fallback={<PageLoader />}>
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0.92, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
-      >
-        <Routes location={location}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={location.pathname}
+          initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+          transition={{ duration: reducedMotion ? 0 : 0.16, ease: 'easeOut' }}
+        >
+          <Routes location={location}>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/events" element={<ExploreEventsPage />} />
@@ -78,7 +81,8 @@ export function AppRoutes() {
           </Route>
         </Route>
       </Routes>
-      </motion.div>
+        </motion.div>
+      </AnimatePresence>
     </Suspense>
   );
 }
