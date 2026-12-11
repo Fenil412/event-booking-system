@@ -25,7 +25,16 @@
     "chartTitle": "Your Booking Status Breakdown",
     "adminBannerTitle": "Signed in with Administrator Access",
     "adminBannerDesc": "This page tracks your personal ticket reservations. View platform-wide users, events, bookings, and revenue in the Admin Panel.",
-    "openAdminPanel": "Open Admin Panel"
+    "openAdminPanel": "Open Admin Panel",
+    "quickActionsTitle": "Quick Actions",
+    "browseEvents": "Browse Upcoming Events",
+    "browseEventsDesc": "Discover live experiences & lock seats instantly",
+    "manageProfile": "Manage Profile",
+    "manageProfileDesc": "Review role status and update account details",
+    "openSettings": "Theme & Language",
+    "openSettingsDesc": "Switch Dark/Light themes, cursor & EN/HI/GU",
+    "recommendedTitle": "Recommended Upcoming Events",
+    "recommendedSubtitle": "Live upcoming events picked from real-time backend availability."
   },
   "profile": {
     "title": "Account Profile",

@@ -30,6 +30,7 @@ import {
   TableRow,
   TableWrapper,
 } from '@/components/ui/Table.jsx';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/Tooltip.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { useDebounce } from '@/hooks/useDebounce.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
@@ -215,17 +216,22 @@ export default function SuperAdminUsersPage() {
                         {formatDate(u.createdAt, language)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setDetailUserId(u.id)}
-                            aria-label={t('common:actions.viewDetails')}
-                            title={t('common:actions.viewDetails')}
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
+                        <TooltipProvider delayDuration={200}>
+                          <div className="flex justify-end gap-2">
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setDetailUserId(u.id)}
+                                  aria-label={t('common:actions.viewDetails')}
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>{t('common:actions.viewDetails')}</TooltipContent>
+                            </Tooltip>
+                            <Button
                             variant="outline"
                             size="sm"
                             disabled={isSelf}
@@ -257,7 +263,8 @@ export default function SuperAdminUsersPage() {
                               </>
                             )}
                           </Button>
-                        </div>
+                          </div>
+                        </TooltipProvider>
                       </TableCell>
                     </TableRow>
                   );

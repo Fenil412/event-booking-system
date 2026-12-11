@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AnimatePresence, motion } from 'framer-motion';
 import { KeyRound, Mail, Shield, Sparkles, User } from 'lucide-react';
 import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -7,9 +8,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
-import { SpotlightBackground } from '@/components/animations/MagicEffects.jsx';
+import { RevealBlock, SpotlightBackground } from '@/components/animations/MagicEffects.jsx';
 import FormField from '@/components/forms/FormField.jsx';
 import PasswordInput from '@/components/forms/PasswordInput.jsx';
+import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
 import { Input } from '@/components/ui/Input.jsx';
@@ -50,7 +52,35 @@ export default function RegisterPage() {
   });
 
   const selectedRole = watch('role');
+  const passwordValue = watch('password') || '';
   const isElevatedRole = selectedRole === ROLES.ADMIN || selectedRole === ROLES.SUPER_ADMIN;
+
+  const passwordStrength = useMemo(() => {
+    let score = 0;
+    if (passwordValue.length >= 8) score += 1;
+    if (/[a-z]/.test(passwordValue)) score += 1;
+    if (/[A-Z]/.test(passwordValue)) score += 1;
+    if (/\d/.test(passwordValue)) score += 1;
+    const levels = [
+      { label: 'Too weak', barClass: 'bg-rose-500', textClass: 'text-rose-500' },
+      { label: 'Weak', barClass: 'bg-rose-500', textClass: 'text-rose-500' },
+      { label: 'Fair', barClass: 'bg-amber-500', textClass: 'text-amber-500' },
+      { label: 'Good', barClass: 'bg-cyan-500', textClass: 'text-cyan-500' },
+      { label: 'Strong', barClass: 'bg-emerald-500', textClass: 'text-emerald-500' },
+    ];
+    return {
+      score,
+      pct: (score / 4) * 100,
+      ...levels[score],
+    };
+  }, [passwordValue]);
+
+  const roleSummary =
+    selectedRole === ROLES.SUPER_ADMIN
+      ? 'Full RBAC, Admin creation & Audit Governance'
+      : selectedRole === ROLES.ADMIN
+      ? 'Create events, manage seats & view revenue analytics'
+      : 'Explore upcoming events & lock tickets atomically';
 
   const handleRoleChange = (nextRole) => {
     setValue('role', nextRole, { shouldValidate: true });
@@ -90,9 +120,10 @@ export default function RegisterPage() {
         <title>{`${t('auth:registerTitle')} — ${t('common:brand')}`}</title>
       </Helmet>
 
-      <div className="relative flex min-h-[82vh] items-center justify-center px-4 py-12">
+      <div className="bg-mesh-aurora relative flex min-h-[82vh] items-center justify-center px-4 py-12">
         <SpotlightBackground />
-        <Card className="relative z-10 w-full max-w-md">
+        <RevealBlock className="relative z-10 w-full max-w-md">
+          <Card variant="elevated" className="border-brand-indigo/20">
           <CardHeader className="text-center">
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-indigo to-brand-violet text-white shadow-lg shadow-indigo-500/25">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
@@ -152,6 +183,25 @@ export default function RegisterPage() {
                   error={errors.password}
                   {...register('password')}
                 />
+                {passwordValue ? (
+                  <div className="mt-2 space-y-1" aria-label="Password strength meter">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                      <div
+                        className={cn(
+                          'h-full rounded-full transition-all duration-300',
+                          passwordStrength.barClass
+                        )}
+                        style={{ width: `${passwordStrength.pct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-ink-muted">Password strength</span>
+                      <span className={cn('font-semibold', passwordStrength.textClass)}>
+                        {passwordStrength.label}
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
               </FormField>
 
               <FormField
@@ -184,41 +234,63 @@ export default function RegisterPage() {
                         aria-checked={active}
                         onClick={() => handleRoleChange(id)}
                         className={cn(
-                          'flex flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2.5 text-xs font-semibold transition-all',
+                          'relative flex flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border px-2 py-2.5 text-xs font-semibold transition-colors',
                           active
-                            ? 'border-brand-indigo bg-brand-indigo/10 text-brand-indigo dark:text-indigo-300'
+                            ? 'border-brand-indigo/60 text-brand-indigo dark:text-indigo-300'
                             : 'border-surface-border bg-surface-secondary text-ink-secondary hover:text-ink-primary'
                         )}
                       >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                        <span>{t(`auth:roles.${id}`)}</span>
+                        {active ? (
+                          <motion.span
+                            layoutId="signup-role-pill"
+                            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                            className="absolute inset-0 bg-brand-indigo/10"
+                          />
+                        ) : null}
+                        <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
+                        <span className="relative z-10">{t(`auth:roles.${id}`)}</span>
                       </button>
                     );
                   })}
                 </div>
+                <div className="mt-2 flex items-center justify-center">
+                  <Badge variant={isElevatedRole ? 'indigo' : 'default'} className="text-[11px]">
+                    {roleSummary}
+                  </Badge>
+                </div>
               </FormField>
 
-              {isElevatedRole ? (
-                <FormField
-                  id="reg-auth-key"
-                  label={t('auth:fields.registrationKey')}
-                  error={errors.registrationKey?.message}
-                  hint={t('auth:fields.roleKeyHint')}
-                  required
-                >
-                  <PasswordInput
-                    id="reg-auth-key"
-                    autoComplete="off"
-                    placeholder={
-                      selectedRole === ROLES.SUPER_ADMIN
-                        ? t('auth:fields.superAdminKeyPlaceholder')
-                        : t('auth:fields.adminKeyPlaceholder')
-                    }
-                    error={errors.registrationKey}
-                    {...register('registrationKey')}
-                  />
-                </FormField>
-              ) : null}
+              <AnimatePresence initial={false}>
+                {isElevatedRole ? (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <FormField
+                      id="reg-auth-key"
+                      label={t('auth:fields.registrationKey')}
+                      error={errors.registrationKey?.message}
+                      hint={t('auth:fields.roleKeyHint')}
+                      required
+                    >
+                      <PasswordInput
+                        id="reg-auth-key"
+                        autoComplete="off"
+                        placeholder={
+                          selectedRole === ROLES.SUPER_ADMIN
+                            ? t('auth:fields.superAdminKeyPlaceholder')
+                            : t('auth:fields.adminKeyPlaceholder')
+                        }
+                        error={errors.registrationKey}
+                        {...register('registrationKey')}
+                      />
+                    </FormField>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
 
               <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
                 {isSubmitting ? t('auth:actions.creatingAccount') : t('auth:actions.createAccount')}
@@ -232,7 +304,8 @@ export default function RegisterPage() {
               </Link>
             </p>
           </CardContent>
-        </Card>
+          </Card>
+        </RevealBlock>
       </div>
     </>
   );

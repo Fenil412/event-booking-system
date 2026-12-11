@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
-import { SpotlightBackground } from '@/components/animations/MagicEffects.jsx';
+import { RevealBlock, SpotlightBackground } from '@/components/animations/MagicEffects.jsx';
 import FormField from '@/components/forms/FormField.jsx';
 import PasswordInput from '@/components/forms/PasswordInput.jsx';
 import Button from '@/components/ui/Button.jsx';
@@ -81,9 +81,10 @@ export default function LoginPage() {
         <title>{`${t('auth:loginTitle')} — ${t('common:brand')}`}</title>
       </Helmet>
 
-      <div className="relative flex min-h-[82vh] items-center justify-center px-4 py-12">
+      <div className="bg-mesh-aurora relative flex min-h-[82vh] items-center justify-center px-4 py-12">
         <SpotlightBackground />
-        <Card className="relative z-10 w-full max-w-md">
+        <RevealBlock className="relative z-10 w-full max-w-md">
+          <Card variant="elevated" className="border-brand-indigo/20">
           <CardHeader className="text-center">
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-indigo to-brand-violet text-white shadow-lg shadow-indigo-500/25">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
@@ -148,7 +149,8 @@ export default function LoginPage() {
               </Link>
             </p>
           </CardContent>
-        </Card>
+          </Card>
+        </RevealBlock>
       </div>
     </>
   );

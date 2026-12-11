@@ -161,6 +161,8 @@ describe('Authentication & Role-Based Route Guards', () => {
     await user.type(screen.getByLabelText(/email/i), 'bob@example.com');
     const passwordInputs = screen.getAllByLabelText(/password/i);
     await user.type(passwordInputs[0], 'StrongPass!123');
+    expect(screen.getByLabelText('Password strength meter')).toBeInTheDocument();
+    expect(screen.getByText('Strong')).toBeInTheDocument();
     await user.type(passwordInputs[1], 'DifferentPass!123');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 

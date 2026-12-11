@@ -31,6 +31,7 @@ import {
   TableRow,
   TableWrapper,
 } from '@/components/ui/Table.jsx';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/Tooltip.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { FALLBACK_EVENT_IMAGE, getCategoryImage } from '@/utils/constants.js';
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
@@ -240,38 +241,52 @@ export default function AdminEventsPage() {
                       {formatCurrency(ev.revenue ?? '0', language)}
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-1.5">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSeatTarget(ev)}
-                          title={t('admin:events.addSeatsTitle')}
-                          aria-label={t('admin:events.addSeatsTitle')}
-                        >
-                          <PlusCircle className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setEditingEvent(ev);
-                            setFormOpen(true);
-                          }}
-                          title={t('common:actions.edit')}
-                          aria-label={t('common:actions.edit')}
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => setDeleteTarget(ev)}
-                          title={t('common:actions.delete')}
-                          aria-label={t('common:actions.delete')}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
+                      <TooltipProvider delayDuration={200}>
+                        <div className="flex justify-end gap-1.5">
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setSeatTarget(ev)}
+                                aria-label={t('admin:events.addSeatsTitle')}
+                              >
+                                <PlusCircle className="h-3.5 w-3.5" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{t('admin:events.addSeatsTitle')}</TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setEditingEvent(ev);
+                                  setFormOpen(true);
+                                }}
+                                aria-label={t('common:actions.edit')}
+                              >
+                                <Edit3 className="h-3.5 w-3.5" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{t('common:actions.edit')}</TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => setDeleteTarget(ev)}
+                                aria-label={t('common:actions.delete')}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{t('common:actions.delete')}</TooltipContent>
+                          </Tooltip>
+                        </div>
+                      </TooltipProvider>
                     </TableCell>
                   </TableRow>
                 ))}

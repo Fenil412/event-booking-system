@@ -123,9 +123,14 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
       () => {
         expect(eventApi.search).toHaveBeenCalled();
         expect(screen.getByText('Mumbai Jazz Night')).toBeInTheDocument();
+        expect(screen.getByLabelText('Active filters')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /remove search: jazz filter/i })).toBeInTheDocument();
       },
       { timeout: 2000 }
     );
+
+    await user.click(screen.getByRole('button', { name: /remove search: jazz filter/i }));
+    expect(screen.queryByLabelText('Active filters')).not.toBeInTheDocument();
   });
 
   it('adjusts ticket quantity, updates preview total, and books tickets via API', async () => {

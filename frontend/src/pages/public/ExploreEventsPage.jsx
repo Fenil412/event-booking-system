@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarSearch } from 'lucide-react';
 import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -138,18 +139,36 @@ export function ExploreEventsPage({ isSearchPage = false }) {
                 </Button>
               }
             />
-          ) : layout === 'grid' ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {events.map((ev) => (
-                <EventCard key={ev.id} event={ev} layout="grid" />
-              ))}
-            </div>
           ) : (
-            <div className="space-y-4">
-              {events.map((ev) => (
-                <EventCard key={ev.id} event={ev} layout="list" />
-              ))}
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              {layout === 'grid' ? (
+                <motion.div
+                  key="grid"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                  className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  {events.map((ev) => (
+                    <EventCard key={ev.id} event={ev} layout="grid" />
+                  ))}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="list"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                  className="space-y-4"
+                >
+                  {events.map((ev) => (
+                    <EventCard key={ev.id} event={ev} layout="list" />
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           )}
 
           {pagination ? (

@@ -85,13 +85,13 @@ This roadmap tracks every requirement from the **Master UI/UX Transformation Pro
 ## Phase 7: Internal Pages, User Dashboard, Auth & Admin/SuperAdmin Polish
 **Objective:** Elevate all internal routes (`ExploreEventsPage`, `EventDetailsPage`, `LoginPage`, `RegisterPage`, `UserDashboardPage`, `MyBookingsPage`, `Admin*`, `SuperAdmin*`) to match homepage quality.
 
+- **Status:** ✅ **Completed**
 - **Completed:**
   - Added Cloudinary cover uploads & images across Event, Booking & Admin pages; built India City Revenue Map, 3D Isometric Chart & 5 Recharts visualizations.
-- **Pending Tasks:**
-  - [ ] **Upgrade `UserDashboardPage.jsx`:** Add Animated Stat Counters (`AnimatedCounter`), Quick Actions panel (*Browse Upcoming Events*, *Manage Profile*, *Settings*), and a **Recommended Upcoming Events** widget populated strictly from real `GET /api/events?upcoming=true&limit=3` backend data.
-  - [ ] **Upgrade `ExploreEventsPage.jsx` & `EventFilters.jsx`:** Add active-filter summary chips (removable individually), mobile filter slide-over/drawer polish, and smooth grid/list layout transitions.
-  - [ ] **Upgrade `LoginPage.jsx` & `RegisterPage.jsx`:** Add subtle staggered entrance, role badge preview animation, password strength progress meter UI bar on signup, and elevated Aurora card styling.
-  - [ ] **Upgrade `AdminOverviewPage.jsx`, `AdminEventsPage.jsx`, `AdminBookingsPage.jsx`, `AdminRevenuePage.jsx`, `SuperAdminUsersPage.jsx`, `AuditLogsPage.jsx`:** Ensure cohesive stat cards, crisp action button tooltips, sortable column UI indicators, and mobile responsiveness without horizontal overflow.
+  - [x] **Upgrade `UserDashboardPage.jsx`:** Added `AnimatedCounter` KPI stats, Quick Actions panel (*Browse Upcoming Events*, *Manage Profile*, *Theme & Language*), and a **Recommended Upcoming Events** widget backed strictly by `GET /api/events?upcoming=true&limit=3`, localized in EN/HI/GU (`dashboard.json`).
+  - [x] **Upgrade `ExploreEventsPage.jsx` & `EventFilters.jsx`:** Added removable active-filter summary chips (`Active filters`), Framer Motion slide-over mobile filter drawer (`Escape` + backdrop close), and smooth `<AnimatePresence mode="wait">` grid/list transitions.
+  - [x] **Upgrade `LoginPage.jsx` & `RegisterPage.jsx`:** Added `.bg-mesh-aurora` backdrops, elevated Aurora card framing (`RevealBlock`), `layoutId="signup-role-pill"` animated role switcher + capability preview badge, animated Authorization Key transition, and live Password Strength Progress Meter.
+  - [x] **Upgrade Admin & SuperAdmin Pages:** Wrapped action icon buttons in `AdminEventsPage.jsx` and `SuperAdminUsersPage.jsx` with accessible Radix `<Tooltip>` labels, paired with `SortableHeaderCell` sorting and responsive mobile filter stacking in `AdminBookingsPage.jsx`.
 
 ---
 

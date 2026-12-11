@@ -67,7 +67,7 @@ export default function AdminBookingsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-48" aria-label={t('admin:bookings.filterStatus')}>
+            <SelectTrigger className="w-full sm:w-48" aria-label={t('admin:bookings.filterStatus')}>
               <SelectValue placeholder={t('admin:bookings.allStatuses')} />
             </SelectTrigger>
             <SelectContent>

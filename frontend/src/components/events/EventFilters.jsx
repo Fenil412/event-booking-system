@@ -1,5 +1,6 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { Filter, LayoutGrid, List, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/components/ui/Button.jsx';
 import { Input, Label, SelectInput } from '@/components/ui/Input.jsx';
@@ -17,7 +18,44 @@ export function EventFilters({
   const { t } = useTranslation(['events', 'common']);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileDrawerOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileDrawerOpen]);
+
   const update = (key, value) => onChange({ ...filters, [key]: value, page: 1 });
+
+  const activeChips = [
+    filters.q ? { key: 'q', label: `${t('common:actions.search')}: ${filters.q}` } : null,
+    filters.venue ? { key: 'venue', label: `${t('events:explore.filters.venue')}: ${filters.venue}` } : null,
+    filters.category
+      ? {
+          key: 'category',
+          label: `${t('events:explore.filters.category')}: ${t(`events:categories.${filters.category}`, {
+            defaultValue: filters.category,
+          })}`,
+        }
+      : null,
+    filters.minPrice
+      ? { key: 'minPrice', label: `${t('events:explore.filters.minPrice')}: ₹${filters.minPrice}` }
+      : null,
+    filters.maxPrice
+      ? { key: 'maxPrice', label: `${t('events:explore.filters.maxPrice')}: ₹${filters.maxPrice}` }
+      : null,
+    filters.startDate
+      ? { key: 'startDate', label: `${t('events:explore.filters.startDate')}: ${filters.startDate}` }
+      : null,
+    filters.endDate
+      ? { key: 'endDate', label: `${t('events:explore.filters.endDate')}: ${filters.endDate}` }
+      : null,
+    filters.upcoming === 'true'
+      ? { key: 'upcoming', label: t('events:explore.filters.upcomingOnly') }
+      : null,
+  ].filter(Boolean);
 
   const renderFilterFields = () => (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -217,38 +255,83 @@ export function EventFilters({
         {renderFilterFields()}
       </div>
 
-      {/* Mobile filter drawer */}
-      {mobileDrawerOpen ? (
-        <div className="fixed inset-0 z-50 flex justify-end md:hidden">
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setMobileDrawerOpen(false)}
-          />
-          <div className="relative z-10 flex h-full w-80 max-w-full flex-col bg-surface-card p-5 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-surface-border pb-3">
-              <h3 className="text-base font-semibold text-ink-primary">
-                {t('common:actions.filter')}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setMobileDrawerOpen(false)}
-                className="rounded-lg p-1 text-ink-secondary"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto">{renderFilterFields()}</div>
-            <div className="mt-4 flex gap-2 border-t border-surface-border pt-4">
-              <Button variant="outline" className="flex-1" onClick={onReset}>
-                {t('common:actions.clearFilters')}
-              </Button>
-              <Button className="flex-1" onClick={() => setMobileDrawerOpen(false)}>
-                {t('common:actions.confirm')}
-              </Button>
-            </div>
-          </div>
+      {/* Active Filter Summary Chips */}
+      {activeChips.length > 0 ? (
+        <div
+          aria-label="Active filters"
+          className="flex flex-wrap items-center gap-2 pt-1"
+        >
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => update(chip.key, '')}
+              aria-label={`Remove ${chip.label} filter`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-brand-indigo/30 bg-brand-indigo/10 px-3 py-1 text-xs font-medium text-brand-indigo transition-colors hover:border-brand-indigo/60 hover:bg-brand-indigo/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)] dark:text-indigo-300"
+            >
+              <span>{chip.label}</span>
+              <X className="h-3 w-3" aria-hidden="true" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink-primary"
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            <span>{t('common:actions.clearFilters')}</span>
+          </button>
         </div>
       ) : null}
+
+      {/* Mobile slide-over filter drawer */}
+      <AnimatePresence>
+        {mobileDrawerOpen ? (
+          <div className="fixed inset-0 z-50 flex justify-end md:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm dark:bg-black/70"
+              onClick={() => setMobileDrawerOpen(false)}
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('common:actions.filter')}
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+              className="relative z-10 flex h-full w-80 max-w-full flex-col border-l border-surface-border bg-surface-card p-5 shadow-2xl"
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-surface-border pb-3">
+                <h3 className="text-base font-semibold text-ink-primary">
+                  {t('common:actions.filter')}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  aria-label="Close filters"
+                  className="rounded-lg p-1 text-ink-secondary hover:bg-surface-muted hover:text-ink-primary"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto">{renderFilterFields()}</div>
+              <div className="mt-4 flex gap-2 border-t border-surface-border pt-4">
+                <Button variant="outline" className="flex-1" onClick={onReset}>
+                  {t('common:actions.clearFilters')}
+                </Button>
+                <Button className="flex-1" onClick={() => setMobileDrawerOpen(false)}>
+                  {t('common:actions.confirm')}
+                </Button>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
