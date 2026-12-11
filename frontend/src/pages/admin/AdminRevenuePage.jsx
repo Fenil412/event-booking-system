@@ -232,13 +232,14 @@ export default function AdminRevenuePage() {
           </Suspense>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
-            <CategoryRevenueTreemap
-              title={t('admin:charts.treemapTitle')}
-              data={treemapData}
-            />
-          </Suspense>
+        <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+          <CategoryRevenueTreemap
+            title={t('admin:charts.treemapTitle')}
+            data={treemapData}
+          />
+        </Suspense>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Suspense fallback={<Skeleton className="h-80 w-full" />}>
             <CategoryOccupancyRadialChart
               title={t('admin:charts.radialTitle')}

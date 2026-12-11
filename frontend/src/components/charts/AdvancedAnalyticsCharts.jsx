@@ -390,10 +390,28 @@ export function CategoryOccupancyRadialChart({
   );
 }
 
+const TREEMAP_TILE_COLORS = [
+  '#4F46E5',
+  '#0891B2',
+  '#059669',
+  '#7C3AED',
+  '#D97706',
+  '#DB2777',
+  '#2563EB',
+  '#0D9488',
+];
+
 function CustomTreemapTile(props) {
-  const { x, y, width, height, index, name, stroke } = props;
-  if (width <= 0 || height <= 0) return null;
-  const fill = CHART_COLORS[index % CHART_COLORS.length];
+  const { depth, x, y, width, height, index, name, stroke, tileColor } = props;
+  if (depth === 0 || !name || width <= 4 || height <= 4) return null;
+
+  const fill = tileColor || TREEMAP_TILE_COLORS[index % TREEMAP_TILE_COLORS.length];
+  const isHorizontalFit = width >= 62 && height >= 32;
+  const isVerticalFit = !isHorizontalFit && width >= 24 && height >= 56;
+  const displayName =
+    name.length > Math.floor(width / 7.5) && isHorizontalFit
+      ? `${name.slice(0, Math.max(4, Math.floor(width / 8.5)))}…`
+      : name;
 
   return (
     <g>
@@ -405,18 +423,36 @@ function CustomTreemapTile(props) {
         fill={fill}
         stroke={stroke}
         strokeWidth={2}
-        rx={6}
-        ry={6}
+        rx={8}
+        ry={8}
       />
-      {width > 64 && height > 32 ? (
+      {isHorizontalFit ? (
         <text
-          x={x + 10}
-          y={y + 22}
+          x={x + 12}
+          y={y + 24}
           fill="#FFFFFF"
-          fontSize={width > 120 ? 12 : 10}
-          fontWeight={700}
+          stroke="none"
+          fontSize={width >= 130 ? 13 : 11}
+          fontWeight={600}
+          style={{ paintOrder: 'normal' }}
         >
-          {name}
+          {displayName}
+        </text>
+      ) : isVerticalFit ? (
+        <text
+          x={x + width / 2}
+          y={y + height / 2}
+          fill="#FFFFFF"
+          stroke="none"
+          fontSize={10.5}
+          fontWeight={600}
+          textAnchor="middle"
+          dominantBaseline="central"
+          transform={`rotate(-90 ${x + width / 2} ${y + height / 2})`}
+        >
+          {name.length > Math.floor(height / 7)
+            ? `${name.slice(0, Math.max(4, Math.floor(height / 8)))}…`
+            : name}
         </text>
       ) : null}
     </g>
@@ -430,6 +466,10 @@ export function CategoryRevenueTreemap({
 }) {
   const palette = useChartPalette();
   const { language } = useLanguage();
+  const coloredData = data.map((item, idx) => ({
+    ...item,
+    tileColor: TREEMAP_TILE_COLORS[idx % TREEMAP_TILE_COLORS.length],
+  }));
 
   return (
     <Card>
@@ -437,49 +477,69 @@ export function CategoryRevenueTreemap({
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        {data.length === 0 ? (
+        {coloredData.length === 0 ? (
           <div className="flex h-72 items-center justify-center text-sm text-ink-secondary">—</div>
         ) : (
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <Treemap
-                data={data}
-                dataKey="size"
-                nameKey="name"
-                isAnimationActive={false}
-                stroke={palette.tileStroke}
-                content={<CustomTreemapTile stroke={palette.tileStroke} />}
-              >
-                <Tooltip
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const item = payload[0]?.payload;
-                    return (
-                      <ChartTooltipCard
-                        title={item?.name}
-                        rows={[
-                          {
-                            label: 'Revenue',
-                            value: formatCurrency(item?.size ?? 0, language),
-                            color: '#10B981',
-                          },
-                          {
-                            label: 'Tickets Sold',
-                            value: formatNumber(item?.ticketsSold ?? 0, language),
-                            color: '#6366F1',
-                          },
-                          {
-                            label: 'Events',
-                            value: formatNumber(item?.eventsCount ?? 0, language),
-                            color: '#22D3EE',
-                          },
-                        ]}
-                      />
-                    );
-                  }}
-                />
-              </Treemap>
-            </ResponsiveContainer>
+          <div className="space-y-4">
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <Treemap
+                  data={coloredData}
+                  dataKey="size"
+                  nameKey="name"
+                  isAnimationActive={false}
+                  stroke={palette.tileStroke}
+                  content={<CustomTreemapTile stroke={palette.tileStroke} />}
+                >
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const item = payload[0]?.payload;
+                      return (
+                        <ChartTooltipCard
+                          title={item?.name}
+                          rows={[
+                            {
+                              label: 'Revenue',
+                              value: formatCurrency(item?.size ?? 0, language),
+                              color: '#10B981',
+                            },
+                            {
+                              label: 'Tickets Sold',
+                              value: formatNumber(item?.ticketsSold ?? 0, language),
+                              color: '#6366F1',
+                            },
+                            {
+                              label: 'Events',
+                              value: formatNumber(item?.eventsCount ?? 0, language),
+                              color: '#22D3EE',
+                            },
+                          ]}
+                        />
+                      );
+                    }}
+                  />
+                </Treemap>
+              </ResponsiveContainer>
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-t border-surface-border pt-3">
+              {coloredData.map((item) => (
+                <div
+                  key={item.name}
+                  className="inline-flex items-center gap-2 rounded-xl border border-surface-border bg-surface-secondary px-2.5 py-1.5 text-xs"
+                >
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-sm"
+                    style={{ backgroundColor: item.tileColor }}
+                  />
+                  <span className="font-medium text-ink-primary">{item.name}</span>
+                  <span className="font-semibold text-emerald-500">
+                    {formatCurrency(item.size, language)}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </CardContent>
