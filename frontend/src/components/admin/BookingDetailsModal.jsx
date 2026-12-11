@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
+import CopyButton from '@/components/common/CopyButton.jsx';
 import {
   Dialog,
   DialogContent,
@@ -45,9 +46,12 @@ export function BookingDetailsModal({ booking, onClose }) {
               <span className="text-ink-secondary">{t('bookings:fields.status')}</span>
               <BookingStatusBadge status={booking.status} />
             </div>
-            <div className="flex justify-between gap-4">
+            <div className="flex items-center justify-between gap-4">
               <span className="text-ink-secondary">{t('bookings:fields.bookingId')}</span>
-              <span className="break-all font-mono text-xs">{booking.id}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="break-all font-mono text-xs">{booking.id}</span>
+                <CopyButton value={booking.id} label="Copy booking ID" />
+              </span>
             </div>
             <div className="flex justify-between gap-4">
               <span className="text-ink-secondary">{t('admin:bookings.customer')}</span>

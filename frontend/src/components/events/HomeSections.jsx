@@ -24,7 +24,7 @@ import EventCard from '@/components/events/EventCard.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
-import { Input } from '@/components/ui/Input.jsx';
+import { Input, SelectInput } from '@/components/ui/Input.jsx';
 import { RetroPixelBadge } from '@/components/ui/LibraryShowcasePrimitives.jsx';
 import { EVENT_CATEGORIES } from '@/utils/constants.js';
 import { cn } from '@/utils/cn.js';
@@ -305,11 +305,11 @@ export function ExperienceDiscoverySection() {
         </div>
 
         <form onSubmit={handleDiscover} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-          <select
+          <SelectInput
             aria-label="Select event category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="h-11 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-indigo"
+            className="h-11"
           >
             <option value="">All Categories</option>
             {EVENT_CATEGORIES.map((cat) => (
@@ -317,7 +317,7 @@ export function ExperienceDiscoverySection() {
                 {t(`categories.${cat}`, { defaultValue: cat })}
               </option>
             ))}
-          </select>
+          </SelectInput>
 
           <div className="relative">
             <MapPin
@@ -332,17 +332,17 @@ export function ExperienceDiscoverySection() {
             />
           </div>
 
-          <select
+          <SelectInput
             aria-label="Select maximum price"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
-            className="h-11 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-indigo"
+            className="h-11"
           >
             <option value="">Any Budget</option>
             <option value="1000">Under ₹1,000</option>
             <option value="2500">Under ₹2,500</option>
             <option value="5000">Under ₹5,000</option>
-          </select>
+          </SelectInput>
 
           <Button type="submit" size="lg" className="h-11">
             <Search className="h-4 w-4" aria-hidden="true" />

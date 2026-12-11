@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronDown,
@@ -16,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { bookingApi } from '@/api/bookingApi.js';
 import BrandLogo from '@/assets/icons/BrandLogo.jsx';
 import CommandMenu from '@/components/common/CommandMenu.jsx';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.jsx';
@@ -62,6 +64,24 @@ export function Navbar() {
 
   const isAdmin = user && [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role);
 
+  const upcomingQuery = useQuery({
+    queryKey: ['bookings', 'me', 'nav-upcoming'],
+    queryFn: async ({ signal }) => {
+      try {
+        if (!bookingApi?.getMyBookings) return { bookings: [] };
+        return await bookingApi.getMyBookings({ page: 1, limit: 25, status: 'CONFIRMED' }, signal);
+      } catch {
+        return { bookings: [] };
+      }
+    },
+    enabled: Boolean(isAuthenticated),
+    staleTime: 60_000,
+  });
+
+  const upcomingCount = (upcomingQuery.data?.bookings || []).filter(
+    (b) => b.event?.date && new Date(b.event.date).getTime() > Date.now()
+  ).length;
+
   const handleLogout = async () => {
     await logout();
     toast.success(t('auth:messages.logoutSuccess'));
@@ -77,11 +97,18 @@ export function Navbar() {
         : 'text-ink-secondary hover:bg-surface-muted hover:text-ink-primary'
     );
 
-  const renderAnimatedLink = (to, label, end = false) => (
+  const renderAnimatedLink = (to, label, end = false, badgeCount = 0) => (
     <NavLink to={to} end={end} className={navLinkClass}>
       {({ isActive }) => (
         <>
-          <span>{label}</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span>{label}</span>
+            {badgeCount > 0 ? (
+              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-indigo px-1 text-[10px] font-bold text-white">
+                {badgeCount}
+              </span>
+            ) : null}
+          </span>
           {isActive ? (
             <motion.span
               layoutId="navbar-active-underline"
@@ -123,7 +150,9 @@ export function Navbar() {
               >
                 {t('common:nav.categories')}
               </Link>
-              {isAuthenticated ? renderAnimatedLink('/dashboard/bookings', t('common:nav.myBookings')) : null}
+              {isAuthenticated
+                ? renderAnimatedLink('/dashboard/bookings', t('common:nav.myBookings'), false, upcomingCount)
+                : null}
               {isAdmin ? renderAnimatedLink('/admin', t('common:nav.adminPanel')) : null}
             </nav>
           </div>
@@ -242,6 +271,14 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              aria-label={t('common:nav.commandSearch')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-surface-border bg-surface-secondary text-ink-primary transition-colors hover:bg-surface-muted"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
             <ThemeSwitcher />
             <LanguageSwitcher />
             <button

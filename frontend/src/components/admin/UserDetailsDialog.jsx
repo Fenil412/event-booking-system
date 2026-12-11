@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Mail, Shield, UserCheck, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/api/adminApi.js';
+import CopyButton from '@/components/common/CopyButton.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import {
   Dialog,
@@ -65,9 +66,12 @@ export function UserDetailsDialog({ userId, onClose }) {
             </div>
 
             <div className="space-y-2 rounded-xl border border-surface-border p-4">
-              <div className="flex justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-ink-secondary">ID</span>
-                <span className="font-mono text-xs">{user.id}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="font-mono text-xs">{user.id}</span>
+                  <CopyButton value={user.id} label="Copy user ID" />
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-ink-secondary">Role</span>

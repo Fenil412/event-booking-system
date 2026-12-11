@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/api/adminApi.js';
+import CopyButton from '@/components/common/CopyButton.jsx';
 import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import { Input, Label } from '@/components/ui/Input.jsx';
@@ -162,7 +163,10 @@ export default function AuditLogsPage() {
                     </TableCell>
                     <TableCell className="text-xs">
                       <span className="font-medium">{log.entityType}</span>
-                      <div className="font-mono text-[11px] text-ink-muted">{log.entityId}</div>
+                      <div className="mt-0.5 flex items-center gap-1.5">
+                        <span className="font-mono text-[11px] text-ink-muted">{log.entityId}</span>
+                        <CopyButton value={log.entityId} label="Copy entity ID" />
+                      </div>
                     </TableCell>
                     <TableCell className="max-w-xs truncate font-mono text-[11px] text-ink-secondary">
                       {log.metadata ? JSON.stringify(log.metadata) : '—'}

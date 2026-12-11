@@ -19,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/Dialog.jsx';
-import { Input, Label } from '@/components/ui/Input.jsx';
+import { Input, Label, SelectInput } from '@/components/ui/Input.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import {
   Table,
@@ -148,32 +148,32 @@ export default function SuperAdminUsersPage() {
             />
           </div>
 
-          <select
+          <SelectInput
             value={roleFilter}
             onChange={(e) => {
               setRoleFilter(e.target.value);
               setPage(1);
             }}
-            className="h-10 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary"
+            className="w-full sm:w-40"
           >
             <option value="">{t('admin:users.allRoles')}</option>
             <option value="USER">USER</option>
             <option value="ADMIN">ADMIN</option>
             <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-          </select>
+          </SelectInput>
 
-          <select
+          <SelectInput
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="h-10 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary"
+            className="w-full sm:w-40"
           >
             <option value="">{t('admin:users.allStatuses')}</option>
             <option value="true">{t('common:status.active')}</option>
             <option value="false">{t('common:status.inactive')}</option>
-          </select>
+          </SelectInput>
         </div>
 
         {usersQuery.isLoading ? (

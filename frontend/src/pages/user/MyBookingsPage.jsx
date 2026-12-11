@@ -10,7 +10,7 @@ import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
 import CancelBookingDialog from '@/components/bookings/CancelBookingDialog.jsx';
 import { EmptyState, Pagination } from '@/components/common/EmptyState.jsx';
 import Button from '@/components/ui/Button.jsx';
-import { Input } from '@/components/ui/Input.jsx';
+import { Input, SelectInput } from '@/components/ui/Input.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import {
   Table,
@@ -92,18 +92,18 @@ export default function MyBookingsPage() {
             />
           </div>
 
-          <select
+          <SelectInput
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="h-10 rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-indigo"
+            className="w-full sm:w-44"
           >
             <option value="">{t('bookings:filters.all')}</option>
             <option value="CONFIRMED">{t('bookings:filters.CONFIRMED')}</option>
             <option value="CANCELLED">{t('bookings:filters.CANCELLED')}</option>
-          </select>
+          </SelectInput>
 
           <div className="inline-flex rounded-xl border border-surface-border bg-surface-secondary p-1">
             <button

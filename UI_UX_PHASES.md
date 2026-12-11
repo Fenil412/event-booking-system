@@ -49,13 +49,12 @@ This roadmap tracks every requirement from the **Master UI/UX Transformation Pro
 ## Phase 4: Global UI Chrome & Micro-Interactions Upgrade
 **Objective:** Polish Navbar, Footer, Buttons, Inputs, Dialogs, Dropdowns, Tables, Scrollbars, and Tooltips globally.
 
+- **Status:** ✅ **Completed**
 - **Completed:**
-  - Upgraded `Navbar.jsx` with scroll elevation, `layoutId` underline, and snowfall toggle; added `Tooltip` to collapsed `DashboardLayout.jsx` sidebar.
-- **Pending Tasks:**
-  - [ ] Add mobile `Ctrl+K` Search icon button and authenticated live Upcoming Bookings indicator badge in `Navbar.jsx` (using real `/api/bookings/me` count—zero fake notifications).
-  - [ ] Upgrade `Input.jsx` & Auth/Admin forms with smooth border focus transition, animated validation feedback, and clear accessible helper states.
-  - [ ] Upgrade `Table.jsx` with sortable column indicators, striped/hover row highlights, and compact mobile scroll affordances.
-  - [ ] Add subtle copy-to-clipboard button with animated checkmark & Sonner confirmation on Event Codes, Booking IDs (`BookingDetailsPage.jsx`, `BookingDetailsModal.jsx`), and User/Audit IDs (`AuditLogsPage.jsx`).
+  - [x] Upgraded `Navbar.jsx` with scroll elevation, `layoutId` underline, snowfall toggle, mobile quick Command Search (`Ctrl+K`) icon button, and live confirmed upcoming bookings count badge (`/api/bookings/me`); added `Tooltip` to collapsed `DashboardLayout.jsx` sidebar.
+  - [x] Standardized all `<select>` elements onto `SelectInput` (`Input.jsx`) across `EventFilters.jsx`, `MyBookingsPage.jsx`, `SuperAdminUsersPage.jsx`, `EventForm.jsx`, and `HomeSections.jsx` with unified `--ring-focus` states and full-width mobile responsiveness.
+  - [x] Connected `SortableHeaderCell` (`Table.jsx`) into `AdminEventsPage.jsx` for real backend column sorting (`name`, `date`, `availableSeats`).
+  - [x] Built `CopyButton.jsx` with animated `Copy` -> `Check` morph + Sonner toast feedback across Booking IDs (`BookingDetailsPage.jsx`, `BookingDetailsModal.jsx`), User IDs (`UserDetailsDialog.jsx`), and Audit Log entity IDs (`AuditLogsPage.jsx`).
 
 ---
 

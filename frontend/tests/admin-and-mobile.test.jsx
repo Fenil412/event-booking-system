@@ -113,6 +113,10 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Ahmedabad Symphony Gala')).toBeInTheDocument();
+      expect(adminApi.getDashboardEvents).toHaveBeenCalledWith(
+        { page: 1, limit: 10, sortBy: 'date', sortOrder: 'asc' },
+        expect.any(AbortSignal)
+      );
     });
 
     await user.click(screen.getByRole('button', { name: /add seats/i }));
@@ -195,11 +199,19 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
       expect(screen.getByText('priya@example.com')).toBeInTheDocument();
     });
 
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: writeTextMock },
+      configurable: true,
+    });
+
     await user.click(screen.getByRole('button', { name: /view details/i }));
     await waitFor(() => {
       expect(adminApi.getUserById).toHaveBeenCalledWith('u-10', expect.any(AbortSignal));
       expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
+    await user.click(screen.getByRole('button', { name: /copy user id/i }));
+    expect(writeTextMock).toHaveBeenCalledWith('u-10');
     first.unmount();
 
     renderUi(<AuditLogsPage />);
@@ -207,6 +219,8 @@ describe('Admin Management, SuperAdmin Governance & Mobile Nav', () => {
       expect(screen.getByText('ROLE_UPDATED')).toBeInTheDocument();
       expect(screen.getByText('root@example.com')).toBeInTheDocument();
     });
+    await user.click(screen.getByRole('button', { name: /copy entity id/i }));
+    expect(writeTextMock).toHaveBeenCalledTimes(2);
   });
 
   it('toggles mobile navigation drawer and normalizes API errors', async () => {

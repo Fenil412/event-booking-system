@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import FormField from '@/components/forms/FormField.jsx';
 import Button from '@/components/ui/Button.jsx';
-import { Input, Textarea } from '@/components/ui/Input.jsx';
+import { Input, SelectInput, Textarea } from '@/components/ui/Input.jsx';
 import { EVENT_CATEGORIES, FALLBACK_EVENT_IMAGE } from '@/utils/constants.js';
 import { buildEventFormSchema } from '@/utils/validators.js';
 
@@ -175,17 +175,13 @@ export function EventForm({
           error={errors.category?.message}
           required
         >
-          <select
-            id="event-category"
-            className="flex h-10 w-full rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-indigo"
-            {...register('category')}
-          >
+          <SelectInput id="event-category" {...register('category')}>
             {EVENT_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {t(`events:categories.${cat}`, { defaultValue: cat })}
               </option>
             ))}
-          </select>
+          </SelectInput>
         </FormField>
       </div>
 

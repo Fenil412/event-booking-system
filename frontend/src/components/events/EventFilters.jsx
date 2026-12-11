@@ -2,7 +2,7 @@ import { Filter, LayoutGrid, List, RotateCcw, Search, SlidersHorizontal, X } fro
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/components/ui/Button.jsx';
-import { Input, Label } from '@/components/ui/Input.jsx';
+import { Input, Label, SelectInput } from '@/components/ui/Input.jsx';
 import Switch from '@/components/ui/Switch.jsx';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Tabs.jsx';
 import { EVENT_CATEGORIES } from '@/utils/constants.js';
@@ -36,10 +36,9 @@ export function EventFilters({
         <Label className="mb-1 block text-xs text-ink-secondary">
           {t('events:explore.filters.category')}
         </Label>
-        <select
+        <SelectInput
           value={filters.category || ''}
           onChange={(e) => update('category', e.target.value)}
-          className="flex h-10 w-full rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-indigo"
         >
           <option value="">{t('events:explore.filters.allCategories')}</option>
           {EVENT_CATEGORIES.map((cat) => (
@@ -47,7 +46,7 @@ export function EventFilters({
               {t(`events:categories.${cat}`, { defaultValue: cat })}
             </option>
           ))}
-        </select>
+        </SelectInput>
       </div>
 
       <div>
@@ -104,20 +103,19 @@ export function EventFilters({
         <Label className="mb-1 block text-xs text-ink-secondary">
           {t('events:explore.filters.sortBy')}
         </Label>
-        <select
+        <SelectInput
           value={`${filters.sortBy || 'date'}:${filters.sortOrder || 'asc'}`}
           onChange={(e) => {
             const [sortBy, sortOrder] = e.target.value.split(':');
             onChange({ ...filters, sortBy, sortOrder, page: 1 });
           }}
-          className="flex h-10 w-full rounded-xl border border-surface-border bg-surface-secondary px-3 text-sm text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-indigo"
         >
           <option value="date:asc">{t('events:explore.filters.sortDateAsc')}</option>
           <option value="date:desc">{t('events:explore.filters.sortDateDesc')}</option>
           <option value="ticketPrice:asc">{t('events:explore.filters.sortPriceAsc')}</option>
           <option value="ticketPrice:desc">{t('events:explore.filters.sortPriceDesc')}</option>
           <option value="name:asc">{t('events:explore.filters.sortNameAsc')}</option>
-        </select>
+        </SelectInput>
       </div>
 
       <div className="flex items-end gap-2">

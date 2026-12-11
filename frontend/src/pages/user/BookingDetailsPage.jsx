@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
 import CancelBookingDialog from '@/components/bookings/CancelBookingDialog.jsx';
+import CopyButton from '@/components/common/CopyButton.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
@@ -73,7 +74,10 @@ export default function BookingDetailsPage() {
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 border-b border-surface-border">
             <div>
               <CardTitle className="text-xl">{t('bookings:detailsTitle')}</CardTitle>
-              <p className="mt-1 font-mono text-xs text-ink-muted">{booking.id}</p>
+              <div className="mt-1 flex items-center gap-2">
+                <p className="font-mono text-xs text-ink-muted">{booking.id}</p>
+                <CopyButton value={booking.id} label="Copy booking ID" />
+              </div>
             </div>
             <BookingStatusBadge status={booking.status} />
           </CardHeader>

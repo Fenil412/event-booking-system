@@ -22,6 +22,7 @@ import {
 import { Input } from '@/components/ui/Input.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import {
+  SortableHeaderCell,
   Table,
   TableBody,
   TableCell,
@@ -40,15 +41,28 @@ export default function AdminEventsPage() {
   const queryClient = useQueryClient();
 
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState('date');
+  const [sortOrder, setSortOrder] = useState('asc');
   const [search, setSearch] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [seatTarget, setSeatTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
+  const toggleSort = (field) => {
+    if (sortBy === field) {
+      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
+    setPage(1);
+  };
+
   const eventsQuery = useQuery({
-    queryKey: ['admin', 'events', { page, limit: 10 }],
-    queryFn: ({ signal }) => adminApi.getDashboardEvents({ page, limit: 10 }, signal),
+    queryKey: ['admin', 'events', { page, limit: 10, sortBy, sortOrder }],
+    queryFn: ({ signal }) =>
+      adminApi.getDashboardEvents({ page, limit: 10, sortBy, sortOrder }, signal),
   });
 
   const invalidateAll = () => {
@@ -158,11 +172,29 @@ export default function AdminEventsPage() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell>{t('events:details.eventCode')}</TableHeaderCell>
+                  <SortableHeaderCell
+                    active={sortBy === 'name'}
+                    direction={sortOrder}
+                    onSort={() => toggleSort('name')}
+                  >
+                    {t('events:details.eventCode')}
+                  </SortableHeaderCell>
                   <TableHeaderCell>{t('events:details.category')}</TableHeaderCell>
-                  <TableHeaderCell>{t('events:details.dateTime')}</TableHeaderCell>
+                  <SortableHeaderCell
+                    active={sortBy === 'date'}
+                    direction={sortOrder}
+                    onSort={() => toggleSort('date')}
+                  >
+                    {t('events:details.dateTime')}
+                  </SortableHeaderCell>
                   <TableHeaderCell>{t('events:details.ticketPrice')}</TableHeaderCell>
-                  <TableHeaderCell>Seats</TableHeaderCell>
+                  <SortableHeaderCell
+                    active={sortBy === 'availableSeats'}
+                    direction={sortOrder}
+                    onSort={() => toggleSort('availableSeats')}
+                  >
+                    Seats
+                  </SortableHeaderCell>
                   <TableHeaderCell>{t('admin:overview.totalRevenue')}</TableHeaderCell>
                   <TableHeaderCell className="text-right"> </TableHeaderCell>
                 </TableRow>
