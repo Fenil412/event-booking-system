@@ -47,7 +47,40 @@ async function issueSessionTokens(tx, user) {
   return { tokenId, accessToken, refreshToken };
 }
 
-export async function registerUser({ name, email, password }) {
+function constantTimeSecretMatch(provided, expected) {
+  if (!provided || !expected) return false;
+  const providedDigest = crypto.createHash('sha256').update(String(provided), 'utf8').digest();
+  const expectedDigest = crypto.createHash('sha256').update(String(expected), 'utf8').digest();
+  return crypto.timingSafeEqual(providedDigest, expectedDigest);
+}
+
+export async function registerUser({
+  name,
+  email,
+  password,
+  role = 'USER',
+  registrationKey,
+}) {
+  const assignedRole = role || 'USER';
+
+  if (assignedRole === 'ADMIN') {
+    if (!constantTimeSecretMatch(registrationKey, env.ADMIN_REGISTRATION_KEY)) {
+      logger.warn(
+        { event: 'auth_elevated_register_denied', requestedRole: 'ADMIN' },
+        'Rejected admin registration due to invalid authorization key'
+      );
+      throw new ApiError(403, 'Invalid authorization key for requested role');
+    }
+  } else if (assignedRole === 'SUPER_ADMIN') {
+    if (!constantTimeSecretMatch(registrationKey, env.SUPER_ADMIN_REGISTRATION_KEY)) {
+      logger.warn(
+        { event: 'auth_elevated_register_denied', requestedRole: 'SUPER_ADMIN' },
+        'Rejected super admin registration due to invalid authorization key'
+      );
+      throw new ApiError(403, 'Invalid authorization key for requested role');
+    }
+  }
+
   const prisma = getPrismaClient();
 
   const existing = await prisma.user.findUnique({
@@ -68,7 +101,7 @@ export async function registerUser({ name, email, password }) {
           name,
           email,
           passwordHash,
-          role: 'USER',
+          role: assignedRole,
           isActive: true,
         },
         select: USER_PUBLIC_SELECT,
@@ -80,7 +113,10 @@ export async function registerUser({ name, email, password }) {
           action: 'USER_REGISTERED',
           entityType: 'User',
           entityId: user.id,
-          metadata: { role: user.role },
+          metadata: {
+            role: user.role,
+            elevatedViaKey: assignedRole !== 'USER',
+          },
         },
       });
 
@@ -88,7 +124,7 @@ export async function registerUser({ name, email, password }) {
       return { user, ...tokens };
     });
 
-    logger.info({ userId: result.user.id }, 'User registered successfully');
+    logger.info({ userId: result.user.id, role: result.user.role }, 'User registered successfully');
     return result;
   } catch (error) {
     if (error?.code === 'P2002') {

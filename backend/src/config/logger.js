@@ -6,6 +6,7 @@ export const REDACT_PATHS = [
   'passwordHash',
   'newPassword',
   'currentPassword',
+  'registrationKey',
   'token',
   'accessToken',
   'refreshToken',
@@ -17,6 +18,7 @@ export const REDACT_PATHS = [
   'res.headers["set-cookie"]',
   '*.password',
   '*.passwordHash',
+  '*.registrationKey',
   '*.token',
   '*.accessToken',
   '*.refreshToken',
@@ -24,6 +26,10 @@ export const REDACT_PATHS = [
   'SUPABASE_SERVICE_ROLE_KEY',
   'JWT_ACCESS_SECRET',
   'JWT_REFRESH_SECRET',
+  'ADMIN_REGISTRATION_KEY',
+  'SUPER_ADMIN_REGISTRATION_KEY',
+  'CLOUDINARY_API_KEY',
+  'CLOUDINARY_API_SECRET',
 ];
 
 const loggerOptions = {

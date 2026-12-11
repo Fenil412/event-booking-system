@@ -59,6 +59,14 @@ const envSchema = z.object({
   SEED_SUPER_ADMIN_PASSWORD: z
     .string()
     .min(8, 'SEED_SUPER_ADMIN_PASSWORD must be at least 8 characters'),
+
+  ADMIN_REGISTRATION_KEY: z.string().optional().default(''),
+  SUPER_ADMIN_REGISTRATION_KEY: z.string().optional().default(''),
+
+  CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
+  CLOUDINARY_API_KEY: z.string().optional().default(''),
+  CLOUDINARY_API_SECRET: z.string().optional().default(''),
+  CLOUDINARY_FOLDER: z.string().trim().min(1).optional().default('incubyte'),
 });
 
 function loadEnv(rawEnv = process.env) {
@@ -90,6 +98,28 @@ function loadEnv(rawEnv = process.env) {
   if (data.NODE_ENV === 'production' && !data.COOKIE_SECURE) {
     throw new Error(
       'Invalid environment configuration: COOKIE_SECURE must be true in production'
+    );
+  }
+
+  if (data.ADMIN_REGISTRATION_KEY && data.ADMIN_REGISTRATION_KEY.length < 16) {
+    throw new Error(
+      'Invalid environment configuration: ADMIN_REGISTRATION_KEY must be at least 16 characters'
+    );
+  }
+
+  if (data.SUPER_ADMIN_REGISTRATION_KEY && data.SUPER_ADMIN_REGISTRATION_KEY.length < 16) {
+    throw new Error(
+      'Invalid environment configuration: SUPER_ADMIN_REGISTRATION_KEY must be at least 16 characters'
+    );
+  }
+
+  if (
+    data.ADMIN_REGISTRATION_KEY &&
+    data.SUPER_ADMIN_REGISTRATION_KEY &&
+    data.ADMIN_REGISTRATION_KEY === data.SUPER_ADMIN_REGISTRATION_KEY
+  ) {
+    throw new Error(
+      'Invalid environment configuration: ADMIN_REGISTRATION_KEY and SUPER_ADMIN_REGISTRATION_KEY must be distinct'
     );
   }
 

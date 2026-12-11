@@ -101,7 +101,7 @@ describe('Phase 3 (Unit): JWT Utilities & Auth Validation', () => {
       });
     });
 
-    it('rejects unexpected role field during public registration', () => {
+    it('rejects unexpected role field without key during public registration and accepts elevated role with key', () => {
       const result = registerSchema.safeParse({
         name: 'Bob',
         email: 'bob@example.com',
@@ -110,6 +110,24 @@ describe('Phase 3 (Unit): JWT Utilities & Auth Validation', () => {
       });
 
       expect(result.success).toBe(false);
+
+      const adminWithKey = registerSchema.safeParse({
+        name: 'Admin Bob',
+        email: 'adminbob@example.com',
+        password: 'StrongPassword123!',
+        role: 'ADMIN',
+        registrationKey: 'some-admin-invite-key',
+      });
+      expect(adminWithKey.success).toBe(true);
+
+      const userWithExtraKey = registerSchema.safeParse({
+        name: 'User Bob',
+        email: 'userbob@example.com',
+        password: 'StrongPassword123!',
+        role: 'USER',
+        registrationKey: 'should-not-send-for-user',
+      });
+      expect(userWithExtraKey.success).toBe(false);
     });
 
     it('rejects weak passwords and invalid emails', () => {

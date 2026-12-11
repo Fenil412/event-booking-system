@@ -22,8 +22,34 @@ export const registerSchema = z
       .email('Please provide a valid email address')
       .max(255, 'Email cannot exceed 255 characters'),
     password: passwordSchema,
+    role: z.enum(['USER', 'ADMIN', 'SUPER_ADMIN']).optional(),
+    registrationKey: z
+      .string()
+      .trim()
+      .min(1, 'Authorization key cannot be empty')
+      .max(256, 'Authorization key is too long')
+      .optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    const requestedRole = data.role ?? 'USER';
+
+    if (requestedRole === 'USER' && data.registrationKey) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['registrationKey'],
+        message: 'Authorization key is only valid for ADMIN or SUPER_ADMIN registration',
+      });
+    }
+
+    if ((requestedRole === 'ADMIN' || requestedRole === 'SUPER_ADMIN') && !data.registrationKey) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['registrationKey'],
+        message: 'Authorization key is required to register as ADMIN or SUPER_ADMIN',
+      });
+    }
+  });
 
 export const loginSchema = z
   .object({

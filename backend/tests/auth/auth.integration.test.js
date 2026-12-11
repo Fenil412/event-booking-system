@@ -81,6 +81,47 @@ describe('Phase 3 (Integration): Authentication & Authorization', () => {
       expect(res.body.success).toBe(false);
     });
 
+    it('registers ADMIN and SUPER_ADMIN when valid role authorization keys are provided and rejects wrong keys with 403', async () => {
+      const wrongKeyRes = await request(app).post('/api/auth/register').send({
+        name: 'Wrong Key Admin',
+        email: 'wrongadmin@example.com',
+        password: 'StrongPassword123!',
+        role: 'ADMIN',
+        registrationKey: 'invalid-admin-key-attempt',
+      });
+      expect(wrongKeyRes.status).toBe(403);
+      expect(wrongKeyRes.body.success).toBe(false);
+
+      const crossKeyRes = await request(app).post('/api/auth/register').send({
+        name: 'Cross Role Key',
+        email: 'crosskey@example.com',
+        password: 'StrongPassword123!',
+        role: 'SUPER_ADMIN',
+        registrationKey: env.ADMIN_REGISTRATION_KEY,
+      });
+      expect(crossKeyRes.status).toBe(403);
+
+      const adminRes = await request(app).post('/api/auth/register').send({
+        name: 'Key Verified Admin',
+        email: 'verifiedadmin@example.com',
+        password: 'StrongPassword123!',
+        role: 'ADMIN',
+        registrationKey: env.ADMIN_REGISTRATION_KEY,
+      });
+      expect(adminRes.status).toBe(201);
+      expect(adminRes.body.data.user.role).toBe('ADMIN');
+
+      const superRes = await request(app).post('/api/auth/register').send({
+        name: 'Key Verified Super Admin',
+        email: 'verifiedsuper@example.com',
+        password: 'StrongPassword123!',
+        role: 'SUPER_ADMIN',
+        registrationKey: env.SUPER_ADMIN_REGISTRATION_KEY,
+      });
+      expect(superRes.status).toBe(201);
+      expect(superRes.body.data.user.role).toBe('SUPER_ADMIN');
+    });
+
     it('rejects duplicate email registration with 409', async () => {
       await request(app).post('/api/auth/register').send({
         name: 'User One',
