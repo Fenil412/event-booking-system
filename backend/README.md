@@ -44,6 +44,11 @@ Production-quality REST API backend built with **Node.js (ES Modules)**, **Expre
   - Admin analytics (`GET /api/admin/dashboard/stats`, `GET /api/admin/dashboard/revenue`, `GET /api/admin/dashboard/events`) restricted to `ADMIN` and `SUPER_ADMIN` with exact `Decimal` revenue totals (excluding cancelled bookings)
   - Administrative activity log viewer (`GET /api/admin/audit-logs`) restricted strictly to `SUPER_ADMIN` with pagination, action/entity/actor, and date range filtering
 
+- **Phase 9 — Security Hardening & Error Handling**
+  - Recursive input sanitization (`src/middlewares/sanitize.js`) stripping prototype pollution keys (`__proto__`, `constructor`, `prototype`) and null bytes
+  - Hardened centralized error handler (`src/middlewares/errorHandler.js`) normalizing Prisma/Zod/CORS/payload/JSON errors without leaking DB internals or stack traces in production
+  - Verified Helmet headers, strict CORS preflight/origin rejection, payload limits, and Pino secret redaction
+
 ## Connecting Supabase via Prisma ORM
 
 Set your Supabase PostgreSQL URLs in `backend/.env`:

@@ -10,6 +10,7 @@ import csrfProtection from './middlewares/csrf.js';
 import errorHandler from './middlewares/errorHandler.js';
 import notFound from './middlewares/notFound.js';
 import { apiRateLimiter } from './middlewares/rateLimiter.js';
+import sanitizeInput from './middlewares/sanitize.js';
 import adminRoutes from './modules/admin/admin.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import {
@@ -72,6 +73,7 @@ if (!env.isTest) {
 
 app.use(express.json({ limit: env.REQUEST_BODY_LIMIT }));
 app.use(express.urlencoded({ extended: true, limit: env.REQUEST_BODY_LIMIT }));
+app.use(sanitizeInput);
 app.use(cookieParser());
 
 app.use('/api', apiRateLimiter);

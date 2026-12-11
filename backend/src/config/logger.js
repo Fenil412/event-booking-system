@@ -1,7 +1,7 @@
 import pino from 'pino';
 import env from './env.js';
 
-const REDACT_PATHS = [
+export const REDACT_PATHS = [
   'password',
   'passwordHash',
   'newPassword',
