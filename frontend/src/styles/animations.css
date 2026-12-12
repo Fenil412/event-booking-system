@@ -485,6 +485,99 @@ html.theme-transitioning *::after {
   will-change: transform;
 }
 
+/* 3-Axis 360° Solar System Rings + Spiral Galaxy + Gliding Starship */
+@keyframes gyroZInsideOut360 {
+  0% {
+    transform: perspective(900px) translate3d(0, 0, -280px) scale(0.52) rotate(0deg);
+    opacity: 0.15;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: perspective(900px) translate3d(0, 0, 170px) scale(1.28) rotate(360deg);
+    opacity: 0.15;
+  }
+}
+
+@keyframes gyroHorizontal360 {
+  0% {
+    transform: perspective(900px) rotateX(74deg) rotateZ(0deg);
+  }
+  100% {
+    transform: perspective(900px) rotateX(74deg) rotateZ(360deg);
+  }
+}
+
+@keyframes gyroVertical360 {
+  0% {
+    transform: perspective(900px) rotateY(76deg) rotateZ(0deg);
+  }
+  100% {
+    transform: perspective(900px) rotateY(76deg) rotateZ(360deg);
+  }
+}
+
+@keyframes galaxySpiral360 {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes starshipCruise {
+  0% {
+    transform: translate3d(-12vw, 24vh, 0) rotate(-14deg) scale(0.92);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  84% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(112vw, -16vh, 0) rotate(-14deg) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.gyro-ring-z-out {
+  animation: gyroZInsideOut360 22s linear infinite;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.gyro-ring-horizontal {
+  animation: gyroHorizontal360 28s linear infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.gyro-ring-vertical {
+  animation: gyroVertical360 34s linear infinite reverse;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.galaxy-spiral-360 {
+  animation: galaxySpiral360 72s linear infinite;
+  will-change: transform;
+}
+
+.animate-starship-glide {
+  animation: starshipCruise 38s linear infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

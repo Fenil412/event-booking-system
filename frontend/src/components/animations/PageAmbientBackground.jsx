@@ -149,20 +149,99 @@ export function PageAmbientBackground({ variant = 'public', className }) {
         />
       </svg>
 
-      {/* Eldora UI 3D Perspective Slow-Motion Orbital Rings */}
+      {/* Spiral Galaxy Core + 3-Axis 360° 3D Solar System Rings (Inside->Out, Horizontal & Vertical) */}
       <div
         data-ui="eldora-orbital-universe"
         className={cn(
-          'space-orbital-tilt pointer-events-none absolute left-1/2 top-[12%] h-[680px] w-[680px] -translate-x-1/2 sm:h-[860px] sm:w-[860px]',
-          isDashboard ? 'opacity-25 dark:opacity-45' : 'opacity-40 dark:opacity-75'
+          'pointer-events-none absolute left-1/2 top-[48%] h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 sm:h-[820px] sm:w-[820px]',
+          isDashboard ? 'opacity-28 dark:opacity-50' : 'opacity-45 dark:opacity-85'
+        )}
+        style={{ perspective: '1000px', transformStyle: 'preserve-3d' }}
+      >
+        {/* Continuous 360° Rotating Spiral Galaxy Disc */}
+        <svg
+          viewBox="0 0 400 400"
+          fill="none"
+          data-ui="galaxy-spiral-core"
+          className="galaxy-spiral-360 absolute inset-[16%] h-[68%] w-[68%] opacity-55"
+        >
+          <defs>
+            <radialGradient id="galaxyCoreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#A5B4FC" stopOpacity="0.65" />
+              <stop offset="40%" stopColor="#6366F1" stopOpacity="0.32" />
+              <stop offset="75%" stopColor="#22D3EE" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="transparent" />
+            </radialGradient>
+          </defs>
+          <circle cx="200" cy="200" r="185" fill="url(#galaxyCoreGlow)" />
+          <path
+            d="M200 200 C235 170, 265 110, 225 68 C175 20, 82 65, 70 148"
+            stroke="#818CF8"
+            strokeOpacity="0.45"
+            strokeWidth="2"
+            strokeDasharray="5 7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M200 200 C165 230, 135 290, 175 332 C225 380, 318 335, 330 252"
+            stroke="#22D3EE"
+            strokeOpacity="0.4"
+            strokeWidth="2"
+            strokeDasharray="5 7"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        {/* Ring 1: Inside -> Outside Z-Axis 360° Expanding & Spinning Ring */}
+        <div
+          data-ui="gyro-ring-z-out"
+          className="gyro-ring-z-out absolute inset-[10%] rounded-full border border-indigo-400/35 shadow-[0_0_48px_rgba(99,102,241,0.16)]"
+        >
+          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_16px_4px_rgba(34,211,238,0.9)]" />
+          <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-violet-400 shadow-[0_0_14px_3px_rgba(167,139,250,0.85)]" />
+        </div>
+
+        {/* Ring 2: Horizontal Plane Continuous 360° Orbital Ring */}
+        <div
+          data-ui="gyro-ring-horizontal"
+          className="gyro-ring-horizontal absolute inset-[6%] rounded-full border border-cyan-400/40 shadow-[0_0_42px_rgba(34,211,238,0.15)]"
+        >
+          <span className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-gradient-to-br from-cyan-300 to-blue-500 shadow-[0_0_18px_4px_rgba(34,211,238,0.85)]" />
+          <span className="absolute right-[12%] top-[14%] h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_3px_rgba(52,211,153,0.85)]" />
+        </div>
+
+        {/* Ring 3: Vertical Polar Plane Continuous 360° Meridian Ring */}
+        <div
+          data-ui="gyro-ring-vertical"
+          className="gyro-ring-vertical absolute inset-[8%] rounded-full border border-dashed border-violet-400/45 shadow-[0_0_42px_rgba(124,58,237,0.15)]"
+        >
+          <span className="absolute -top-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-gradient-to-br from-violet-300 to-indigo-500 shadow-[0_0_16px_4px_rgba(139,92,246,0.9)]" />
+          <span className="absolute bottom-[16%] right-[10%] h-2.5 w-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_3px_rgba(252,211,77,0.8)]" />
+        </div>
+      </div>
+
+      {/* Gliding Deep-Space Vector Starship Probe */}
+      <div
+        aria-hidden="true"
+        data-ui="space-starship-glide"
+        className={cn(
+          'animate-starship-glide pointer-events-none fixed left-0 top-[24%] hidden sm:block',
+          isDashboard ? 'opacity-30 dark:opacity-50' : 'opacity-45 dark:opacity-80'
         )}
       >
-        <div className="space-orbit-spin-slow relative h-full w-full rounded-full border border-brand-indigo/25 shadow-[0_0_60px_rgba(99,102,241,0.12)]">
-          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-brand-cyan shadow-[0_0_16px_4px_rgba(34,211,238,0.85)]" />
-          <span className="absolute bottom-[14%] right-[8%] h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_12px_3px_rgba(167,139,250,0.85)]" />
-        </div>
-        <div className="space-orbit-spin-reverse absolute inset-[14%] rounded-full border border-dashed border-brand-cyan/25">
-          <span className="absolute -left-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-emerald-400 shadow-[0_0_14px_3px_rgba(52,211,153,0.8)]" />
+        <div className="flex items-center">
+          <div className="h-[2px] w-24 bg-gradient-to-r from-transparent via-cyan-400/70 to-indigo-400 blur-[0.5px]" />
+          <svg viewBox="0 0 42 22" fill="none" className="h-5 w-10 drop-shadow-[0_0_10px_rgba(34,211,238,0.75)]">
+            <path d="M40 11 L14 3 L18 11 L14 19 Z" fill="url(#shipHull)" />
+            <path d="M18 11 L4 8 L8 11 L4 14 Z" fill="#22D3EE" fillOpacity="0.85" />
+            <circle cx="25" cy="11" r="2.2" fill="#E0F2FE" />
+            <defs>
+              <linearGradient id="shipHull" x1="14" y1="3" x2="40" y2="19" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#818CF8" />
+                <stop offset="1" stopColor="#22D3EE" />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
       </div>
 

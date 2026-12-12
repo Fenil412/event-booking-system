@@ -386,10 +386,23 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
     expect(container.querySelector('[data-ui="floatui-cosmic-banner"]')).toBeInTheDocument();
     expect(container.querySelector('[data-ui="merakiui-feature-card"]')).toBeInTheDocument();
     expect(container.querySelector('[data-ui="8bitcn-star-chip"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="gyro-ring-z-out"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="gyro-ring-horizontal"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="gyro-ring-vertical"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="galaxy-spiral-core"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="space-starship-glide"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="fancyui-holo-badge"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="smoothui-orbital-tabs"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="beautifului-nebula-panel"]')).toBeInTheDocument();
 
-    const techOrbitBtn = screen.getByRole('button', { name: 'Tech Constellation' });
-    await user.click(techOrbitBtn);
-    expect(techOrbitBtn).toHaveAttribute('aria-pressed', 'true');
+    const musicTab = screen.getByRole('tab', { name: 'Music Nebula' });
+    await user.click(musicTab);
+    expect(musicTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Concerts, Festivals & Acoustic Nights')).toBeInTheDocument();
+
+    const quickTechBtn = screen.getByRole('button', { name: 'Quick Focus: Tech' });
+    await user.click(quickTechBtn);
+    expect(quickTechBtn).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('Engineering Summits & Builder Labs')).toBeInTheDocument();
   });
 });

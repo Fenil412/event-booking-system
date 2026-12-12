@@ -29,10 +29,12 @@ import { Card } from '@/components/ui/Card.jsx';
 import { Input, SelectInput } from '@/components/ui/Input.jsx';
 import {
   AnimateAccordionRow,
+  BeautifulNebulaPanel,
   CossCommandDock,
   DaisyCosmicBadge,
   EightBitStarChip,
   EldoraCosmicOrb,
+  FancyHoloBorderPill,
   FloatCosmicBanner,
   FlowbiteTimelineCard,
   FlyonGradientStatDeck,
@@ -41,6 +43,7 @@ import {
   KiboLiveTicker,
   LightswindOrbitalCard,
   RetroPixelBadge,
+  SmoothOrbitalTabs,
   TwentyFirstCosmicCard,
 } from '@/components/ui/LibraryShowcasePrimitives.jsx';
 import useUiStore from '@/store/uiStore.js';
@@ -753,106 +756,107 @@ export function CosmicUniverseSection({ totalUpcoming = 0, totalSeats = 0 }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <ScrollReveal>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <EightBitStarChip>COSMIC EVENT STAGE</EightBitStarChip>
-            <h2 className="text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
-              {t('events:sections.cosmicTitle', { defaultValue: 'Interactive Universe Stage' })}
-            </h2>
+        <BeautifulNebulaPanel>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <EightBitStarChip>COSMIC EVENT STAGE</EightBitStarChip>
+              <FancyHoloBorderPill>360° Orbital Universe</FancyHoloBorderPill>
+              <h2 className="text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
+                {t('events:sections.cosmicTitle', { defaultValue: 'Interactive Universe Stage' })}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <SmoothOrbitalTabs
+                value={orbitFilter}
+                onChange={setOrbitFilter}
+                items={[
+                  { value: 'upcoming', label: 'All Upcoming' },
+                  { value: 'concerts', label: 'Music Nebula' },
+                  { value: 'tech', label: 'Tech Constellation' },
+                ]}
+              />
+              <JollyAccessibleChip
+                active={orbitFilter === 'tech'}
+                onClick={() => setOrbitFilter('tech')}
+              >
+                Quick Focus: Tech
+              </JollyAccessibleChip>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Cosmic stage modes">
-            <JollyAccessibleChip
-              active={orbitFilter === 'upcoming'}
-              onClick={() => setOrbitFilter('upcoming')}
-            >
-              All Upcoming
-            </JollyAccessibleChip>
-            <JollyAccessibleChip
-              active={orbitFilter === 'concerts'}
-              onClick={() => setOrbitFilter('concerts')}
-            >
-              Music Nebula
-            </JollyAccessibleChip>
-            <JollyAccessibleChip
-              active={orbitFilter === 'tech'}
-              onClick={() => setOrbitFilter('tech')}
-            >
-              Tech Constellation
-            </JollyAccessibleChip>
-          </div>
-        </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <EldoraCosmicOrb
+                statValue={totalUpcoming > 0 ? `${totalUpcoming}+` : 'LIVE'}
+                statLabel="Active Events"
+                title="3D Orbital Event Engine"
+                subtitle={`${totalSeats.toLocaleString('en-IN')} verifiable seats synchronized in real time.`}
+                className="h-full"
+              />
+            </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <EldoraCosmicOrb
-              statValue={totalUpcoming > 0 ? `${totalUpcoming}+` : 'LIVE'}
-              statLabel="Active Events"
-              title="3D Orbital Event Engine"
-              subtitle={`${totalSeats.toLocaleString('en-IN')} verifiable seats synchronized in real time.`}
-              className="h-full"
-            />
-          </div>
+            <div className="lg:col-span-7">
+              <LightswindOrbitalCard className="h-full">
+                <TwentyFirstCosmicCard to={activeOrbit.to} className="border-0 bg-transparent p-0 shadow-none">
+                  <div className="flex h-full flex-col justify-between">
+                    <div>
+                      <div className="mb-4 flex flex-wrap items-center gap-2">
+                        <EightBitStarChip>{activeOrbit.badge}</EightBitStarChip>
+                        <DaisyCosmicBadge>3D Z-Warp Engine</DaisyCosmicBadge>
+                        <KiboLiveTicker tone="cyan" label="Solar Telemetry" badge="360°" />
+                      </div>
+                      <h3 className="card-3d-pop text-2xl font-bold tracking-tight text-ink-primary transition-colors group-hover:text-brand-indigo">
+                        {activeOrbit.title}
+                      </h3>
+                      <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
+                        {activeOrbit.desc}
+                      </p>
 
-          <div className="lg:col-span-7">
-            <LightswindOrbitalCard className="h-full">
-              <TwentyFirstCosmicCard to={activeOrbit.to} className="border-0 bg-transparent p-0 shadow-none">
-                <div className="flex h-full flex-col justify-between">
-                  <div>
-                    <div className="mb-4 flex flex-wrap items-center gap-2">
-                      <EightBitStarChip>{activeOrbit.badge}</EightBitStarChip>
-                      <DaisyCosmicBadge>3D Z-Warp Engine</DaisyCosmicBadge>
+                      <FlyonGradientStatDeck
+                        className="mt-6"
+                        items={[
+                          { label: 'Upcoming Live', value: `${totalUpcoming || 0} Events` },
+                          { label: 'Inventory', value: `${totalSeats.toLocaleString('en-IN')} Seats` },
+                          { label: 'Lock Mode', value: 'ACID Row Lock' },
+                        ]}
+                      />
                     </div>
-                    <h3 className="card-3d-pop text-2xl font-bold tracking-tight text-ink-primary transition-colors group-hover:text-brand-indigo">
-                      {activeOrbit.title}
-                    </h3>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
-                      {activeOrbit.desc}
-                    </p>
 
-                    <FlyonGradientStatDeck
-                      className="mt-6"
-                      items={[
-                        { label: 'Upcoming Live', value: `${totalUpcoming || 0} Events` },
-                        { label: 'Inventory', value: `${totalSeats.toLocaleString('en-IN')} Seats` },
-                        { label: 'Lock Mode', value: 'ACID Row Lock' },
-                      ]}
-                    />
+                    <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-surface-border/70 pt-5">
+                      <span className="text-xs font-medium text-ink-muted">
+                        Protected by HTTP-only JWT + PostgreSQL FOR UPDATE
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-indigo">
+                        <span>Launch Explorer</span>
+                        <Sparkles className="h-4 w-4 transition-transform duration-500 group-hover:rotate-12" aria-hidden="true" />
+                      </span>
+                    </div>
                   </div>
-
-                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-surface-border/70 pt-5">
-                    <span className="text-xs font-medium text-ink-muted">
-                      Protected by HTTP-only JWT + PostgreSQL FOR UPDATE
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-indigo">
-                      <span>Launch Explorer</span>
-                      <Sparkles className="h-4 w-4 transition-transform duration-500 group-hover:rotate-12" aria-hidden="true" />
-                    </span>
-                  </div>
-                </div>
-              </TwentyFirstCosmicCard>
-            </LightswindOrbitalCard>
+                </TwentyFirstCosmicCard>
+              </LightswindOrbitalCard>
+            </div>
           </div>
-        </div>
 
-        <FloatCosmicBanner
-          className="mt-6"
-          badge="Quick Discovery"
-          title="Navigate Every Event Across India Without Friction"
-          description="Jump straight into filtered city hubs, check live seat ratios, and lock passes with zero overbooking."
-          primaryAction={
-            <Button size="sm" asChild>
-              <Link to="/events">{t('events:hero.ctaExplore')}</Link>
-            </Button>
-          }
-          secondaryAction={
-            <CossCommandDock
-              label="Command Palette"
-              shortcut="Ctrl+K"
-              onClick={() => setCommandMenuOpen(true)}
-            />
-          }
-        />
+          <FloatCosmicBanner
+            className="mt-6"
+            badge="Quick Discovery"
+            title="Navigate Every Event Across India Without Friction"
+            description="Jump straight into filtered city hubs, check live seat ratios, and lock passes with zero overbooking."
+            primaryAction={
+              <Button size="sm" asChild>
+                <Link to="/events">{t('events:hero.ctaExplore')}</Link>
+              </Button>
+            }
+            secondaryAction={
+              <CossCommandDock
+                label="Command Palette"
+                shortcut="Ctrl+K"
+                onClick={() => setCommandMenuOpen(true)}
+              />
+            }
+          />
+        </BeautifulNebulaPanel>
       </ScrollReveal>
     </section>
   );

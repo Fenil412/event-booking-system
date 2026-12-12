@@ -284,7 +284,7 @@ export function AnimateAccordionRow({ question, answer, isOpen, onToggle }) {
   );
 }
 
-/** Eldora UI: 3D tilted slow-motion planetary orbital centerpiece */
+/** Eldora UI: 3-axis 360° rotating 3D miniature solar system centerpiece */
 export function EldoraCosmicOrb({ title, subtitle, statLabel, statValue, className }) {
   return (
     <div
@@ -294,17 +294,26 @@ export function EldoraCosmicOrb({ title, subtitle, statLabel, statValue, classNa
         className
       )}
     >
-      <div className="space-starfield-near pointer-events-none absolute inset-0 opacity-40 dark:opacity-75" />
-      <div className="relative flex h-44 w-44 items-center justify-center">
-        <div className="space-orbital-tilt pointer-events-none absolute inset-0">
-          <div className="space-orbit-spin-slow relative h-full w-full rounded-full border border-brand-indigo/45 shadow-[0_0_32px_rgba(99,102,241,0.3)]">
-            <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-brand-cyan shadow-[0_0_12px_#22d3ee]" />
-          </div>
-          <div className="space-orbit-spin-reverse absolute inset-5 rounded-full border border-dashed border-brand-cyan/45">
-            <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-violet-400 shadow-[0_0_10px_#a78bfa]" />
-          </div>
+      <div className="space-starfield-near pointer-events-none absolute inset-0 opacity-45 dark:opacity-80" />
+      <div
+        className="relative flex h-52 w-52 items-center justify-center"
+        style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
+      >
+        {/* Ring 1: Inside->Outside Z-Axis 360° */}
+        <div className="gyro-ring-z-out pointer-events-none absolute inset-2 rounded-full border border-brand-indigo/45 shadow-[0_0_24px_rgba(99,102,241,0.28)]">
+          <span className="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_10px_#22d3ee]" />
         </div>
-        <div className="relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-brand-indigo via-brand-violet to-brand-cyan text-white shadow-2xl shadow-indigo-500/40">
+        {/* Ring 2: Horizontal Equatorial 360° */}
+        <div className="gyro-ring-horizontal pointer-events-none absolute inset-0 rounded-full border border-cyan-400/50 shadow-[0_0_24px_rgba(34,211,238,0.24)]">
+          <span className="absolute -left-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-brand-cyan shadow-[0_0_12px_#22d3ee]" />
+        </div>
+        {/* Ring 3: Vertical Polar 360° */}
+        <div className="gyro-ring-vertical pointer-events-none absolute inset-1 rounded-full border border-dashed border-violet-400/55 shadow-[0_0_24px_rgba(124,58,237,0.24)]">
+          <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+        </div>
+
+        {/* Central Solar Core */}
+        <div className="relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-white/25 bg-gradient-to-br from-brand-indigo via-brand-violet to-brand-cyan text-white shadow-2xl shadow-indigo-500/45">
           <span className="text-lg font-extrabold leading-none">{statValue}</span>
           {statLabel ? (
             <span className="mt-1 text-[9px] font-semibold uppercase tracking-widest text-indigo-100">
@@ -547,5 +556,101 @@ export function CossCommandDock({ label = 'Quick Jump', shortcut = 'Ctrl+K', onC
         {shortcut}
       </kbd>
     </button>
+  );
+}
+
+/** Fancy Components: continuous 360° holographic conic border badge */
+export function FancyHoloBorderPill({ children, className }) {
+  return (
+    <span
+      data-ui="fancyui-holo-badge"
+      className={cn('relative inline-flex overflow-hidden rounded-full p-[1.5px]', className)}
+    >
+      <span
+        aria-hidden="true"
+        className="lightswind-conic-glow pointer-events-none absolute left-1/2 top-1/2 h-[320%] w-[320%]"
+        style={{
+          background:
+            'conic-gradient(from 0deg, #6366f1, #22d3ee, #10b981, #7c3aed, #6366f1)',
+        }}
+      />
+      <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-surface-card/95 px-3 py-1 text-[11px] font-bold text-ink-primary backdrop-blur-md">
+        {children}
+      </span>
+    </span>
+  );
+}
+
+/** Smooth UI: spring layoutId orbital tabs with spinning mini-ring active beacon */
+export function SmoothOrbitalTabs({ items = [], value, onChange, className }) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Universe modes"
+      data-ui="smoothui-orbital-tabs"
+      className={cn(
+        'inline-flex flex-wrap items-center gap-1 rounded-2xl border border-surface-border bg-surface-card/85 p-1 backdrop-blur-md',
+        className
+      )}
+    >
+      {items.map((item) => {
+        const active = value === item.value;
+        return (
+          <button
+            key={item.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(item.value)}
+            className={cn(
+              'relative inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]',
+              active ? 'text-white' : 'text-ink-secondary hover:text-ink-primary'
+            )}
+          >
+            {active ? (
+              <motion.span
+                layoutId="smooth-orbital-tab-pill"
+                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                className="absolute inset-0 rounded-xl bg-gradient-to-r from-brand-indigo via-brand-violet to-brand-cyan shadow-md shadow-indigo-500/25"
+              />
+            ) : null}
+            <span
+              aria-hidden="true"
+              className={cn(
+                'relative z-10 h-2 w-2 rounded-full border',
+                active
+                  ? 'space-orbit-spin-slow border-white/80 bg-cyan-200'
+                  : 'border-brand-indigo/40 bg-brand-indigo/20'
+              )}
+            />
+            <span className="relative z-10">{item.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Beautiful UI: double-layered cosmic nebula glass showcase container */
+export function BeautifulNebulaPanel({ children, className }) {
+  return (
+    <div
+      data-ui="beautifului-nebula-panel"
+      className={cn(
+        'glassy-surface-premium hover-cosmic-lift relative overflow-hidden rounded-3xl border border-brand-indigo/30 p-6 sm:p-8',
+        className
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="space-nebula-slow pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full bg-brand-indigo/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="space-nebula-slow pointer-events-none absolute -bottom-24 -right-20 h-64 w-64 rounded-full bg-brand-cyan/20 blur-3xl"
+        style={{ animationDelay: '-10s' }}
+      />
+      <div className="relative z-10">{children}</div>
+    </div>
   );
 }
