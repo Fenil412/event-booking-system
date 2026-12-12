@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import { defineConfig, env } from 'prisma/config';
+import { defineConfig } from 'prisma/config';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,13 +12,16 @@ if (initialNodeEnv === 'test') {
   process.env.NODE_ENV = 'test';
 }
 
+const datasourceUrl =
+  process.env.NODE_ENV === 'test'
+    ? process.env.TEST_DATABASE_URL || process.env.DATABASE_URL
+    : process.env.DIRECT_URL || process.env.DATABASE_URL;
+
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
     seed: 'node prisma/seed.js',
   },
-  datasource: {
-    url: process.env.NODE_ENV === 'test' ? env('TEST_DATABASE_URL') : env('DIRECT_URL'),
-  },
+  ...(datasourceUrl ? { datasource: { url: datasourceUrl } } : {}),
 });

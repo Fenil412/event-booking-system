@@ -1,9 +1,10 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@prisma/client';
+import prismaPkg from '@prisma/client';
 import pg from 'pg';
 import env from './env.js';
 import logger from './logger.js';
 
+const { PrismaClient } = prismaPkg;
 const { Pool } = pg;
 
 let pool = null;
