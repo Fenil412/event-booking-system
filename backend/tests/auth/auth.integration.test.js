@@ -352,5 +352,33 @@ describe('Phase 3 (Integration): Authentication & Authorization', () => {
       const logoutNoCookie = await request(app).post('/api/auth/logout');
       expect(logoutNoCookie.status).toBe(200);
     });
+
+    it('sets SameSite=None; Secure; Partitioned cookies and X-CSRF-Token header for cross-origin HTTPS requests (Vercel -> Render)', async () => {
+      const allowedOrigin = env.allowedOrigins[0];
+      const crossOriginRes = await request(app)
+        .post('/api/auth/register')
+        .set('Origin', allowedOrigin)
+        .set('Host', 'api.onrender.com')
+        .set('X-Forwarded-Proto', 'https')
+        .send({
+          name: 'Vercel Deploy User',
+          email: 'vercel.user@example.com',
+          password: 'StrongPassword123!',
+        });
+
+      expect(crossOriginRes.status).toBe(201);
+      const cookies = crossOriginRes.headers['set-cookie'] || [];
+      const accessCookie = cookies.find((c) => c.startsWith('accessToken='));
+      const csrfCookie = cookies.find((c) => c.startsWith(`${env.CSRF_COOKIE_NAME}=`));
+
+      expect(accessCookie).toContain('SameSite=None');
+      expect(accessCookie).toContain('Secure');
+      expect(accessCookie).toContain('Partitioned');
+      expect(accessCookie).toContain('HttpOnly');
+      expect(csrfCookie).toContain('SameSite=None');
+      expect(crossOriginRes.headers['x-csrf-token']).toBe(
+        extractCookieValue(cookies, env.CSRF_COOKIE_NAME)
+      );
+    });
   });
 });

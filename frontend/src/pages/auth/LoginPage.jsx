@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import { FloatingGeometricShapes } from '@/components/animations/BackgroundEffects.jsx';
@@ -22,9 +22,16 @@ const REMEMBER_EMAIL_KEY = 'velora_remember_email';
 
 export default function LoginPage() {
   const { t } = useTranslation(['auth', 'common']);
-  const { login } = useAuth();
+  const { user, isAuthenticated, isLoading, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const rawFrom = location.state?.from?.pathname;
+  const safeFrom =
+    rawFrom && rawFrom !== '/login' && rawFrom !== '/register' ? rawFrom : null;
+  const defaultDestination = [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user?.role)
+    ? '/admin'
+    : '/dashboard';
 
   const schema = useMemo(() => buildAuthSchemas(t).loginSchema, [t]);
 
@@ -51,7 +58,7 @@ export default function LoginPage() {
 
   const onSubmit = async (values) => {
     try {
-      const user = await login({ email: values.email, password: values.password });
+      const loggedInUser = await login({ email: values.email, password: values.password });
       try {
         if (values.rememberMe) {
           localStorage.setItem(REMEMBER_EMAIL_KEY, values.email);
@@ -62,11 +69,10 @@ export default function LoginPage() {
         // ignore storage errors
       }
 
-      toast.success(t('auth:messages.loginSuccess', { name: user.name }));
-      const from = location.state?.from?.pathname;
-      if (from) {
-        navigate(from, { replace: true });
-      } else if ([ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role)) {
+      toast.success(t('auth:messages.loginSuccess', { name: loggedInUser.name }));
+      if (safeFrom) {
+        navigate(safeFrom, { replace: true });
+      } else if ([ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(loggedInUser.role)) {
         navigate('/admin', { replace: true });
       } else {
         navigate('/dashboard', { replace: true });
@@ -75,6 +81,10 @@ export default function LoginPage() {
       toast.error(getApiErrorMessage(error, t('common:errors.generic')));
     }
   };
+
+  if (!isLoading && isAuthenticated && user) {
+    return <Navigate to={safeFrom || defaultDestination} replace />;
+  }
 
   return (
     <>

@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
+const rawBaseUrl = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = (rawBaseUrl === undefined ? 'http://localhost:4000' : rawBaseUrl).replace(
+  /\/+$/,
+  ''
+);
 const MUTATING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
 const SKIP_REFRESH_PATHS = [
   '/api/auth/login',
@@ -12,6 +16,11 @@ const SKIP_REFRESH_PATHS = [
 let memoryCsrfToken = null;
 let refreshPromise = null;
 let unauthorizedHandler = null;
+let lastAuthSuccessAt = 0;
+
+export function markSessionEstablished() {
+  lastAuthSuccessAt = Date.now();
+}
 
 export function registerUnauthorizedHandler(handler) {
   unauthorizedHandler = handler;
@@ -81,7 +90,13 @@ axiosInstance.interceptors.request.use(async (config) => {
 });
 
 axiosInstance.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const headerCsrf = response?.headers?.['x-csrf-token'];
+    if (headerCsrf) {
+      memoryCsrfToken = headerCsrf;
+    }
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
     const status = error.response?.status;
@@ -100,7 +115,7 @@ axiosInstance.interceptors.response.use(
         if (!refreshPromise) {
           refreshPromise = (async () => {
             const csrf = await ensureCsrfToken();
-            await axios.post(
+            const refreshRes = await axios.post(
               `${API_BASE_URL}/api/auth/refresh`,
               {},
               {
@@ -108,7 +123,8 @@ axiosInstance.interceptors.response.use(
                 headers: csrf ? { 'X-CSRF-Token': csrf } : {},
               }
             );
-            const updatedCsrf = readCsrfCookie();
+            const updatedCsrf =
+              refreshRes?.headers?.['x-csrf-token'] || readCsrfCookie();
             if (updatedCsrf) memoryCsrfToken = updatedCsrf;
           })().finally(() => {
             refreshPromise = null;
@@ -119,8 +135,10 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } catch (refreshError) {
         clearMemoryCsrfToken();
+        const justSignedIn = lastAuthSuccessAt > 0 && Date.now() - lastAuthSuccessAt < 8000;
+        lastAuthSuccessAt = 0;
         if (unauthorizedHandler) {
-          unauthorizedHandler();
+          unauthorizedHandler({ cookieBlocked: justSignedIn });
         }
         return Promise.reject(refreshError);
       }

@@ -130,7 +130,7 @@ function loadEnv(rawEnv = process.env) {
   }
 
   const allowedOrigins = data.CORS_ORIGIN.split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   if (allowedOrigins.length === 0) {

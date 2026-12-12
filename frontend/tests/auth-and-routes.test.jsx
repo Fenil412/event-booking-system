@@ -218,4 +218,42 @@ describe('Authentication & Role-Based Route Guards', () => {
       expect(screen.getByText('Admin Redirect Target')).toBeInTheDocument();
     });
   }, 15000);
+
+  it('prevents slow /api/auth/me restore error from overwriting fresh login and navigates to /dashboard', async () => {
+    const user = userEvent.setup();
+    let rejectPendingMe;
+    authApi.me.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectPendingMe = reject;
+        })
+    );
+    authApi.login.mockResolvedValueOnce({
+      user: { id: 'u9', name: 'Asha Vercel', email: 'asha@example.com', role: 'USER' },
+    });
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<div>Protected Dashboard Target</div>} />
+        </Route>
+      </Routes>,
+      { initialEntries: ['/login'] }
+    );
+
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'asha@example.com');
+    await user.type(screen.getByPlaceholderText('••••••••'), 'StrongPass!123');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Protected Dashboard Target')).toBeInTheDocument();
+    });
+
+    // Simulate slow cold-start /api/auth/me settling AFTER login already succeeded
+    rejectPendingMe(new Error('Cold start 401'));
+    await waitFor(() => {
+      expect(screen.getByText('Protected Dashboard Target')).toBeInTheDocument();
+    });
+  });
 });

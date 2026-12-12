@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/api/axiosInstance.js';
 import { FloatingGeometricShapes } from '@/components/animations/BackgroundEffects.jsx';
@@ -29,7 +29,7 @@ const SIGNUP_ROLES = [
 
 export default function RegisterPage() {
   const { t } = useTranslation(['auth', 'common']);
-  const { register: registerAccount } = useAuth();
+  const { user, isAuthenticated, isLoading, register: registerAccount } = useAuth();
   const navigate = useNavigate();
 
   const schema = useMemo(() => buildAuthSchemas(t).registerSchema, [t]);
@@ -114,6 +114,13 @@ export default function RegisterPage() {
       toast.error(getApiErrorMessage(error, t('common:errors.generic')));
     }
   };
+
+  if (!isLoading && isAuthenticated && user) {
+    const dest = [ROLES.ADMIN, ROLES.SUPER_ADMIN].includes(user.role)
+      ? '/admin'
+      : '/dashboard';
+    return <Navigate to={dest} replace />;
+  }
 
   return (
     <>
