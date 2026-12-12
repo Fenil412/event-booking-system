@@ -485,39 +485,31 @@ html.theme-transitioning *::after {
   will-change: transform;
 }
 
-/* 3-Axis 360° Solar System Rings + Spiral Galaxy + Gliding Starship */
-@keyframes gyroZInsideOut360 {
+/* 3 Equal-Size Angled Elliptical Orbital Rings + Spiral Galaxy + Gliding Starship */
+@keyframes gyroEllipseAngleA360 {
   0% {
-    transform: perspective(900px) translate3d(0, 0, -280px) scale(0.52) rotate(0deg);
-    opacity: 0.15;
-  }
-  25% {
-    opacity: 0.72;
-  }
-  75% {
-    opacity: 0.75;
+    transform: perspective(1000px) rotateZ(-58deg) rotateX(68deg) rotateZ(0deg);
   }
   100% {
-    transform: perspective(900px) translate3d(0, 0, 170px) scale(1.28) rotate(360deg);
-    opacity: 0.15;
+    transform: perspective(1000px) rotateZ(-58deg) rotateX(68deg) rotateZ(360deg);
   }
 }
 
-@keyframes gyroHorizontal360 {
+@keyframes gyroEllipseAngleB360 {
   0% {
-    transform: perspective(900px) rotateX(74deg) rotateZ(0deg);
+    transform: perspective(1000px) rotateZ(0deg) rotateX(68deg) rotateZ(0deg);
   }
   100% {
-    transform: perspective(900px) rotateX(74deg) rotateZ(360deg);
+    transform: perspective(1000px) rotateZ(0deg) rotateX(68deg) rotateZ(360deg);
   }
 }
 
-@keyframes gyroVertical360 {
+@keyframes gyroEllipseAngleC360 {
   0% {
-    transform: perspective(900px) rotateY(76deg) rotateZ(0deg);
+    transform: perspective(1000px) rotateZ(58deg) rotateX(68deg) rotateZ(0deg);
   }
   100% {
-    transform: perspective(900px) rotateY(76deg) rotateZ(360deg);
+    transform: perspective(1000px) rotateZ(58deg) rotateX(68deg) rotateZ(360deg);
   }
 }
 
@@ -551,19 +543,19 @@ html.theme-transitioning *::after {
 }
 
 .gyro-ring-z-out {
-  animation: gyroZInsideOut360 22s linear infinite;
+  animation: gyroEllipseAngleA360 22s linear infinite;
   transform-style: preserve-3d;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
 .gyro-ring-horizontal {
-  animation: gyroHorizontal360 28s linear infinite;
+  animation: gyroEllipseAngleB360 28s linear infinite reverse;
   transform-style: preserve-3d;
   will-change: transform;
 }
 
 .gyro-ring-vertical {
-  animation: gyroVertical360 34s linear infinite reverse;
+  animation: gyroEllipseAngleC360 34s linear infinite;
   transform-style: preserve-3d;
   will-change: transform;
 }

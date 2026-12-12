@@ -1,5 +1,336 @@
+import { useEffect, useRef, useState } from 'react';
 import { PrismaticAura } from '@/components/animations/MagicEffects.jsx';
 import { cn } from '@/utils/cn.js';
+
+const DEG_TO_RAD = Math.PI / 180;
+
+const LAPTOP_FIT_RINGS = [
+  {
+    id: 'ring-1',
+    dataUi: 'gyro-ring-z-out',
+    rxNorm: 0.54,
+    ryNorm: 0.21,
+    angleFrom: -72,
+    ringDegPerSec: 360 / 26, // CW
+    planetRadPerSec: (Math.PI * 2) / 14,
+    stroke: 'url(#triEllipseRose)',
+    glow: '#FB7185',
+    planetFill: 'url(#planetRose3D)',
+    planetAura: '#FB7185',
+    planetColor2: '#FDA4AF',
+    dash: '130 85',
+    dashOffsetPerSec: -42,
+  },
+  {
+    id: 'ring-2',
+    dataUi: 'gyro-ring-horizontal',
+    rxNorm: 0.65,
+    ryNorm: 0.25,
+    angleFrom: -36,
+    ringDegPerSec: -(360 / 32), // CCW
+    planetRadPerSec: -((Math.PI * 2) / 18),
+    stroke: 'url(#triEllipseTeal)',
+    glow: '#20C9B5',
+    planetFill: 'url(#planetTeal3D)',
+    planetAura: '#20C9B5',
+    planetColor2: '#6EE7B7',
+    dash: '150 95',
+    dashOffsetPerSec: 46,
+  },
+  {
+    id: 'ring-3',
+    dataUi: 'gyro-ring-vertical',
+    rxNorm: 0.76,
+    ryNorm: 0.29,
+    angleFrom: 0,
+    ringDegPerSec: 360 / 38, // CW
+    planetRadPerSec: (Math.PI * 2) / 22,
+    stroke: 'url(#triEllipseGold)',
+    glow: '#E9BD76',
+    planetFill: 'url(#planetGold3D)',
+    planetAura: '#E9BD76',
+    planetColor2: '#FDE68A',
+    dash: '165 95',
+    dashOffsetPerSec: -48,
+  },
+  {
+    id: 'ring-4',
+    dataUi: 'gyro-ring-emerald',
+    rxNorm: 0.87,
+    ryNorm: 0.33,
+    angleFrom: 36,
+    ringDegPerSec: -(360 / 44), // CCW
+    planetRadPerSec: -((Math.PI * 2) / 26),
+    stroke: 'url(#triEllipseCyan)',
+    glow: '#38BDF8',
+    planetFill: 'url(#planetCyan3D)',
+    planetAura: '#38BDF8',
+    planetColor2: '#7DD3FC',
+    dash: '180 100',
+    dashOffsetPerSec: 50,
+  },
+  {
+    id: 'ring-5',
+    dataUi: 'gyro-ring-violet',
+    rxNorm: 0.985,
+    ryNorm: 0.37,
+    angleFrom: 72,
+    ringDegPerSec: 360 / 50, // CW
+    planetRadPerSec: (Math.PI * 2) / 30,
+    stroke: 'url(#triEllipseViolet)',
+    glow: '#A78BFA',
+    planetFill: 'url(#planetViolet3D)',
+    planetAura: '#A78BFA',
+    planetColor2: '#C4B5FD',
+    dash: '195 105',
+    dashOffsetPerSec: -52,
+  },
+];
+
+function ScreenFitOrbitalStage() {
+  const hostRef = useRef(null);
+  const ringRotRefs = useRef([]);
+  const pulseRefs = useRef([]);
+  const planetRefs = useRef([]);
+  const moonRefs = useRef([]);
+  const elapsedRef = useRef(0);
+  const [box, setBox] = useState({ width: 1366, height: 692 });
+
+  const cx = box.width / 2;
+  const cy = box.height / 2;
+  const halfW = Math.max(box.width / 2 - 20, 120);
+  const halfH = Math.max(box.height / 2 - 20, 120);
+  const sx = halfW / 500;
+  const sy = halfH / 500;
+
+  const dimsRef = useRef({ cx, cy, halfW, halfH });
+  dimsRef.current = { cx, cy, halfW, halfH };
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return undefined;
+
+    const measure = () => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (w > 0 && h > 0) {
+        setBox((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+      }
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+    let ro;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measure);
+      ro.observe(el);
+    }
+    return () => {
+      window.removeEventListener('resize', measure);
+      ro?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    let rafId = 0;
+    let lastTime = null;
+
+    const applyPositions = (t) => {
+      const { cx: curCx, cy: curCy, halfW: curHalfW, halfH: curHalfH } = dimsRef.current;
+      LAPTOP_FIT_RINGS.forEach((ring, idx) => {
+        const angleDeg = ring.angleFrom + t * ring.ringDegPerSec;
+        const alphaRad = angleDeg * DEG_TO_RAD;
+        const cosA = Math.cos(alphaRad);
+        const sinA = Math.sin(alphaRad);
+
+        const ringGroup = ringRotRefs.current[idx];
+        if (ringGroup) {
+          ringGroup.setAttribute('transform', `rotate(${angleDeg.toFixed(2)})`);
+        }
+
+        const pulseEl = pulseRefs.current[idx];
+        if (pulseEl) {
+          pulseEl.setAttribute('stroke-dashoffset', (t * ring.dashOffsetPerSec).toFixed(1));
+        }
+
+        const theta1 = t * ring.planetRadPerSec;
+        const cos1 = Math.cos(theta1);
+        const sin1 = Math.sin(theta1);
+        const px = curCx + curHalfW * (ring.rxNorm * cos1 * cosA - ring.ryNorm * sin1 * sinA);
+        const py = curCy + curHalfH * (ring.rxNorm * cos1 * sinA + ring.ryNorm * sin1 * cosA);
+        const pEl = planetRefs.current[idx];
+        if (pEl) {
+          pEl.setAttribute('transform', `translate(${px.toFixed(2)}, ${py.toFixed(2)})`);
+        }
+
+        const theta2 = theta1 + Math.PI;
+        const cos2 = Math.cos(theta2);
+        const sin2 = Math.sin(theta2);
+        const mx = curCx + curHalfW * (ring.rxNorm * cos2 * cosA - ring.ryNorm * sin2 * sinA);
+        const my = curCy + curHalfH * (ring.rxNorm * cos2 * sinA + ring.ryNorm * sin2 * cosA);
+        const mEl = moonRefs.current[idx];
+        if (mEl) {
+          mEl.setAttribute('transform', `translate(${mx.toFixed(2)}, ${my.toFixed(2)})`);
+        }
+      });
+    };
+
+    applyPositions(elapsedRef.current);
+
+    if (typeof window === 'undefined' || !window.requestAnimationFrame) {
+      return undefined;
+    }
+
+    const tick = (now) => {
+      const delta =
+        lastTime === null ? 1 / 60 : Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.05);
+      lastTime = now;
+      elapsedRef.current += delta;
+      applyPositions(elapsedRef.current);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <div ref={hostRef} className="pointer-events-none relative h-full w-full">
+      <svg viewBox={`0 0 ${box.width} ${box.height}`} className="h-full w-full">
+        <defs>
+          <linearGradient id="triEllipseRose" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FB7185" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#F43F5E" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#EC4899" stopOpacity="0.54" />
+          </linearGradient>
+          <linearGradient id="triEllipseTeal" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#20C9B5" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#10B981" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#34D399" stopOpacity="0.54" />
+          </linearGradient>
+          <linearGradient id="triEllipseGold" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#E9BD76" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#F59E0B" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#FB923C" stopOpacity="0.54" />
+          </linearGradient>
+          <linearGradient id="triEllipseCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#22D3EE" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.54" />
+          </linearGradient>
+          <linearGradient id="triEllipseViolet" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#8B5CF6" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#6366F1" stopOpacity="0.54" />
+          </linearGradient>
+
+          <radialGradient id="planetRose3D" cx="32%" cy="28%" r="70%">
+            <stop offset="0%" stopColor="#FFE4E6" />
+            <stop offset="48%" stopColor="#FB7185" />
+            <stop offset="100%" stopColor="#881337" />
+          </radialGradient>
+          <radialGradient id="planetTeal3D" cx="32%" cy="28%" r="70%">
+            <stop offset="0%" stopColor="#CCFBF1" />
+            <stop offset="48%" stopColor="#14B8A6" />
+            <stop offset="100%" stopColor="#115E59" />
+          </radialGradient>
+          <radialGradient id="planetGold3D" cx="32%" cy="28%" r="70%">
+            <stop offset="0%" stopColor="#FEF3C7" />
+            <stop offset="48%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#78350F" />
+          </radialGradient>
+          <radialGradient id="planetCyan3D" cx="32%" cy="28%" r="70%">
+            <stop offset="0%" stopColor="#E0F2FE" />
+            <stop offset="48%" stopColor="#0EA5E9" />
+            <stop offset="100%" stopColor="#0C4A6E" />
+          </radialGradient>
+          <radialGradient id="planetViolet3D" cx="32%" cy="28%" r="70%">
+            <stop offset="0%" stopColor="#EDE9FE" />
+            <stop offset="48%" stopColor="#8B5CF6" />
+            <stop offset="100%" stopColor="#3B0764" />
+          </radialGradient>
+        </defs>
+
+        {LAPTOP_FIT_RINGS.map((ring, idx) => {
+          const rx = ring.rxNorm * 500;
+          const ry = ring.ryNorm * 500;
+          return (
+            <g key={ring.id} data-ui={ring.dataUi}>
+              {/* Exact screen-aspect-matched rotating elliptical track */}
+              <g transform={`translate(${cx} ${cy}) scale(${sx} ${sy})`}>
+                <g
+                  ref={(el) => {
+                    ringRotRefs.current[idx] = el;
+                  }}
+                  transform={`rotate(${ring.angleFrom})`}
+                >
+                  <ellipse
+                    cx="0"
+                    cy="0"
+                    rx={rx}
+                    ry={ry}
+                    fill="none"
+                    stroke={ring.glow}
+                    strokeWidth="12"
+                    strokeOpacity="0.18"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <ellipse
+                    cx="0"
+                    cy="0"
+                    rx={rx}
+                    ry={ry}
+                    fill="none"
+                    stroke={ring.stroke}
+                    strokeWidth="3.2"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <ellipse
+                    ref={(el) => {
+                      pulseRefs.current[idx] = el;
+                    }}
+                    cx="0"
+                    cy="0"
+                    rx={rx}
+                    ry={ry}
+                    fill="none"
+                    stroke="#F8FAFC"
+                    strokeWidth="1.5"
+                    strokeOpacity="0.6"
+                    strokeDasharray={ring.dash}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              </g>
+
+              {/* Spherical 3D-shaded planet glued cleanly to the exact screen-fitted ellipse */}
+              <g
+                ref={(el) => {
+                  planetRefs.current[idx] = el;
+                }}
+                transform={`translate(${cx + halfW * ring.rxNorm} ${cy})`}
+              >
+                <circle cx="0" cy="0" r="18" fill={ring.planetAura} fillOpacity="0.26" />
+                <circle cx="0" cy="0" r="11" fill={ring.planetFill} />
+              </g>
+              <g
+                ref={(el) => {
+                  moonRefs.current[idx] = el;
+                }}
+                transform={`translate(${cx - halfW * ring.rxNorm} ${cy})`}
+              >
+                <circle cx="0" cy="0" r="11.5" fill={ring.planetColor2} fillOpacity="0.25" />
+                <circle cx="0" cy="0" r="6" fill={ring.planetColor2} />
+              </g>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
 
 const METEOR_SPECS = [
   { top: '8%', left: '78%', width: 92, duration: '7.5s', delay: '0s' },
@@ -149,27 +480,26 @@ export function PageAmbientBackground({ variant = 'public', className }) {
         />
       </svg>
 
-      {/* Spiral Galaxy Core + 3-Axis 360° 3D Solar System Rings (Inside->Out, Horizontal & Vertical) */}
+      {/* Spiral Galaxy Core + 3 Equal-Size Elliptical Rings at -38°, 0°, +38° Filling Laptop Screen */}
       <div
         data-ui="eldora-orbital-universe"
         className={cn(
-          'pointer-events-none absolute left-1/2 top-[48%] h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 sm:h-[820px] sm:w-[820px]',
-          isDashboard ? 'opacity-28 dark:opacity-50' : 'opacity-45 dark:opacity-85'
+          'pointer-events-none absolute inset-x-0 bottom-0 top-[76px] flex items-center justify-center overflow-hidden',
+          isDashboard ? 'opacity-45 dark:opacity-75' : 'opacity-72 dark:opacity-100'
         )}
-        style={{ perspective: '1000px', transformStyle: 'preserve-3d' }}
       >
-        {/* Continuous 360° Rotating Spiral Galaxy Disc */}
+        {/* Continuous 360° Rotating Spiral Galaxy Disc at Exact Shared Center */}
         <svg
           viewBox="0 0 400 400"
           fill="none"
           data-ui="galaxy-spiral-core"
-          className="galaxy-spiral-360 absolute inset-[16%] h-[68%] w-[68%] opacity-55"
+          className="galaxy-spiral-360 absolute h-[340px] w-[340px] opacity-45 sm:h-[440px] sm:w-[440px]"
         >
           <defs>
             <radialGradient id="galaxyCoreGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#A5B4FC" stopOpacity="0.65" />
-              <stop offset="40%" stopColor="#6366F1" stopOpacity="0.32" />
-              <stop offset="75%" stopColor="#22D3EE" stopOpacity="0.14" />
+              <stop offset="0%" stopColor="#A5B4FC" stopOpacity="0.6" />
+              <stop offset="40%" stopColor="#6366F1" stopOpacity="0.28" />
+              <stop offset="75%" stopColor="#22D3EE" stopOpacity="0.12" />
               <stop offset="100%" stopColor="transparent" />
             </radialGradient>
           </defs>
@@ -177,7 +507,7 @@ export function PageAmbientBackground({ variant = 'public', className }) {
           <path
             d="M200 200 C235 170, 265 110, 225 68 C175 20, 82 65, 70 148"
             stroke="#818CF8"
-            strokeOpacity="0.45"
+            strokeOpacity="0.4"
             strokeWidth="2"
             strokeDasharray="5 7"
             strokeLinecap="round"
@@ -185,39 +515,14 @@ export function PageAmbientBackground({ variant = 'public', className }) {
           <path
             d="M200 200 C165 230, 135 290, 175 332 C225 380, 318 335, 330 252"
             stroke="#22D3EE"
-            strokeOpacity="0.4"
+            strokeOpacity="0.36"
             strokeWidth="2"
             strokeDasharray="5 7"
             strokeLinecap="round"
           />
         </svg>
 
-        {/* Ring 1: Inside -> Outside Z-Axis 360° Expanding & Spinning Ring */}
-        <div
-          data-ui="gyro-ring-z-out"
-          className="gyro-ring-z-out absolute inset-[10%] rounded-full border border-indigo-400/35 shadow-[0_0_48px_rgba(99,102,241,0.16)]"
-        >
-          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_16px_4px_rgba(34,211,238,0.9)]" />
-          <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-violet-400 shadow-[0_0_14px_3px_rgba(167,139,250,0.85)]" />
-        </div>
-
-        {/* Ring 2: Horizontal Plane Continuous 360° Orbital Ring */}
-        <div
-          data-ui="gyro-ring-horizontal"
-          className="gyro-ring-horizontal absolute inset-[6%] rounded-full border border-cyan-400/40 shadow-[0_0_42px_rgba(34,211,238,0.15)]"
-        >
-          <span className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-gradient-to-br from-cyan-300 to-blue-500 shadow-[0_0_18px_4px_rgba(34,211,238,0.85)]" />
-          <span className="absolute right-[12%] top-[14%] h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_3px_rgba(52,211,153,0.85)]" />
-        </div>
-
-        {/* Ring 3: Vertical Polar Plane Continuous 360° Meridian Ring */}
-        <div
-          data-ui="gyro-ring-vertical"
-          className="gyro-ring-vertical absolute inset-[8%] rounded-full border border-dashed border-violet-400/45 shadow-[0_0_42px_rgba(124,58,237,0.15)]"
-        >
-          <span className="absolute -top-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-gradient-to-br from-violet-300 to-indigo-500 shadow-[0_0_16px_4px_rgba(139,92,246,0.9)]" />
-          <span className="absolute bottom-[16%] right-[10%] h-2.5 w-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_3px_rgba(252,211,77,0.8)]" />
-        </div>
+        <ScreenFitOrbitalStage />
       </div>
 
       {/* Gliding Deep-Space Vector Starship Probe */}

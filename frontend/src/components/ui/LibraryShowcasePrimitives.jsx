@@ -295,22 +295,47 @@ export function EldoraCosmicOrb({ title, subtitle, statLabel, statValue, classNa
       )}
     >
       <div className="space-starfield-near pointer-events-none absolute inset-0 opacity-45 dark:opacity-80" />
-      <div
-        className="relative flex h-52 w-52 items-center justify-center"
-        style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
-      >
-        {/* Ring 1: Inside->Outside Z-Axis 360° */}
-        <div className="gyro-ring-z-out pointer-events-none absolute inset-2 rounded-full border border-brand-indigo/45 shadow-[0_0_24px_rgba(99,102,241,0.28)]">
-          <span className="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_10px_#22d3ee]" />
-        </div>
-        {/* Ring 2: Horizontal Equatorial 360° */}
-        <div className="gyro-ring-horizontal pointer-events-none absolute inset-0 rounded-full border border-cyan-400/50 shadow-[0_0_24px_rgba(34,211,238,0.24)]">
-          <span className="absolute -left-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-brand-cyan shadow-[0_0_12px_#22d3ee]" />
-        </div>
-        {/* Ring 3: Vertical Polar 360° */}
-        <div className="gyro-ring-vertical pointer-events-none absolute inset-1 rounded-full border border-dashed border-violet-400/55 shadow-[0_0_24px_rgba(124,58,237,0.24)]">
-          <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
-        </div>
+      <div className="relative flex h-64 w-full max-w-[380px] items-center justify-center">
+        <svg viewBox="0 0 340 340" className="pointer-events-none absolute inset-0 h-full w-full">
+          {[
+            { rx: 94, ry: 31, angleFrom: -72, angleTo: 288, spinDur: '20s', color: '#FB7185', planet: '#FDA4AF', dur: '10s', ccw: false },
+            { rx: 112, ry: 37, angleFrom: -36, angleTo: -396, spinDur: '25s', color: '#20C9B5', planet: '#6EE7B7', dur: '14s', ccw: true },
+            { rx: 128, ry: 42, angleFrom: 0, angleTo: 360, spinDur: '30s', color: '#E9BD76', planet: '#FDE68A', dur: '18s', ccw: false },
+            { rx: 144, ry: 47, angleFrom: 36, angleTo: -324, spinDur: '35s', color: '#38BDF8', planet: '#7DD3FC', dur: '22s', ccw: true },
+            { rx: 160, ry: 52, angleFrom: 72, angleTo: 432, spinDur: '40s', color: '#A78BFA', planet: '#C4B5FD', dur: '26s', ccw: false },
+          ].map((r, idx) => (
+            <g key={idx} transform={`rotate(${r.angleFrom} 170 170)`}>
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from={`${r.angleFrom} 170 170`}
+                to={`${r.angleTo} 170 170`}
+                dur={r.spinDur}
+                repeatCount="indefinite"
+              />
+              <ellipse
+                cx="170"
+                cy="170"
+                rx={r.rx}
+                ry={r.ry}
+                fill="none"
+                stroke={r.color}
+                strokeOpacity="0.74"
+                strokeWidth="2.4"
+              />
+              <circle cx="0" cy="0" r="6" fill={r.planet}>
+                <animateMotion
+                  dur={r.dur}
+                  repeatCount="indefinite"
+                  calcMode="linear"
+                  path={`M ${170 - r.rx} 170 A ${r.rx} ${r.ry} 0 1 0 ${170 + r.rx} 170 A ${r.rx} ${r.ry} 0 1 0 ${170 - r.rx} 170 Z`}
+                  keyPoints={r.ccw ? '1;0' : '0;1'}
+                  keyTimes="0;1"
+                />
+              </circle>
+            </g>
+          ))}
+        </svg>
 
         {/* Central Solar Core */}
         <div className="relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-white/25 bg-gradient-to-br from-brand-indigo via-brand-violet to-brand-cyan text-white shadow-2xl shadow-indigo-500/45">
