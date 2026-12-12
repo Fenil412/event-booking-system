@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { cn } from '@/utils/cn.js';
 
 /** 8bitcn-inspired selective retro accent badge for milestones & tags */
@@ -280,5 +281,182 @@ export function AnimateAccordionRow({ question, answer, isOpen, onToggle }) {
         ) : null}
       </AnimatePresence>
     </div>
+  );
+}
+
+/** Eldora UI: 3D tilted slow-motion planetary orbital centerpiece */
+export function EldoraCosmicOrb({ title, subtitle, statLabel, statValue, className }) {
+  return (
+    <div
+      data-ui="eldora-cosmic-orb"
+      className={cn(
+        'relative flex flex-col items-center justify-center overflow-hidden rounded-3xl border border-surface-border/80 bg-surface-card/75 p-8 text-center backdrop-blur-xl',
+        className
+      )}
+    >
+      <div className="space-starfield-near pointer-events-none absolute inset-0 opacity-40 dark:opacity-75" />
+      <div className="relative flex h-44 w-44 items-center justify-center">
+        <div className="space-orbital-tilt pointer-events-none absolute inset-0">
+          <div className="space-orbit-spin-slow relative h-full w-full rounded-full border border-brand-indigo/45 shadow-[0_0_32px_rgba(99,102,241,0.3)]">
+            <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-brand-cyan shadow-[0_0_12px_#22d3ee]" />
+          </div>
+          <div className="space-orbit-spin-reverse absolute inset-5 rounded-full border border-dashed border-brand-cyan/45">
+            <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-violet-400 shadow-[0_0_10px_#a78bfa]" />
+          </div>
+        </div>
+        <div className="relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-brand-indigo via-brand-violet to-brand-cyan text-white shadow-2xl shadow-indigo-500/40">
+          <span className="text-lg font-extrabold leading-none">{statValue}</span>
+          {statLabel ? (
+            <span className="mt-1 text-[9px] font-semibold uppercase tracking-widest text-indigo-100">
+              {statLabel}
+            </span>
+          ) : null}
+        </div>
+      </div>
+      {title ? <h3 className="relative z-10 mt-3 text-base font-bold text-ink-primary">{title}</h3> : null}
+      {subtitle ? (
+        <p className="relative z-10 mt-1 max-w-xs text-xs text-ink-secondary">{subtitle}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Float UI: floating cosmic highlight callout bar with dual action dock */
+export function FloatCosmicBanner({ badge, title, description, primaryAction, secondaryAction, className }) {
+  return (
+    <div
+      data-ui="floatui-cosmic-banner"
+      className={cn(
+        'glassy-surface-premium hover-cosmic-lift relative overflow-hidden rounded-3xl border border-brand-indigo/30 p-6 sm:p-8',
+        className
+      )}
+    >
+      <div className="space-starfield-far pointer-events-none absolute inset-0 opacity-30 dark:opacity-65" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-gradient-to-br from-brand-indigo/25 via-brand-cyan/20 to-transparent blur-3xl"
+      />
+      <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        <div className="max-w-2xl">
+          {badge ? (
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-brand-cyan/30 bg-brand-cyan/10 px-3 py-1 text-[11px] font-semibold text-brand-cyan">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              {badge}
+            </span>
+          ) : null}
+          <h3 className="text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">{title}</h3>
+          {description ? (
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">{description}</p>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">{primaryAction}{secondaryAction}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Meraki UI: sleek split feature tile with animated icon medallion & directional slide */
+export function MerakiFeatureSplitCard({ icon: Icon, title, description, to, ctaLabel = 'Explore', className }) {
+  const inner = (
+    <div
+      data-ui="merakiui-feature-card"
+      className={cn(
+        'glassy-surface-premium hover-cosmic-lift group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-surface-border/80 p-6',
+        className
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-indigo/10 via-transparent to-brand-cyan/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
+      <div className="relative z-10">
+        {Icon ? (
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-brand-indigo/25 bg-brand-indigo/15 text-brand-indigo shadow-sm transition-all duration-500 group-hover:scale-110 group-hover:rotate-3">
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </div>
+        ) : null}
+        <h3 className="text-base font-semibold text-ink-primary transition-colors group-hover:text-brand-indigo">
+          {title}
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{description}</p>
+      </div>
+      {to ? (
+        <div className="relative z-10 mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-indigo">
+          <span>{ctaLabel}</span>
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+        </div>
+      ) : null}
+    </div>
+  );
+
+  if (to) {
+    return (
+      <Link to={to} data-cursor="card" className="block h-full">
+        {inner}
+      </Link>
+    );
+  }
+  return inner;
+}
+
+/** Jolly UI: accessible focus-halo cosmic pill button */
+export function JollyAccessibleChip({ active = false, children, onClick, className }) {
+  return (
+    <button
+      type="button"
+      data-ui="jollyui-chip"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]',
+        active
+          ? 'border-brand-indigo bg-gradient-to-r from-brand-indigo to-brand-violet text-white shadow-md shadow-indigo-500/25'
+          : 'border-surface-border bg-surface-card/80 text-ink-secondary hover:border-brand-indigo/45 hover:text-ink-primary',
+        className
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** 21st.dev: interactive Bento tile with slow-motion twinkling stardust overlay */
+export function TwentyFirstCosmicCard({ children, className, to }) {
+  const card = (
+    <div
+      data-ui="21st-cosmic-bento"
+      className={cn(
+        'glassy-surface-premium hover-cosmic-lift group relative h-full overflow-hidden rounded-3xl border border-surface-border/80 p-6',
+        className
+      )}
+    >
+      <div className="space-starfield-near pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-65" />
+      <div className="relative z-10 h-full">{children}</div>
+    </div>
+  );
+
+  if (to) {
+    return (
+      <Link to={to} data-cursor="card" className="block h-full">
+        {card}
+      </Link>
+    );
+  }
+  return card;
+}
+
+/** 8bitcn: stepped pixel-border cosmic milestone tag */
+export function EightBitStarChip({ children, className }) {
+  return (
+    <span
+      data-ui="8bitcn-star-chip"
+      className={cn(
+        'inline-flex items-center gap-1.5 border-2 border-brand-cyan/70 bg-brand-cyan/10 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-cyan shadow-[2px_2px_0px_0px_rgba(34,211,238,0.45)]',
+        className
+      )}
+    >
+      <span className="inline-block h-1.5 w-1.5 animate-pulse bg-brand-cyan" aria-hidden="true" />
+      {children}
+    </span>
   );
 }

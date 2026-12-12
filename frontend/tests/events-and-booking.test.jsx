@@ -370,5 +370,19 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
     await waitFor(() => {
       expect(techTab).toHaveAttribute('aria-selected', 'true');
     });
+
+    // Space/Universe background & Eldora, Float, Meraki, Jolly, 8bitcn, 21st.dev components
+    expect(container.querySelector('[data-ui="eldora-orbital-universe"]')).toBeInTheDocument();
+    expect(container.querySelector('.space-starfield-near')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="eldora-cosmic-orb"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="21st-cosmic-bento"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="floatui-cosmic-banner"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="merakiui-feature-card"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="8bitcn-star-chip"]')).toBeInTheDocument();
+
+    const techOrbitBtn = screen.getByRole('button', { name: 'Tech Constellation' });
+    await user.click(techOrbitBtn);
+    expect(techOrbitBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Engineering Summits & Builder Labs')).toBeInTheDocument();
   });
 });

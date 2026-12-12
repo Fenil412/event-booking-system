@@ -36,6 +36,7 @@ import LordIcon from '@/components/common/LordIcon.jsx';
 import EventCard from '@/components/events/EventCard.jsx';
 import {
   CityHubDiscoverySection,
+  CosmicUniverseSection,
   EventJourneySection,
   ExperienceDiscoverySection,
   ExploreByMoodSection,
@@ -48,6 +49,7 @@ import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import { Input } from '@/components/ui/Input.jsx';
+import { MerakiFeatureSplitCard } from '@/components/ui/LibraryShowcasePrimitives.jsx';
 import { useAuth } from '@/hooks/useAuth.js';
 import { useEventsList } from '@/hooks/useEvents.js';
 import { useLanguage } from '@/hooks/useLanguage.js';
@@ -184,6 +186,12 @@ export default function HomePage() {
       {/* Explore by Mood */}
       <ExploreByMoodSection />
 
+      {/* Slow-Motion Space & 3D Cosmic Universe Stage */}
+      <CosmicUniverseSection
+        totalUpcoming={totalUpcoming}
+        totalSeats={totalSeatsAvailable}
+      />
+
       {/* Interactive Experience Finder */}
       <ExperienceDiscoverySection />
 
@@ -316,13 +324,13 @@ export default function HomePage() {
             },
           ].map((item, idx) => (
             <ScrollReveal key={item.title} delay={idx * 0.07} className="h-full">
-              <Card variant="interactive" className="glassy-surface-premium h-full p-6">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo">
-                  <item.icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="text-base font-semibold text-ink-primary">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{item.desc}</p>
-              </Card>
+              <MerakiFeatureSplitCard
+                icon={item.icon}
+                title={item.title}
+                description={item.desc}
+                to="/events"
+                ctaLabel={t('events:sections.viewAll')}
+              />
             </ScrollReveal>
           ))}
         </div>

@@ -48,7 +48,7 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
           variant="interactive"
           data-cursor="card"
           data-cursor-label="View"
-          className="relative z-10 flex flex-col overflow-hidden bg-surface-card/90 backdrop-blur-sm sm:flex-row"
+          className="hover-cosmic-lift relative z-10 flex flex-col overflow-hidden bg-surface-card/90 backdrop-blur-sm sm:flex-row"
         >
           <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden sm:w-64">
             <img
@@ -125,12 +125,12 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
           variant="interactive"
           data-cursor="card"
           data-cursor-label="View"
-          className="relative z-10 flex h-full flex-col overflow-hidden bg-surface-card/90 backdrop-blur-sm"
+          className="hover-cosmic-lift relative z-10 flex h-full flex-col overflow-hidden bg-surface-card/90 backdrop-blur-sm"
         >
           {/* Top Iridescent Violet -> Blue -> Emerald Accent Hairline */}
           <div
             aria-hidden="true"
-            className="h-[2px] w-full bg-gradient-to-r from-violet-500 via-blue-500 to-emerald-400 opacity-75 transition-opacity duration-300 group-hover:opacity-100"
+            className="h-[2px] w-full bg-gradient-to-r from-violet-500 via-blue-500 to-emerald-400 opacity-75 transition-opacity duration-500 group-hover:opacity-100"
           />
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
             <img
@@ -139,7 +139,11 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
               loading={priority ? 'eager' : 'lazy'}
               fetchpriority={priority ? 'high' : undefined}
               onError={() => setImgSrc(FALLBACK_EVENT_IMAGE)}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+            <div
+              aria-hidden="true"
+              className="space-starfield-far pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-50"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">

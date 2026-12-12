@@ -77,27 +77,58 @@ export function PageAmbientBackground({ variant = 'public', className }) {
         ))}
       </div>
 
-      {/* Dual-Band Aurora Orbs */}
+      {/* Deep-Space Far & Near Twinkling Starfields (Slow-Motion) */}
       <div
-        className="animate-aurora absolute -left-32 -top-32 h-[440px] w-[440px] rounded-full blur-3xl"
-        style={{ backgroundColor: 'var(--aurora-1)', opacity: isDashboard ? 0.55 : 0.78 }}
+        className={cn(
+          'space-starfield-far absolute inset-0',
+          isDashboard ? 'opacity-20 dark:opacity-55' : 'opacity-30 dark:opacity-85'
+        )}
+      />
+      <div
+        className={cn(
+          'space-starfield-near absolute inset-0',
+          isDashboard ? 'opacity-20 dark:opacity-65' : 'opacity-35 dark:opacity-95'
+        )}
+      />
+
+      {/* Eldora UI 3D Perspective Slow-Motion Orbital Rings */}
+      <div
+        data-ui="eldora-orbital-universe"
+        className={cn(
+          'space-orbital-tilt pointer-events-none absolute left-1/2 top-[12%] h-[680px] w-[680px] -translate-x-1/2 sm:h-[860px] sm:w-[860px]',
+          isDashboard ? 'opacity-25 dark:opacity-45' : 'opacity-40 dark:opacity-75'
+        )}
+      >
+        <div className="space-orbit-spin-slow relative h-full w-full rounded-full border border-brand-indigo/25 shadow-[0_0_60px_rgba(99,102,241,0.12)]">
+          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-brand-cyan shadow-[0_0_16px_4px_rgba(34,211,238,0.85)]" />
+          <span className="absolute bottom-[14%] right-[8%] h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_12px_3px_rgba(167,139,250,0.85)]" />
+        </div>
+        <div className="space-orbit-spin-reverse absolute inset-[14%] rounded-full border border-dashed border-brand-cyan/25">
+          <span className="absolute -left-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-emerald-400 shadow-[0_0_14px_3px_rgba(52,211,153,0.8)]" />
+        </div>
+      </div>
+
+      {/* Dual-Band Slow-Motion Cosmic Nebulae */}
+      <div
+        className="space-nebula-slow absolute -left-32 -top-32 h-[480px] w-[480px] rounded-full blur-3xl"
+        style={{ backgroundColor: 'var(--aurora-1)', opacity: isDashboard ? 0.52 : 0.8 }}
       />
 
       <div
-        className="animate-aurora absolute -right-28 top-[12%] h-[380px] w-[380px] rounded-full blur-3xl"
+        className="space-nebula-slow absolute -right-28 top-[12%] h-[420px] w-[420px] rounded-full blur-3xl"
         style={{
           backgroundColor: 'var(--aurora-2)',
-          opacity: isDashboard ? 0.48 : 0.72,
-          animationDelay: '-5s',
+          opacity: isDashboard ? 0.45 : 0.72,
+          animationDelay: '-8s',
         }}
       />
 
       <div
-        className="animate-aurora absolute -bottom-32 left-[35%] h-[360px] w-[360px] rounded-full blur-3xl"
+        className="space-nebula-slow absolute -bottom-32 left-[35%] h-[400px] w-[400px] rounded-full blur-3xl"
         style={{
           backgroundColor: 'var(--aurora-3)',
-          opacity: isDashboard ? 0.42 : 0.65,
-          animationDelay: '-9s',
+          opacity: isDashboard ? 0.4 : 0.65,
+          animationDelay: '-14s',
         }}
       />
 

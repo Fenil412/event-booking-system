@@ -133,11 +133,38 @@ export function MarqueeStrip({ items = [], className, animated = false }) {
   );
 }
 
-/** CSS 3D perspective card wrapper (Aceternity / 3D CSS effect) */
+/** CSS 3D perspective card wrapper with slow-motion cursor tilt (21st.dev / 3D CSS) */
 export function Card3D({ children, className }) {
+  const cardRef = useRef(null);
+  const reduced = useReducedMotion();
+
+  const handleMove = (e) => {
+    if (reduced) return;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+    const y = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+    el.style.transform = `perspective(1100px) rotateX(${(-y * 5.5).toFixed(2)}deg) rotateY(${(x * 6.5).toFixed(2)}deg) translateY(-4px)`;
+  };
+
+  const handleLeave = () => {
+    const el = cardRef.current;
+    if (el) el.style.transform = '';
+  };
+
   return (
-    <div className={cn('perspective-card', className)}>
-      <div className="perspective-card-inner h-full">{children}</div>
+    <div
+      className={cn('perspective-card h-full', className)}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+    >
+      <div
+        ref={cardRef}
+        className="perspective-card-inner h-full transition-transform duration-500 ease-out will-change-transform"
+      >
+        {children}
+      </div>
     </div>
   );
 }

@@ -29,10 +29,15 @@ import { Card } from '@/components/ui/Card.jsx';
 import { Input, SelectInput } from '@/components/ui/Input.jsx';
 import {
   AnimateAccordionRow,
+  EightBitStarChip,
+  EldoraCosmicOrb,
+  FloatCosmicBanner,
   FlowbiteTimelineCard,
   GlassySurface,
+  JollyAccessibleChip,
   KiboLiveTicker,
   RetroPixelBadge,
+  TwentyFirstCosmicCard,
 } from '@/components/ui/LibraryShowcasePrimitives.jsx';
 import {
   EVENT_CATEGORIES,
@@ -210,10 +215,14 @@ export function ExploreByMoodSection() {
                 <Card
                   variant="interactive"
                   className={cn(
-                    'relative h-full overflow-hidden p-5 bg-gradient-to-br',
+                    'hover-cosmic-lift relative h-full overflow-hidden p-5 bg-gradient-to-br',
                     mood.gradient
                   )}
                 >
+                  <div
+                    aria-hidden="true"
+                    className="space-starfield-far pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-45"
+                  />
                   <div className="flex items-start gap-4">
                     <div
                       className={cn(
@@ -702,6 +711,126 @@ export function VisualGallerySection() {
             </ScrollReveal>
           ))}
         </div>
+      </ScrollReveal>
+    </section>
+  );
+}
+
+/** Eldora UI + 21st.dev + Float UI + Jolly UI + 8bitcn Slow-Motion Cosmic Stage */
+export function CosmicUniverseSection({ totalUpcoming = 0, totalSeats = 0 }) {
+  const { t } = useTranslation(['events', 'common']);
+  const [orbitFilter, setOrbitFilter] = useState('upcoming');
+
+  const orbitHighlights = {
+    upcoming: {
+      badge: 'LIVE ORBITAL INVENTORY',
+      title: 'Atomic Seat Reservations Across India',
+      desc: 'Browse upcoming live festivals, summits, and theatre passes backed by real PostgreSQL row-level locking.',
+      to: '/events?upcoming=true',
+    },
+    concerts: {
+      badge: 'AUDIO & STAGE CONSTELLATION',
+      title: 'Concerts, Festivals & Acoustic Nights',
+      desc: 'Slow-motion visual discovery across arenas and riverfront stages with instant INR ticket calculation.',
+      to: '/events?category=Music',
+    },
+    tech: {
+      badge: 'SYSTEMS & AI GALAXY',
+      title: 'Engineering Summits & Builder Labs',
+      desc: 'Reserve seats for distributed systems, AI infrastructure, and hands-on coding masterclasses.',
+      to: '/events?category=Technology',
+    },
+  };
+
+  const activeOrbit = orbitHighlights[orbitFilter] || orbitHighlights.upcoming;
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <ScrollReveal>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <EightBitStarChip>COSMIC EVENT STAGE</EightBitStarChip>
+            <h2 className="text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
+              {t('events:sections.cosmicTitle', { defaultValue: 'Interactive Universe Stage' })}
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Cosmic stage modes">
+            <JollyAccessibleChip
+              active={orbitFilter === 'upcoming'}
+              onClick={() => setOrbitFilter('upcoming')}
+            >
+              All Upcoming
+            </JollyAccessibleChip>
+            <JollyAccessibleChip
+              active={orbitFilter === 'concerts'}
+              onClick={() => setOrbitFilter('concerts')}
+            >
+              Music Nebula
+            </JollyAccessibleChip>
+            <JollyAccessibleChip
+              active={orbitFilter === 'tech'}
+              onClick={() => setOrbitFilter('tech')}
+            >
+              Tech Constellation
+            </JollyAccessibleChip>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <EldoraCosmicOrb
+              statValue={totalUpcoming > 0 ? `${totalUpcoming}+` : 'LIVE'}
+              statLabel="Active Events"
+              title="3D Orbital Event Engine"
+              subtitle={`${totalSeats.toLocaleString('en-IN')} verifiable seats synchronized in real time.`}
+              className="h-full"
+            />
+          </div>
+
+          <div className="lg:col-span-7">
+            <TwentyFirstCosmicCard to={activeOrbit.to}>
+              <div className="flex h-full flex-col justify-between">
+                <div>
+                  <EightBitStarChip className="mb-4">{activeOrbit.badge}</EightBitStarChip>
+                  <h3 className="text-2xl font-bold tracking-tight text-ink-primary transition-colors group-hover:text-brand-indigo">
+                    {activeOrbit.title}
+                  </h3>
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
+                    {activeOrbit.desc}
+                  </p>
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-surface-border/70 pt-5">
+                  <span className="text-xs font-medium text-ink-muted">
+                    Protected by HTTP-only JWT + PostgreSQL FOR UPDATE
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-indigo">
+                    <span>Launch Explorer</span>
+                    <Sparkles className="h-4 w-4 transition-transform duration-500 group-hover:rotate-12" aria-hidden="true" />
+                  </span>
+                </div>
+              </div>
+            </TwentyFirstCosmicCard>
+          </div>
+        </div>
+
+        <FloatCosmicBanner
+          className="mt-6"
+          badge="Quick Discovery"
+          title="Navigate Every Event Across India Without Friction"
+          description="Jump straight into filtered city hubs, check live seat ratios, and lock passes with zero overbooking."
+          primaryAction={
+            <Button size="sm" asChild>
+              <Link to="/events">{t('events:hero.ctaExplore')}</Link>
+            </Button>
+          }
+          secondaryAction={
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/search">{t('common:actions.search')}</Link>
+            </Button>
+          }
+        />
       </ScrollReveal>
     </section>
   );
