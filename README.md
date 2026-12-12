@@ -642,6 +642,26 @@ Base prefix: `http://localhost:<PORT>` (state-changing authenticated cookie requ
 | :---: | :---: |
 | ![Role Registration](./docs/screenshots/register-rbac.png) | ![Swagger UI](./docs/screenshots/swagger-api-docs.png) |
 
+| User Dashboard (`USER` Role Overview) | User My Bookings (`USER` Reservations) |
+| :---: | :---: |
+| ![User Dashboard](./docs/screenshots/user-dashboard.png) | ![User My Bookings](./docs/screenshots/user-bookings.png) |
+
+| Digital Ticket Pass (`Velora Pass` & Receipt) | Admin Overview (`ADMIN` Live Metrics & Charts) |
+| :---: | :---: |
+| ![Velora Digital Ticket Pass](./docs/screenshots/user-ticket-pass.png) | ![Admin Overview](./docs/screenshots/admin-overview.png) |
+
+| Admin Revenue Analytics (`India Map` & `3D Pillars`) | Admin Event Management (`Cloudinary` + `Seats`) |
+| :---: | :---: |
+| ![India Revenue Map & 3D Charts](./docs/screenshots/admin-revenue-charts.png) | ![Admin Event Management](./docs/screenshots/admin-events.png) |
+
+| Admin All Bookings (`Event Thumbnails` & `Statuses`) | Super Admin User & Role Governance (`SUPER_ADMIN`) |
+| :---: | :---: |
+| ![Admin All Bookings](./docs/screenshots/admin-bookings.png) | ![Super Admin User Management](./docs/screenshots/superadmin-users.png) |
+
+| Super Admin Audit Logs (`Immutable Security Trail`) | |
+| :---: | :---: |
+| ![Super Admin Audit Logs](./docs/screenshots/superadmin-audit-logs.png) | |
+
 </div>
 
 ---
