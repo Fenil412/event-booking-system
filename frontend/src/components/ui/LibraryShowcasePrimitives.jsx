@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/utils/cn.js';
 
 /** 8bitcn-inspired selective retro accent badge for milestones & tags */
@@ -87,6 +88,197 @@ export function GlassyCallout({ icon: Icon, title, description, action, classNam
         </div>
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
+    </div>
+  );
+}
+
+/** Glassy UI: crystalline frosted surface container calibrated for Dark & Light themes */
+export function GlassySurface({ children, className, accentTop = false, ...props }) {
+  return (
+    <div
+      data-ui="glassy-surface"
+      className={cn(
+        'glassy-surface-premium relative overflow-hidden rounded-2xl border border-surface-border/80',
+        className
+      )}
+      {...props}
+    >
+      {accentTop ? (
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-gradient-to-r from-brand-indigo via-brand-cyan to-brand-violet opacity-80"
+        />
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+/** Kibo UI: live status pulse pill with optional trailing shortcut/badge */
+export function KiboLiveTicker({ label, badge, tone = 'emerald', className }) {
+  const dotColors = {
+    emerald: 'bg-emerald-500',
+    indigo: 'bg-brand-indigo',
+    cyan: 'bg-brand-cyan',
+  };
+
+  return (
+    <span
+      data-ui="kibo-live-ticker"
+      className={cn(
+        'inline-flex items-center gap-2 rounded-full border border-surface-border bg-surface-card/85 px-3 py-1 text-xs font-medium text-ink-secondary shadow-sm backdrop-blur-md',
+        className
+      )}
+    >
+      <span className="relative flex h-2 w-2" aria-hidden="true">
+        <span
+          className={cn(
+            'absolute inline-flex h-full w-full animate-ping rounded-full opacity-70',
+            dotColors[tone] || dotColors.emerald
+          )}
+        />
+        <span
+          className={cn(
+            'relative inline-flex h-2 w-2 rounded-full',
+            dotColors[tone] || dotColors.emerald
+          )}
+        />
+      </span>
+      <span className="text-ink-primary">{label}</span>
+      {badge ? (
+        <span className="rounded-md border border-surface-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-ink-secondary">
+          {badge}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Hero UI + Motion Primitives: spring-animated interactive filter pill rail */
+export function HeroCategoryPills({
+  items = [],
+  value = '',
+  onChange,
+  layoutGroupId = 'hero-category-rail',
+  className,
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Quick category filter"
+      data-ui="heroui-category-pills"
+      className={cn(
+        'flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-surface-border bg-surface-card/80 p-1.5 backdrop-blur-md',
+        className
+      )}
+    >
+      {items.map((item) => {
+        const selected = value === item.value;
+        return (
+          <button
+            key={item.value || 'all'}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(item.value)}
+            className={cn(
+              'relative shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]',
+              selected ? 'text-white' : 'text-ink-secondary hover:text-ink-primary'
+            )}
+          >
+            {selected ? (
+              <motion.span
+                layoutId={layoutGroupId}
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="absolute inset-0 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet shadow-sm shadow-indigo-500/25"
+              />
+            ) : null}
+            <span className="relative z-10">{item.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Flowbite UI: connected step timeline card */
+export function FlowbiteTimelineCard({ num, icon: Icon, title, description, isLast = false }) {
+  return (
+    <div
+      data-ui="flowbite-timeline-card"
+      className="group relative flex h-full flex-col rounded-2xl border border-surface-border bg-surface-card/85 p-5 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-indigo/45 hover:shadow-lg"
+    >
+      <div className="mb-4 flex items-center gap-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-indigo to-brand-violet font-mono text-xs font-bold text-white shadow-sm shadow-indigo-500/25">
+          {num}
+        </span>
+        {!isLast ? (
+          <span
+            aria-hidden="true"
+            className="hidden h-px flex-1 bg-gradient-to-r from-brand-indigo/50 via-brand-cyan/35 to-transparent lg:block"
+          />
+        ) : (
+          <span className="flex-1" />
+        )}
+        {Icon ? (
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-surface-border bg-surface-secondary text-brand-indigo transition-transform duration-300 group-hover:scale-110">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </div>
+        ) : null}
+      </div>
+      <h3 className="text-sm font-semibold text-ink-primary transition-colors group-hover:text-brand-indigo">
+        {title}
+      </h3>
+      <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{description}</p>
+    </div>
+  );
+}
+
+/** Animate UI: spring-expanding FAQ/panel row with active glow accent */
+export function AnimateAccordionRow({ question, answer, isOpen, onToggle }) {
+  return (
+    <div
+      data-ui="animateui-accordion-row"
+      className={cn(
+        'overflow-hidden rounded-2xl border transition-all duration-300 backdrop-blur-md',
+        isOpen
+          ? 'border-brand-indigo/45 bg-surface-card shadow-md shadow-indigo-500/10'
+          : 'border-surface-border bg-surface-card/80 hover:border-brand-indigo/25'
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ink-primary transition-colors hover:bg-surface-muted/40"
+      >
+        <span>{question}</span>
+        <motion.span
+          animate={{ rotate: isOpen ? 180 : 0 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+          className={cn(
+            'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-surface-border bg-surface-secondary',
+            isOpen ? 'border-brand-indigo/40 text-brand-indigo' : 'text-ink-secondary'
+          )}
+        >
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
+        </motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {isOpen ? (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="border-t border-surface-border/80 px-5 py-4 text-xs leading-relaxed text-ink-secondary">
+              {answer}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

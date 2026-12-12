@@ -1,7 +1,5 @@
 import useEmblaCarousel from 'embla-carousel-react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -29,7 +27,13 @@ import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import { Input, SelectInput } from '@/components/ui/Input.jsx';
-import { RetroPixelBadge } from '@/components/ui/LibraryShowcasePrimitives.jsx';
+import {
+  AnimateAccordionRow,
+  FlowbiteTimelineCard,
+  GlassySurface,
+  KiboLiveTicker,
+  RetroPixelBadge,
+} from '@/components/ui/LibraryShowcasePrimitives.jsx';
 import {
   EVENT_CATEGORIES,
   EXPERIENCE_GALLERY,
@@ -333,16 +337,23 @@ export function ExperienceDiscoverySection() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <Card className="relative overflow-hidden border-brand-indigo/25 bg-gradient-to-br from-brand-indigo/5 via-surface-card to-brand-cyan/5 p-6 sm:p-8">
-        <div className="mb-6 max-w-2xl">
-          <h2 className="text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
-            {t('sections.discoverTitle', { defaultValue: 'Find Your Next Experience' })}
-          </h2>
-          <p className="mt-1 text-sm text-ink-secondary">
-            {t('sections.discoverSubtitle', {
-              defaultValue: 'Filter instantly by category, city or venue, and budget.',
-            })}
-          </p>
+      <GlassySurface accentTop className="p-6 sm:p-8">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 className="text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
+              {t('sections.discoverTitle', { defaultValue: 'Find Your Next Experience' })}
+            </h2>
+            <p className="mt-1 text-sm text-ink-secondary">
+              {t('sections.discoverSubtitle', {
+                defaultValue: 'Filter instantly by category, city or venue, and budget.',
+              })}
+            </p>
+          </div>
+          <KiboLiveTicker
+            tone="cyan"
+            label={t('discover.liveSync', { defaultValue: 'Real-Time Inventory' })}
+            badge="LIVE"
+          />
         </div>
 
         <form onSubmit={handleDiscover} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -392,7 +403,7 @@ export function ExperienceDiscoverySection() {
             <span>{t('discover.ctaButton', { defaultValue: 'Discover Events' })}</span>
           </Button>
         </form>
-      </Card>
+      </GlassySurface>
     </section>
   );
 }
@@ -401,7 +412,7 @@ export function EventJourneySection() {
   const { t } = useTranslation('events');
 
   return (
-    <div className="mt-16 rounded-3xl border border-surface-border bg-surface-card p-6 sm:p-10">
+    <GlassySurface accentTop className="mt-16 rounded-3xl p-6 sm:p-10">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-ink-primary sm:text-2xl">
           {t('sections.howTitle', { defaultValue: 'Your Event Journey' })}
@@ -412,29 +423,19 @@ export function EventJourneySection() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {JOURNEY_STEPS.map((step, idx) => {
-          const Icon = step.icon;
-          return (
-            <ScrollReveal key={step.num} delay={idx * 0.06} className="h-full">
-              <div className="relative h-full rounded-2xl border border-surface-border bg-surface-secondary p-5 transition-colors hover:border-brand-indigo/40">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-brand-indigo">{step.num}</span>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                </div>
-                <h3 className="text-sm font-semibold text-ink-primary">
-                  {t(step.titleKey, { defaultValue: step.titleDefault })}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-                  {t(step.descKey, { defaultValue: step.descDefault })}
-                </p>
-              </div>
-            </ScrollReveal>
-          );
-        })}
+        {JOURNEY_STEPS.map((step, idx) => (
+          <ScrollReveal key={step.num} delay={idx * 0.06} className="h-full">
+            <FlowbiteTimelineCard
+              num={step.num}
+              icon={step.icon}
+              title={t(step.titleKey, { defaultValue: step.titleDefault })}
+              description={t(step.descKey, { defaultValue: step.descDefault })}
+              isLast={idx === JOURNEY_STEPS.length - 1}
+            />
+          </ScrollReveal>
+        ))}
       </div>
-    </div>
+    </GlassySurface>
   );
 }
 
@@ -620,38 +621,13 @@ export function FaqAccordionSection() {
         {FAQS.map((item, idx) => {
           const open = openIndex === idx;
           return (
-            <Card key={item.qKey} className="overflow-hidden">
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => setOpenIndex(open ? -1 : idx)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ink-primary transition-colors hover:bg-surface-muted/50"
-              >
-                <span>{t(item.qKey, { defaultValue: item.qDefault })}</span>
-                <ChevronDown
-                  className={cn(
-                    'h-4 w-4 shrink-0 text-ink-secondary transition-transform duration-200',
-                    open && 'rotate-180 text-brand-indigo'
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
-              <AnimatePresence initial={false}>
-                {open ? (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="border-t border-surface-border px-5 py-3.5 text-xs leading-relaxed text-ink-secondary">
-                      {t(item.aKey, { defaultValue: item.aDefault })}
-                    </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </Card>
+            <AnimateAccordionRow
+              key={item.qKey}
+              question={t(item.qKey, { defaultValue: item.qDefault })}
+              answer={t(item.aKey, { defaultValue: item.aDefault })}
+              isOpen={open}
+              onToggle={() => setOpenIndex(open ? -1 : idx)}
+            />
           );
         })}
       </div>

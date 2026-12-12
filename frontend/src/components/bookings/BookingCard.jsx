@@ -1,9 +1,10 @@
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { SpotlightCardShell } from '@/components/animations/MagicEffects.jsx';
 import BookingStatusBadge from '@/components/bookings/BookingStatusBadge.jsx';
 import Button from '@/components/ui/Button.jsx';
-import { Card } from '@/components/ui/Card.jsx';
+import { GlassySurface } from '@/components/ui/LibraryShowcasePrimitives.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { FALLBACK_EVENT_IMAGE, getCategoryImage } from '@/utils/constants.js';
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/formatters.js';
@@ -19,7 +20,8 @@ export function BookingCard({ booking, onCancelRequest }) {
   const eventImage = booking.event?.imageUrl || getCategoryImage(booking.event?.category);
 
   return (
-    <Card className="p-5 transition-colors hover:border-brand-indigo/35">
+    <SpotlightCardShell enablePlume={false} className="rounded-2xl">
+      <GlassySurface accentTop className="relative z-10 p-5 transition-colors hover:border-brand-indigo/35">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <img
@@ -85,7 +87,8 @@ export function BookingCard({ booking, onCancelRequest }) {
           ) : null}
         </div>
       </div>
-    </Card>
+      </GlassySurface>
+    </SpotlightCardShell>
   );
 }
 

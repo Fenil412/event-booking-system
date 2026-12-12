@@ -111,9 +111,18 @@ export function Navbar() {
           <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
             <span>{label}</span>
             {badgeCount > 0 ? (
-              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-indigo px-1 text-[10px] font-bold text-white shadow-sm">
-                {badgeCount}
-              </span>
+              <motion.span
+                initial={{ scale: 0.7, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+                className="relative inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-indigo px-1 text-[10px] font-bold text-white shadow-sm"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 animate-ping rounded-full bg-brand-indigo/60"
+                />
+                <span className="relative z-10">{badgeCount}</span>
+              </motion.span>
             ) : null}
           </span>
           {isActive ? (

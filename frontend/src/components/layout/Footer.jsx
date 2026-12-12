@@ -1,14 +1,18 @@
-import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import BrandLogo from '@/assets/icons/BrandLogo.jsx';
+import { KiboLiveTicker } from '@/components/ui/LibraryShowcasePrimitives.jsx';
 
 export function Footer() {
   const { t } = useTranslation('common');
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-surface-border bg-surface-secondary">
+    <footer className="relative z-10 border-t border-surface-border/80 bg-surface-secondary/75 backdrop-blur-xl">
+      <div
+        aria-hidden="true"
+        className="h-px w-full bg-gradient-to-r from-transparent via-brand-indigo/45 to-transparent"
+      />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
@@ -17,9 +21,8 @@ export function Footer() {
               <span>{t('brand')}</span>
             </Link>
             <p className="mt-3 max-w-sm text-sm text-ink-secondary">{t('footer.tagline')}</p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-surface-border bg-surface-card px-3 py-1.5 text-xs text-ink-secondary">
-              <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-              <span>{t('footer.securityNote')}</span>
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <KiboLiveTicker tone="emerald" label={t('footer.securityNote')} badge="TLS" />
             </div>
           </div>
 

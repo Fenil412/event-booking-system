@@ -124,15 +124,41 @@ export function Pagination({ page, totalPages, onPageChange }) {
 
 export function StatCard({ title, value, subtitle, icon: Icon, accent = 'indigo' }) {
   const accents = {
-    indigo: 'bg-brand-indigo/10 text-brand-indigo',
-    emerald: 'bg-emerald-500/10 text-emerald-500',
-    amber: 'bg-amber-500/10 text-amber-500',
-    rose: 'bg-rose-500/10 text-rose-500',
-    cyan: 'bg-cyan-500/10 text-cyan-500',
+    indigo: {
+      iconBox: 'bg-brand-indigo/12 text-brand-indigo border-brand-indigo/25',
+      stripe: 'from-brand-indigo via-brand-violet to-brand-cyan',
+    },
+    emerald: {
+      iconBox: 'bg-emerald-500/12 text-emerald-500 border-emerald-500/25',
+      stripe: 'from-emerald-500 via-teal-400 to-cyan-400',
+    },
+    amber: {
+      iconBox: 'bg-amber-500/12 text-amber-500 border-amber-500/25',
+      stripe: 'from-amber-500 via-orange-400 to-rose-400',
+    },
+    rose: {
+      iconBox: 'bg-rose-500/12 text-rose-500 border-rose-500/25',
+      stripe: 'from-rose-500 via-pink-500 to-violet-500',
+    },
+    cyan: {
+      iconBox: 'bg-cyan-500/12 text-cyan-500 border-cyan-500/25',
+      stripe: 'from-cyan-500 via-blue-500 to-indigo-500',
+    },
   };
+  const palette = accents[accent] || accents.indigo;
 
   return (
-    <Card className="p-5">
+    <Card
+      data-ui="reui-kpi-card"
+      className="glassy-surface-premium group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-indigo/35"
+    >
+      <div
+        aria-hidden="true"
+        className={cn(
+          'absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r opacity-75 transition-opacity group-hover:opacity-100',
+          palette.stripe
+        )}
+      />
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-ink-secondary">
@@ -142,7 +168,12 @@ export function StatCard({ title, value, subtitle, icon: Icon, accent = 'indigo'
           {subtitle ? <p className="mt-1 text-xs text-ink-muted">{subtitle}</p> : null}
         </div>
         {Icon ? (
-          <div className={cn('rounded-xl p-2.5', accents[accent] || accents.indigo)}>
+          <div
+            className={cn(
+              'rounded-xl border p-2.5 transition-transform duration-300 group-hover:scale-110',
+              palette.iconBox
+            )}
+          >
             <Icon className="h-5 w-5" aria-hidden="true" />
           </div>
         ) : null}

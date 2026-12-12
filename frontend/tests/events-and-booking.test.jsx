@@ -12,7 +12,9 @@ import { AuthProvider } from '@/context/AuthContext.jsx';
 import { ThemeProvider } from '@/context/ThemeContext.jsx';
 import i18n from '@/i18n.js';
 import DigitalTicketPass from '@/components/bookings/DigitalTicketPass.jsx';
-import { EmptyState, ErrorState } from '@/components/common/EmptyState.jsx';
+import PageAmbientBackground from '@/components/animations/PageAmbientBackground.jsx';
+import { EmptyState, ErrorState, StatCard } from '@/components/common/EmptyState.jsx';
+import EventCard from '@/components/events/EventCard.jsx';
 import { TableSkeleton } from '@/components/ui/Skeleton.jsx';
 import EventDetailsPage from '@/pages/public/EventDetailsPage.jsx';
 import ExploreEventsPage from '@/pages/public/ExploreEventsPage.jsx';
@@ -316,5 +318,57 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
     expect(screen.getByText('No matches found')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /try again/i }));
     expect(retrySpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders React Bits prismatic spotlight, Magic UI border beam, and Watermelon UI glass pills on EventCard', () => {
+    authApi.me.mockRejectedValueOnce(new Error('Guest'));
+    const { container } = renderApp(<EventCard event={sampleEvent} />);
+
+    expect(container.querySelector('[data-ui="reactbits-spotlight-shell"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="reactbits-prismatic-aura"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="magicui-border-beam"]')).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-ui="watermelon-glass-pill"]').length).toBeGreaterThan(1);
+    expect(screen.getByRole('img', { name: 'India AI Developers Summit' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /book tickets/i })).toHaveAttribute(
+      'href',
+      '/events/evt-1'
+    );
+  });
+
+  it('renders site-wide Aceternity cosmic meteors backdrop, ReUI KPI card, HeroUI category pills, Flowbite timeline, AnimateUI accordion, and Glassy surfaces', async () => {
+    const user = userEvent.setup();
+    authApi.me.mockRejectedValueOnce(new Error('Guest'));
+    eventApi.list.mockResolvedValue({
+      events: [sampleEvent],
+      pagination: { page: 1, limit: 9, total: 1, totalPages: 1 },
+    });
+    eventApi.search.mockResolvedValue({
+      events: [sampleEvent],
+      pagination: { page: 1, limit: 9, total: 1, totalPages: 1 },
+    });
+
+    const { container } = renderApp(
+      <>
+        <PageAmbientBackground variant="public" />
+        <StatCard title="Active Passes" value="12" subtitle="Verified" />
+        <HomePage />
+        <ExploreEventsPage />
+      </>
+    );
+
+    expect(container.querySelector('[data-ui="aceternity-global-backdrop"]')).toBeInTheDocument();
+    expect(container.querySelectorAll('.aceternity-meteor').length).toBeGreaterThan(0);
+    expect(container.querySelector('[data-ui="reui-kpi-card"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="glassy-surface"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="kibo-live-ticker"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="flowbite-timeline-card"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="animateui-accordion-row"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="heroui-category-pills"]')).toBeInTheDocument();
+
+    const techTab = screen.getByRole('tab', { name: 'Technology' });
+    await user.click(techTab);
+    await waitFor(() => {
+      expect(techTab).toHaveAttribute('aria-selected', 'true');
+    });
   });
 });

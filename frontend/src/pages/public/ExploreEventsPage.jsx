@@ -9,9 +9,15 @@ import EventCard from '@/components/events/EventCard.jsx';
 import EventFilters from '@/components/events/EventFilters.jsx';
 import EventSkeletonGrid from '@/components/events/EventSkeleton.jsx';
 import Button from '@/components/ui/Button.jsx';
+import {
+  GlassySurface,
+  HeroCategoryPills,
+  KiboLiveTicker,
+} from '@/components/ui/LibraryShowcasePrimitives.jsx';
 import { useDebounce } from '@/hooks/useDebounce.js';
 import { useEventsList, useEventsSearch } from '@/hooks/useEvents.js';
 import useUiStore from '@/store/uiStore.js';
+import { EVENT_CATEGORIES } from '@/utils/constants.js';
 
 export function ExploreEventsPage({ isSearchPage = false }) {
   const { t } = useTranslation(['events', 'common']);
@@ -112,10 +118,35 @@ export function ExploreEventsPage({ isSearchPage = false }) {
       </Helmet>
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-ink-primary">{pageTitle}</h1>
-          <p className="mt-2 text-sm text-ink-secondary">{t('events:explore.subtitle')}</p>
-        </div>
+        <GlassySurface accentTop className="mb-6 p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-ink-primary">{pageTitle}</h1>
+              <p className="mt-1.5 text-sm text-ink-secondary">{t('events:explore.subtitle')}</p>
+            </div>
+            <KiboLiveTicker
+              tone="indigo"
+              label={t('events:sections.featuredBadge', { defaultValue: 'Live Discovery' })}
+              badge={pagination?.total ? `${pagination.total} Events` : 'ACID'}
+            />
+          </div>
+
+          <div className="mt-5">
+            <HeroCategoryPills
+              value={filters.category}
+              onChange={(nextCategory) =>
+                updateFilters({ ...filters, category: nextCategory, page: 1 })
+              }
+              items={[
+                { value: '', label: t('events:explore.filters.allCategories') },
+                ...EVENT_CATEGORIES.map((cat) => ({
+                  value: cat,
+                  label: t(`events:categories.${cat}`, { defaultValue: cat }),
+                })),
+              ]}
+            />
+          </div>
+        </GlassySurface>
 
         <EventFilters
           filters={filters}

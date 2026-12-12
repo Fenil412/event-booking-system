@@ -316,7 +316,7 @@ export default function HomePage() {
             },
           ].map((item, idx) => (
             <ScrollReveal key={item.title} delay={idx * 0.07} className="h-full">
-              <Card variant="interactive" className="h-full p-6">
+              <Card variant="interactive" className="glassy-surface-premium h-full p-6">
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-indigo/10 text-brand-indigo">
                   <item.icon className="h-5 w-5" aria-hidden="true" />
                 </div>
@@ -334,9 +334,13 @@ export default function HomePage() {
       <FaqAccordionSection />
 
       {/* Platform Highlights & Final CTA */}
-      <section className="border-t border-surface-border bg-gradient-to-b from-surface-secondary to-surface-bg py-16">
+      <section className="border-t border-surface-border/70 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 rounded-3xl border border-surface-border bg-surface-card p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
+          <div className="glassy-surface-premium relative grid grid-cols-1 gap-6 overflow-hidden rounded-3xl border border-surface-border/80 p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-brand-indigo via-brand-cyan to-brand-violet opacity-85"
+            />
             <div className="lg:col-span-7">
               <h2 className="text-2xl font-bold text-ink-primary sm:text-3xl">
                 {t('events:sections.ctaTitle')}
