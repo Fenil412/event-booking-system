@@ -173,6 +173,10 @@ describe('Theme & Localization System', () => {
       );
 
       expect(screen.getByTestId('custom-cursor-layer')).toBeInTheDocument();
+      expect(screen.getByTestId('custom-cursor-layer')).toHaveAttribute(
+        'data-cursor-shape',
+        'cosmic-reticle'
+      );
       const cta = screen.getByRole('button', { name: /explore cta/i });
       fireEvent.mouseMove(cta, { clientX: 120, clientY: 160 });
       expect(screen.getByTestId('custom-cursor-pill')).toBeInTheDocument();

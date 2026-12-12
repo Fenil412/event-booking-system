@@ -125,7 +125,7 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
           variant="interactive"
           data-cursor="card"
           data-cursor-label="View"
-          className="hover-cosmic-lift relative z-10 flex h-full flex-col overflow-hidden bg-surface-card/90 backdrop-blur-sm"
+          className="card-3d-layered hover-cosmic-lift relative z-10 flex h-full flex-col overflow-hidden bg-surface-card/90 backdrop-blur-sm"
         >
           {/* Top Iridescent Violet -> Blue -> Emerald Accent Hairline */}
           <div
@@ -146,11 +146,11 @@ function EventCardBase({ event, layout = 'grid', priority = false }) {
               className="space-starfield-far pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-50"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+            <div className="card-3d-pop absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
               <WatermelonGlassPill tone="indigo">{categoryLabel}</WatermelonGlassPill>
               {statusPill}
             </div>
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+            <div className="card-3d-pop absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
               <WatermelonGlassPill tone="neutral" className="text-xs">
                 {formatCurrency(event.ticketPrice, language)}
               </WatermelonGlassPill>

@@ -77,19 +77,77 @@ export function PageAmbientBackground({ variant = 'public', className }) {
         ))}
       </div>
 
-      {/* Deep-Space Far & Near Twinkling Starfields (Slow-Motion) */}
+      {/* Deep-Space Far & Near Twinkling Starfields (Horizontal + Vertical Slow Drift) */}
       <div
+        data-ui="universe-drift-axes"
         className={cn(
-          'space-starfield-far absolute inset-0',
-          isDashboard ? 'opacity-20 dark:opacity-55' : 'opacity-30 dark:opacity-85'
+          'space-starfield-far universe-drift-x absolute -inset-12',
+          isDashboard ? 'opacity-20 dark:opacity-50' : 'opacity-30 dark:opacity-80'
         )}
       />
       <div
         className={cn(
-          'space-starfield-near absolute inset-0',
-          isDashboard ? 'opacity-20 dark:opacity-65' : 'opacity-35 dark:opacity-95'
+          'space-starfield-near universe-drift-y absolute -inset-12',
+          isDashboard ? 'opacity-20 dark:opacity-60' : 'opacity-35 dark:opacity-90'
         )}
       />
+
+      {/* 3D Z-Axis Inside->Outside Screen Star Warp Tunnel (3 Staggered Depth Planes) */}
+      <div
+        aria-hidden="true"
+        data-ui="universe-3d-warp-tunnel"
+        className={cn(
+          'pointer-events-none absolute inset-0 overflow-hidden',
+          isDashboard ? 'opacity-25 dark:opacity-55' : 'opacity-35 dark:opacity-90'
+        )}
+      >
+        <div className="space-starfield-near universe-warp-plane universe-warp-1" />
+        <div className="space-starfield-far universe-warp-plane universe-warp-2" />
+        <div className="space-starfield-near universe-warp-plane universe-warp-3" />
+      </div>
+
+      {/* React Bits Constellation Lines + Galactic Cross-Axis Rays */}
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="none"
+        data-ui="reactbits-constellation-grid"
+        className={cn(
+          'pointer-events-none absolute inset-0 h-full w-full',
+          isDashboard ? 'opacity-15 dark:opacity-25' : 'opacity-25 dark:opacity-45'
+        )}
+      >
+        <defs>
+          <linearGradient id="constellation-axis-x" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stopColor="transparent" />
+            <stop offset="35%" stopColor="#6366F1" stopOpacity="0.4" />
+            <stop offset="65%" stopColor="#22D3EE" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="transparent" />
+          </linearGradient>
+          <linearGradient id="constellation-axis-y" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="transparent" />
+            <stop offset="45%" stopColor="#7C3AED" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="transparent" />
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="260" x2="1440" y2="260" stroke="url(#constellation-axis-x)" strokeWidth="1" strokeDasharray="6 10" />
+        <line x1="0" y1="640" x2="1440" y2="640" stroke="url(#constellation-axis-x)" strokeWidth="1" strokeDasharray="4 14" />
+        <line x1="380" y1="0" x2="380" y2="900" stroke="url(#constellation-axis-y)" strokeWidth="1" strokeDasharray="6 12" />
+        <line x1="1060" y1="0" x2="1060" y2="900" stroke="url(#constellation-axis-y)" strokeWidth="1" strokeDasharray="6 12" />
+        <polyline
+          points="160,180 380,260 640,140 980,260 1240,170"
+          fill="none"
+          stroke="#818CF8"
+          strokeOpacity="0.32"
+          strokeWidth="1"
+        />
+        <polyline
+          points="220,720 460,640 760,760 1060,640 1310,730"
+          fill="none"
+          stroke="#22D3EE"
+          strokeOpacity="0.28"
+          strokeWidth="1"
+        />
+      </svg>
 
       {/* Eldora UI 3D Perspective Slow-Motion Orbital Rings */}
       <div

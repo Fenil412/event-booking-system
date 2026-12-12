@@ -460,3 +460,92 @@ export function EightBitStarChip({ children, className }) {
     </span>
   );
 }
+
+/** Lightswind: flowing slow-motion conic halo card with 3D pop layer */
+export function LightswindOrbitalCard({ children, className }) {
+  return (
+    <div
+      data-ui="lightswind-orbital-card"
+      className={cn('card-3d-layered group relative overflow-hidden rounded-3xl p-[1.5px]', className)}
+    >
+      <div
+        aria-hidden="true"
+        className="lightswind-conic-glow pointer-events-none absolute left-1/2 top-1/2 h-[220%] w-[220%] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
+        style={{
+          background:
+            'conic-gradient(from 0deg, transparent 0deg, #6366f1 80deg, #22d3ee 155deg, #10b981 225deg, transparent 310deg)',
+        }}
+      />
+      <div className="glassy-surface-premium relative z-10 h-full rounded-[calc(1.5rem-1.5px)] p-6">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Flyon UI: sleek responsive cosmic telemetry deck */
+export function FlyonGradientStatDeck({ items = [], className }) {
+  return (
+    <div
+      data-ui="flyonui-stat-deck"
+      className={cn(
+        'grid grid-cols-1 gap-3 sm:grid-cols-3',
+        className
+      )}
+    >
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="hover-cosmic-lift relative overflow-hidden rounded-2xl border border-surface-border/80 bg-surface-card/85 px-4 py-3 backdrop-blur-md"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-brand-indigo via-brand-cyan to-emerald-400 opacity-75"
+          />
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
+            {item.label}
+          </p>
+          <p className="mt-1 text-lg font-extrabold tracking-tight text-ink-primary">
+            {item.value}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** DaisyUI: clean cosmic status pill powered by DaisyUI badge utilities */
+export function DaisyCosmicBadge({ children, className }) {
+  return (
+    <span
+      data-ui="daisyui-cosmic-badge"
+      className={cn(
+        'badge badge-sm h-auto gap-1.5 rounded-full border border-brand-indigo/35 bg-brand-indigo/12 px-2.5 py-1 text-[11px] font-semibold text-brand-indigo dark:text-indigo-200',
+        className
+      )}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-brand-cyan" aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
+
+/** Coss UI: clean minimalist keyboard-shortcut quick command trigger bar */
+export function CossCommandDock({ label = 'Quick Jump', shortcut = 'Ctrl+K', onClick, className }) {
+  return (
+    <button
+      type="button"
+      data-ui="cossui-command-dock"
+      onClick={onClick}
+      className={cn(
+        'inline-flex items-center gap-2 rounded-xl border border-surface-border bg-surface-card/90 px-3 py-1.5 text-xs font-medium text-ink-secondary shadow-sm backdrop-blur-md transition-all duration-300 hover:border-brand-indigo/50 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-focus)]',
+        className
+      )}
+    >
+      <span>{label}</span>
+      <kbd className="rounded border border-surface-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink-primary">
+        {shortcut}
+      </kbd>
+    </button>
+  );
+}

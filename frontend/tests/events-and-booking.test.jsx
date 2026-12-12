@@ -371,11 +371,18 @@ describe('Event Discovery, Booking & Cancellation Flows', () => {
       expect(techTab).toHaveAttribute('aria-selected', 'true');
     });
 
-    // Space/Universe background & Eldora, Float, Meraki, Jolly, 8bitcn, 21st.dev components
+    // Space/Universe 3D warp background & Lightswind, Flyon, DaisyUI, Coss UI, React Bits components
+    expect(container.querySelector('[data-ui="universe-3d-warp-tunnel"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="universe-drift-axes"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="reactbits-constellation-grid"]')).toBeInTheDocument();
     expect(container.querySelector('[data-ui="eldora-orbital-universe"]')).toBeInTheDocument();
     expect(container.querySelector('.space-starfield-near')).toBeInTheDocument();
     expect(container.querySelector('[data-ui="eldora-cosmic-orb"]')).toBeInTheDocument();
     expect(container.querySelector('[data-ui="21st-cosmic-bento"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="lightswind-orbital-card"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="flyonui-stat-deck"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="daisyui-cosmic-badge"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-ui="cossui-command-dock"]')).toBeInTheDocument();
     expect(container.querySelector('[data-ui="floatui-cosmic-banner"]')).toBeInTheDocument();
     expect(container.querySelector('[data-ui="merakiui-feature-card"]')).toBeInTheDocument();
     expect(container.querySelector('[data-ui="8bitcn-star-chip"]')).toBeInTheDocument();

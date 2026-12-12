@@ -29,16 +29,21 @@ import { Card } from '@/components/ui/Card.jsx';
 import { Input, SelectInput } from '@/components/ui/Input.jsx';
 import {
   AnimateAccordionRow,
+  CossCommandDock,
+  DaisyCosmicBadge,
   EightBitStarChip,
   EldoraCosmicOrb,
   FloatCosmicBanner,
   FlowbiteTimelineCard,
+  FlyonGradientStatDeck,
   GlassySurface,
   JollyAccessibleChip,
   KiboLiveTicker,
+  LightswindOrbitalCard,
   RetroPixelBadge,
   TwentyFirstCosmicCard,
 } from '@/components/ui/LibraryShowcasePrimitives.jsx';
+import useUiStore from '@/store/uiStore.js';
 import {
   EVENT_CATEGORIES,
   EXPERIENCE_GALLERY,
@@ -716,10 +721,11 @@ export function VisualGallerySection() {
   );
 }
 
-/** Eldora UI + 21st.dev + Float UI + Jolly UI + 8bitcn Slow-Motion Cosmic Stage */
+/** Eldora UI + 21st.dev + Lightswind + Flyon UI + DaisyUI + Coss UI + Float UI + Jolly UI + 8bitcn 3D Cosmic Stage */
 export function CosmicUniverseSection({ totalUpcoming = 0, totalSeats = 0 }) {
   const { t } = useTranslation(['events', 'common']);
   const [orbitFilter, setOrbitFilter] = useState('upcoming');
+  const setCommandMenuOpen = useUiStore((s) => s.setCommandMenuOpen);
 
   const orbitHighlights = {
     upcoming: {
@@ -789,29 +795,43 @@ export function CosmicUniverseSection({ totalUpcoming = 0, totalSeats = 0 }) {
           </div>
 
           <div className="lg:col-span-7">
-            <TwentyFirstCosmicCard to={activeOrbit.to}>
-              <div className="flex h-full flex-col justify-between">
-                <div>
-                  <EightBitStarChip className="mb-4">{activeOrbit.badge}</EightBitStarChip>
-                  <h3 className="text-2xl font-bold tracking-tight text-ink-primary transition-colors group-hover:text-brand-indigo">
-                    {activeOrbit.title}
-                  </h3>
-                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
-                    {activeOrbit.desc}
-                  </p>
-                </div>
+            <LightswindOrbitalCard className="h-full">
+              <TwentyFirstCosmicCard to={activeOrbit.to} className="border-0 bg-transparent p-0 shadow-none">
+                <div className="flex h-full flex-col justify-between">
+                  <div>
+                    <div className="mb-4 flex flex-wrap items-center gap-2">
+                      <EightBitStarChip>{activeOrbit.badge}</EightBitStarChip>
+                      <DaisyCosmicBadge>3D Z-Warp Engine</DaisyCosmicBadge>
+                    </div>
+                    <h3 className="card-3d-pop text-2xl font-bold tracking-tight text-ink-primary transition-colors group-hover:text-brand-indigo">
+                      {activeOrbit.title}
+                    </h3>
+                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
+                      {activeOrbit.desc}
+                    </p>
 
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-surface-border/70 pt-5">
-                  <span className="text-xs font-medium text-ink-muted">
-                    Protected by HTTP-only JWT + PostgreSQL FOR UPDATE
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-indigo">
-                    <span>Launch Explorer</span>
-                    <Sparkles className="h-4 w-4 transition-transform duration-500 group-hover:rotate-12" aria-hidden="true" />
-                  </span>
+                    <FlyonGradientStatDeck
+                      className="mt-6"
+                      items={[
+                        { label: 'Upcoming Live', value: `${totalUpcoming || 0} Events` },
+                        { label: 'Inventory', value: `${totalSeats.toLocaleString('en-IN')} Seats` },
+                        { label: 'Lock Mode', value: 'ACID Row Lock' },
+                      ]}
+                    />
+                  </div>
+
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-surface-border/70 pt-5">
+                    <span className="text-xs font-medium text-ink-muted">
+                      Protected by HTTP-only JWT + PostgreSQL FOR UPDATE
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-indigo">
+                      <span>Launch Explorer</span>
+                      <Sparkles className="h-4 w-4 transition-transform duration-500 group-hover:rotate-12" aria-hidden="true" />
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </TwentyFirstCosmicCard>
+              </TwentyFirstCosmicCard>
+            </LightswindOrbitalCard>
           </div>
         </div>
 
@@ -826,9 +846,11 @@ export function CosmicUniverseSection({ totalUpcoming = 0, totalSeats = 0 }) {
             </Button>
           }
           secondaryAction={
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/search">{t('common:actions.search')}</Link>
-            </Button>
+            <CossCommandDock
+              label="Command Palette"
+              shortcut="Ctrl+K"
+              onClick={() => setCommandMenuOpen(true)}
+            />
           }
         />
       </ScrollReveal>

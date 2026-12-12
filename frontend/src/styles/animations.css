@@ -387,6 +387,104 @@ html.theme-transitioning *::after {
     0 0 28px -10px rgba(34, 211, 238, 0.25);
 }
 
+/* True 3D Z-Axis Inside->Outside Warp + Horizontal/Vertical Universe Streams */
+@keyframes warpZOut {
+  0% {
+    transform: perspective(750px) translate3d(0, 0, -520px) scale(0.38);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: perspective(750px) translate3d(0, 0, 260px) scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes universeDriftX {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(4%, 0, 0);
+  }
+}
+
+@keyframes universeDriftY {
+  0%,
+  100% {
+    transform: translate3d(0, -4%, 0);
+  }
+  50% {
+    transform: translate3d(0, 4%, 0);
+  }
+}
+
+.universe-warp-plane {
+  position: absolute;
+  inset: -15%;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.universe-warp-1 {
+  animation: warpZOut 18s linear infinite;
+}
+
+.universe-warp-2 {
+  animation: warpZOut 24s linear infinite;
+  animation-delay: -8s;
+}
+
+.universe-warp-3 {
+  animation: warpZOut 30s linear infinite;
+  animation-delay: -17s;
+}
+
+.universe-drift-x {
+  animation: universeDriftX 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.universe-drift-y {
+  animation: universeDriftY 32s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* 3D CSS Layered Pop Inside Interactive Cards */
+.card-3d-layered {
+  transform-style: preserve-3d;
+}
+
+.card-3d-pop {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateZ(0);
+}
+
+.group:hover .card-3d-pop {
+  transform: translateZ(20px);
+}
+
+/* Lightswind Flowing Orbital Conic Sheen */
+@keyframes lightswindBorderFlow {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.lightswind-conic-glow {
+  animation: lightswindBorderFlow 11s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
