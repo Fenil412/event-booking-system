@@ -104,6 +104,6 @@ Lazy-loaded on `/admin` and `/admin/revenue` using real `GET /api/admin/dashboar
 
 ## Verification & Bundle Audit Summary
 
-- **Automated Frontend Tests (`npm test`):** **4 test files, 21/21 tests passing** (`theme-and-i18n` including full EN/HI/GU key parity & `(any-pointer: fine)` cursor detection, `auth-and-routes`, `events-and-booking`, `admin-and-mobile`).
-- **Automated Backend Tests (`npm test -- --runInBand`):** **17 test suites, 83/83 tests passing** across unit, integration, concurrency, RBAC, security, and Swagger suites.
+- **Automated Frontend Tests (`npm test`):** **4 test files, 23/23 tests passing** (`theme-and-i18n`, `auth-and-routes`, `events-and-booking` including React Bits/Magic UI/Watermelon/Aceternity/HeroUI/Kibo/Flowbite/AnimateUI/Glassy/ReUI assertions, `admin-and-mobile`).
+- **Automated Backend Tests (`npm test -- --runInBand`):** **17 test suites, 84/84 tests passing** across unit, integration, concurrency, RBAC, security, and Swagger suites.
 - **Production Build (`npm run build`):** Route-level `React.lazy` + `Suspense` splitting (`AnimatePresence mode="wait"` route transitions) with vendor chunking (`react-vendor`, `query-vendor`, `motion-vendor`, `charts-vendor`, `spline-vendor`, `fx-vendor`, `i18n-vendor`, `ui-vendor`) and Gzip + Brotli precompression via `vite-plugin-compression`.

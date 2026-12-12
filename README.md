@@ -15,7 +15,7 @@
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-CDN-3448C5?logo=cloudinary&logoColor=white)](https://cloudinary.com)
 [![License: ISC](https://img.shields.io/badge/License-ISC-yellow.svg)](#license)
 
-[Backend Docs](./backend/README.md) · [Frontend Docs](./frontend/README.md) · [OpenAPI Spec](./backend/docs/openapi.js) · [AI Session History](./backend/prompts/ai-session-history.md)
+[Backend Docs](./backend/README.md) · [Frontend Docs](./frontend/README.md) · [OpenAPI Spec](./backend/docs/openapi.js) · [AI Chat History](./prompts/)
 
 </div>
 
@@ -34,8 +34,10 @@
 9. [Repository Clone & Quick Start](#-repository-clone--quick-start)
 10. [Environment Setup](#-environment-setup)
 11. [Complete REST API Reference](#-complete-rest-api-reference)
-12. [Testing & Verification](#-testing--verification)
-13. [My AI Usage](#-my-ai-usage)
+12. [Application Screenshots](#-application-screenshots)
+13. [Phase-by-Phase Development Structure](#-phase-by-phase-development-structure)
+14. [Test Report & Verification](#-test-report--verification)
+15. [My AI Usage](#my-ai-usage)
 
 ---
 
@@ -367,6 +369,13 @@ Role enforcement is verified directly against PostgreSQL inside `authenticate` (
 
 ```text
 event-booking-system/
+├── prompts/
+│   ├── antigravity-session-history.jsonl         # Raw redacted Antigravity AI session log
+│   └── README.md                                 # AI workflow & phase-by-phase index
+│
+├── docs/
+│   └── screenshots/                              # Live application screenshots
+│
 ├── backend/
 │   ├── docs/
 │   │   └── openapi.js                            # OpenAPI 3.0.3 spec & cookie auth docs
@@ -377,8 +386,6 @@ event-booking-system/
 │   │   ├── schema.prisma                         # Prisma models & indexes
 │   │   ├── seed.js                               # Idempotent SUPER_ADMIN seed
 │   │   └── seed-demo-india.js                    # India-wide multi-city dataset seeder
-│   ├── prompts/
-│   │   └── ai-session-history.md                 # AI collaboration archive
 │   ├── src/
 │   │   ├── config/                               # env.js, database.js, logger.js, cloudinary.js
 │   │   ├── middlewares/                          # authenticate, authorize, csrf, upload, validate, rateLimiter, sanitize, errorHandler, notFound
@@ -619,9 +626,42 @@ Base prefix: `http://localhost:<PORT>` (state-changing authenticated cookie requ
 
 ---
 
-## 🧪 Testing & Verification
+## 📸 Application Screenshots
 
-### Backend Jest + Supertest Suite (`backend/`)
+<div align="center">
+
+| Homepage Hero (`3D Pass`, `PrismaticAura`, `Aceternity Meteors`) | Featured Events & Indian City Hubs |
+| :---: | :---: |
+| ![Homepage Hero](./docs/screenshots/home-hero.png) | ![Featured Events & Cities](./docs/screenshots/home-events.png) |
+
+| Explore Events (`HeroUI Pills`, `Magic BorderBeam`, `Watermelon Pills`) | Event Details & Seat Availability |
+| :---: | :---: |
+| ![Explore Events](./docs/screenshots/explore-events.png) | ![Event Details](./docs/screenshots/event-details.png) |
+
+| Key-Gated Role Registration (`USER` / `ADMIN` / `SUPER_ADMIN`) | Interactive OpenAPI / Swagger Docs |
+| :---: | :---: |
+| ![Role Registration](./docs/screenshots/register-rbac.png) | ![Swagger UI](./docs/screenshots/swagger-api-docs.png) |
+
+</div>
+
+---
+
+## 🧭 Phase-by-Phase Development Structure
+
+Built iteratively across strict modular phases — separating architecture setup, database integrity, core backend APIs, TDD verification, OpenAPI docs, and the interactive React frontend:
+
+| Stage | Phases Covered | Key Deliverables |
+|---|---|---|
+| **Backend Core & Security** | Phase 1 → Phase 4 | Express 5 ESM setup, strict Zod env validation, Supabase PostgreSQL + Prisma 7 (`CHECK` constraints + seed), HTTP-only JWT cookies + refresh rotation, double-submit CSRF, RBAC (`USER` / `ADMIN` / `SUPER_ADMIN`) |
+| **Events, Concurrency & Analytics** | Phase 5 → Phase 8 | Event CRUD & search, Cloudinary (`incubyte` folder) cover storage, `READ COMMITTED` + `SELECT ... FOR UPDATE` atomic seat locking, strict owner cancellation, Admin stats/revenue & `SUPER_ADMIN` audit logs |
+| **Hardening, Tests & Docs** | Phase 9 → Phase 12 | Prototype-pollution sanitization, Pino credential redaction, 17 Jest + Supertest suites, OpenAPI 3.0.3 Swagger UI (`/api-docs`), `.env.example` & `.gitignore` hardening |
+| **Frontend Platform & UI/UX** | UI Phases 1 → 10 | Light/Dark/System themes, EN/HI/GU localization (`Intl` + `decimal.js`), React Bits `PrismaticAura` & pointer spotlight, Magic UI `BorderBeam`, Aceternity cosmic meteors, HeroUI category pills, Kibo live ticker, ReUI KPI cards, Flowbite timeline, AnimateUI accordions, Glassy surfaces, Spline 3D pass, India SVG Map & 3D Isometric Analytics |
+
+---
+
+## 🧪 Test Report & Verification
+
+### 1. Backend Jest + Supertest Suite (`backend/`)
 
 ```bash
 cd backend
@@ -630,9 +670,15 @@ npm run prisma:test:constraints
 npm test -- --runInBand
 ```
 
-- **Verified status:** **17 test suites, 83/83 tests passing** against dedicated PostgreSQL test database `TEST_DATABASE_URL` (covering authentication, refresh reuse detection, RBAC, CSRF, rate limiting, Cloudinary upload & MIME checks, concurrent seat-lock race conditions, security hardening, and Swagger docs).
+| Test Scope | Suite Count | Outcome | Verified Coverage Highlights |
+|---|---|---|---|
+| **Core, Health & Database** | 2 suites | **PASS** | `env.js` strict validation, `ApiResponse`/`ApiError`, `/api/health`, Prisma `TEST_DATABASE_URL` health & model checks |
+| **Auth, RBAC, CSRF & Users** | 4 suites | **PASS** | Cookie JWT login, role-key signup (`ADMIN`/`SUPER_ADMIN`), refresh rotation + reuse revocation, `X-CSRF-Token`, `/api/admin/users` RBAC |
+| **Events, Booking & Cancellation** | 5 suites | **PASS** | Event CRUD, Cloudinary image upload & MIME filtering, `FOR UPDATE` multi-buyer race conditions, strict owner-only concurrent cancellation |
+| **Admin, Security & OpenAPI Docs** | 6 suites | **PASS** | `Decimal` revenue totals, audit logs, prototype-pollution sanitization, Helmet/CORS/rate-limit enforcement, Pino log redaction, Swagger UI |
+| **Total (`backend/`)** | **17 / 17 suites** | **84 / 84 tests passing** (`20.651 s`, `0` skipped, `0` failed) | Ran sequentially (`--runInBand`) against `TEST_DATABASE_URL` |
 
-### Frontend Vitest + Vite Build (`frontend/`)
+### 2. Frontend Vitest + Vite Production Build (`frontend/`)
 
 ```bash
 cd frontend
@@ -640,14 +686,31 @@ npm test
 npm run build
 ```
 
-- **Verified status:** **4 test files, 15/15 tests passing** (covering Light/Dark/System themes, `EN`/`HI`/`GU` i18n & INR formatting, auth guards & key-gated signup, event image previews, booking/cancellation flows, India city map drill-down, and 3D pillar modes) plus clean gzip + brotli production bundle output (`vite build`).
+| Test File | Tests | Outcome | Verified Coverage Highlights |
+|---|---|---|---|
+| `tests/theme-and-i18n.test.jsx` | 6 | **PASS** | Light/Dark/System crossfade & storage persistence, `EN`/`HI`/`GU` live translation + INR formatting, custom cursor & snowfall settings |
+| `tests/admin-and-mobile.test.jsx` | 4 | **PASS** | Admin seat additions/edit/delete, SuperAdmin user governance & audit logs, mobile nav drawer, India SVG map city click & 3D chart modes |
+| `tests/auth-and-routes.test.jsx` | 5 | **PASS** | Credential login with zero browser JWT storage, confirm-password checks, authorization-key verification for `ADMIN`/`SUPER_ADMIN` signup |
+| `tests/events-and-booking.test.jsx` | 8 | **PASS** | Debounced search, ticket quantity & `decimal.js` subtotal preview, cancellation flow, Hero/FAQ/Journey sections, React Bits/Magic UI/Watermelon/Aceternity/HeroUI/Kibo/ReUI/Flowbite/AnimateUI/Glassy integrations |
+| **Total (`frontend/`)** | **4 / 4 files** | **23 / 23 tests passing** (`0` skipped, `0` failed) | Plus clean Vite v6.4.6 production build (`3251` modules transformed, Gzip + Brotli assets) |
 
 ---
 
-## 🤖 My AI Usage
+## My AI Usage
 
-AI tools were used transparently during development in line with the Incubyte AI Usage Policy:
+I used AI tools transparently as engineering accelerators across a structured, phase-by-phase workflow while retaining direct ownership over database invariants, authorization boundaries, and live API verification:
 
-- **Antigravity AI:** Assisted with initial backend/frontend architecture scaffolding, Prisma 7 + Supabase schema & migrations, security/concurrency verification, India demo dataset seeding, and interactive data visualizations (India SVG geography map, 3D isometric revenue pillars, and Recharts multi-axis charts).
-- **GitHub Copilot:** Assisted with inline autocomplete suggestions on repetitive module boilerplate, translations, and component wiring.
-- **Manual Ownership & Verification:** Business logic, RBAC enforcement, transaction locking rules, secret boundaries (`.env` / `.gitignore`), Cloudinary integration, and automated tests were manually reviewed, adjusted, and verified through real API and test runs. Detailed logs are preserved in [backend/prompts/ai-session-history.md](./backend/prompts/ai-session-history.md).
+### AI Tools Used & How Each Was Applied
+
+| AI Tool | Role in My Workflow | Concrete Examples |
+|---|---|---|
+| **ChatGPT** | **Deep Functionality, Features & Workflow Clarification** | Used early in the project to clarify end-to-end ticketing workflows, concurrency edge cases (how `SELECT ... FOR UPDATE` avoids overselling the last seat, strict owner-only cancellation cutoffs), role-gated registration design, and breaking the build into incremental phases (`Phase 1`–`Phase 12`). |
+| **Gemini** | **Supabase Database, Repository & Directory Setup** | Used to set up the **Supabase PostgreSQL** pooler (`DATABASE_URL` port `6543`) vs direct migration (`DIRECT_URL` port `5432`) configuration, initialize the monorepo layout (`backend/`, `frontend/`, root `prompts/`), and organize clean module/component folders. |
+| **GitHub Copilot** | **Backend Inline Code Auto-Suggestions** | Used inside the editor for inline code auto-suggestions while authoring Express controllers, Zod `.strict()` schemas, Prisma queries, and validation boilerplate across backend modules. |
+| **Antigravity AI** | **Testing, Debugging & UI/UX Enhancement** | Used to build and run comprehensive Jest + Supertest unit/integration/concurrency test suites (`84/84` backend tests) and Vitest UI suites (`23/23` frontend tests), diagnose Prisma 7 adapter / CORS / CSRF / port issues, integrate Cloudinary media uploads, and enhance the frontend UI/UX with multi-library visual polish (`React Bits`, `Magic UI`, `Watermelon UI`, `Aceternity UI`, `Hero UI`, `Kibo UI`, `ReUI`, `Flowbite UI`, `Animate UI`, `Glassy UI`, `IndiaRevenueMap`, and 3D analytics). |
+
+### Reflection on How AI Impacted My Workflow
+
+- **Structured velocity without losing control:** Starting with ChatGPT to nail down functional rules and Gemini to organize the Supabase database and folder hierarchy prevented major structural rewrites mid-assessment.
+- **Verification caught real integration bugs AI alone cannot guarantee:** Relying on automated tests and real API runs caught subtle issues — such as Prisma 7 `@prisma/adapter-pg` imports, local port conflicts, Swagger/CORS origin headers, and Dark/Light theme contrast edge cases — proving that AI speed works best when paired with strict TDD and real end-to-end checks.
+- **Session History Archive:** Unedited AI session exports (redacted solely for credentials, personal info, and local paths) are stored in the single root **[prompts/](./prompts/)** directory ([`prompts/antigravity-session-history.jsonl`](./prompts/antigravity-session-history.jsonl) and [`prompts/README.md`](./prompts/README.md)).

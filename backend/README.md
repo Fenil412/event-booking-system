@@ -33,8 +33,6 @@ backend/
 │   ├── schema.prisma                         # User, Event, Booking, RefreshToken, AuditLog
 │   ├── seed.js                               # Idempotent initial SUPER_ADMIN seed
 │   └── seed-demo-india.js                    # India-wide realistic demo dataset seeder
-├── prompts/
-│   └── ai-session-history.md                 # Preserved AI conversation notes
 ├── src/
 │   ├── config/
 │   │   ├── cloudinary.js                     # Cloudinary SDK upload & asset deletion helpers
@@ -196,15 +194,16 @@ npm test -- --runInBand
 npm run test:coverage
 ```
 
-- **Latest verified run:** **17 test suites, 83/83 tests passing** against `TEST_DATABASE_URL`, covering authentication, role-key verification, refresh reuse detection, RBAC, CSRF, rate limiting, Cloudinary image persistence & MIME validation, concurrent booking/cancellation race conditions, security hardening, and Swagger/OpenAPI docs.
+- **Latest verified run:** **17 test suites, 84/84 tests passing** against `TEST_DATABASE_URL`, covering authentication, role-key verification, refresh reuse detection, RBAC, CSRF, rate limiting, Cloudinary image persistence & MIME validation, concurrent booking/cancellation race conditions, security hardening, and Swagger/OpenAPI docs.
 
 ---
 
 ## My AI Usage
 
-AI tools were used transparently throughout development in accordance with the Incubyte AI Usage Policy:
+AI tools were used transparently throughout the phase-by-phase backend lifecycle:
 
-- **Antigravity AI:** Assisted with initial project scaffolding, Prisma 7 + Supabase schema/migration setup, security auditing, India demo dataset seeding, and Jest + Supertest unit, integration, security, and concurrency suites (`Co-authored-by: Antigravity AI <antigravity-ai@noreply.local>` on AI-assisted commits).
-- **GitHub Copilot:** Used for inline autocomplete suggestions on repetitive module boilerplate and validation definitions.
-- **Manual Ownership & Verification:** Business rules, RBAC guards, PostgreSQL transaction locks, `.env` security boundaries, Cloudinary setup, and test assertions were manually reviewed and verified against live databases.
-- **Prompt & Session Archive:** Phase-by-phase notes are preserved in [backend/prompts/ai-session-history.md](./prompts/ai-session-history.md).
+- **ChatGPT:** Used to deeply clarify functional requirements, concurrency invariants, RBAC boundaries, and plan the 12-phase backend delivery roadmap.
+- **Gemini:** Used to configure the Supabase PostgreSQL connection pooling architecture (`DATABASE_URL` + `DIRECT_URL`), repository initialization, and directory layout.
+- **GitHub Copilot:** Used for inline IDE auto-suggestions while implementing repetitive controller, schema, and service boilerplate.
+- **Antigravity AI:** Used for Jest + Supertest TDD coverage, database/migration troubleshooting, Cloudinary media wiring, and security hardening verification.
+- **Prompt & Session Archive:** Preserved in the single root [prompts/](../prompts/) folder ([antigravity-session-history.jsonl](../prompts/antigravity-session-history.jsonl)).
