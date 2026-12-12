@@ -27,13 +27,13 @@ const envSchema = z.object({
   SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive(),
 
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-  DIRECT_URL: z.string().min(1, 'DIRECT_URL is required'),
-  TEST_DATABASE_URL: z.string().min(1, 'TEST_DATABASE_URL is required'),
+  DIRECT_URL: z.string().optional().default(''),
+  TEST_DATABASE_URL: z.string().optional().default(''),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100),
 
-  SUPABASE_URL: z.union([z.string().url(), z.literal('')]),
-  SUPABASE_ANON_KEY: z.string(),
-  SUPABASE_SERVICE_ROLE_KEY: z.string(),
+  SUPABASE_URL: z.union([z.string().url(), z.literal('')]).optional().default(''),
+  SUPABASE_ANON_KEY: z.string().optional().default(''),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(''),
 
   JWT_ACCESS_SECRET: z
     .string()
@@ -82,6 +82,12 @@ function loadEnv(rawEnv = process.env) {
   }
 
   const data = parsed.data;
+
+  if (data.NODE_ENV === 'test' && !data.TEST_DATABASE_URL) {
+    throw new Error(
+      'Invalid environment configuration: TEST_DATABASE_URL is required when NODE_ENV is test'
+    );
+  }
 
   if (data.JWT_ACCESS_SECRET === data.JWT_REFRESH_SECRET) {
     throw new Error(

@@ -56,6 +56,32 @@ describe('Phase 1: Config & Utility Modules', () => {
       );
     });
 
+    it('allows production config without TEST_DATABASE_URL or SUPABASE_* while requiring TEST_DATABASE_URL in test mode', () => {
+      const {
+        TEST_DATABASE_URL: _t,
+        DIRECT_URL: _d,
+        SUPABASE_URL: _su,
+        SUPABASE_ANON_KEY: _sa,
+        SUPABASE_SERVICE_ROLE_KEY: _ss,
+        ...prodBase
+      } = validTestEnv;
+
+      const prodConfig = loadEnv({
+        ...prodBase,
+        NODE_ENV: 'production',
+        COOKIE_SECURE: 'true',
+      });
+      expect(prodConfig.isProduction).toBe(true);
+      expect(prodConfig.TEST_DATABASE_URL).toBe('');
+
+      expect(() =>
+        loadEnv({
+          ...prodBase,
+          NODE_ENV: 'test',
+        })
+      ).toThrow(/TEST_DATABASE_URL is required when NODE_ENV is test/);
+    });
+
     it('throws when JWT_ACCESS_SECRET is shorter than 32 characters', () => {
       expect(() =>
         loadEnv({
