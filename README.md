@@ -15,7 +15,7 @@
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-CDN-3448C5?logo=cloudinary&logoColor=white)](https://cloudinary.com)
 [![License: ISC](https://img.shields.io/badge/License-ISC-yellow.svg)](#license)
 
-[Backend Docs](./backend/README.md) · [Frontend Docs](./frontend/README.md) · [OpenAPI Spec](./backend/docs/openapi.js) · [AI Chat History](./prompts/)
+[Backend Docs](./backend/README.md) · [Frontend Docs](./frontend/README.md) · [Demo Credentials](./docs/DEMO_CREDENTIALS.md) · [OpenAPI Spec](./backend/docs/openapi.js) · [AI Chat History](./prompts/)
 
 </div>
 
