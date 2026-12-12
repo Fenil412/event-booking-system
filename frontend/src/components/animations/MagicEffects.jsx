@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/utils/cn.js';
 
@@ -179,5 +180,178 @@ export function ScrollReveal({ children, delay = 0, y = 18, className }) {
     >
       {children}
     </motion.div>
+  );
+}
+
+/**
+ * React Bits inspired luminous Violet -> Electric Blue -> Emerald-Cyan prismatic plume.
+ * Matches flowing dark-canvas iridescent light arcs while staying theme-calibrated in Light mode.
+ */
+export function PrismaticAura({ variant = 'hero', className }) {
+  const uid = useId().replace(/:/g, '');
+  const arcGradId = `prismatic-arc-${uid}`;
+  const rimGradId = `prismatic-rim-${uid}`;
+  const glowGradId = `prismatic-glow-${uid}`;
+
+  const variantClasses = {
+    ambient: 'right-[-10%] top-[6%] h-[560px] w-[560px] opacity-35 dark:opacity-55',
+    hero: 'right-[-4%] top-[-6%] h-[540px] w-[540px] opacity-45 dark:opacity-85 sm:h-[620px] sm:w-[620px]',
+    card: '-right-16 -top-14 h-56 w-56 opacity-0 transition-opacity duration-500 group-hover:opacity-75 dark:opacity-45 dark:group-hover:opacity-90',
+  };
+
+  return (
+    <div
+      aria-hidden="true"
+      data-ui="reactbits-prismatic-aura"
+      className={cn(
+        'pointer-events-none absolute select-none overflow-visible',
+        variantClasses[variant] || variantClasses.hero,
+        className
+      )}
+    >
+      <div className="animate-plume-drift relative h-full w-full">
+        {/* Soft multi-band radial silk glow */}
+        <div
+          className="absolute inset-[10%] rounded-full blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle at 68% 30%, rgba(139, 92, 246, 0.56), rgba(59, 130, 246, 0.38) 44%, rgba(16, 185, 129, 0.32) 74%, transparent 92%)',
+          }}
+        />
+        <div
+          className="absolute bottom-[6%] left-[22%] h-[42%] w-[46%] rounded-full blur-2xl"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(6, 182, 212, 0.45), rgba(16, 185, 129, 0.3) 55%, transparent 80%)',
+          }}
+        />
+
+        {/* Crisp luminous crescent wave ridge */}
+        <svg viewBox="0 0 400 480" fill="none" className="relative h-full w-full">
+          <defs>
+            <linearGradient id={arcGradId} x1="40%" y1="12%" x2="55%" y2="92%">
+              <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.92" />
+              <stop offset="48%" stopColor="#3B82F6" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0.72" />
+            </linearGradient>
+            <linearGradient id={rimGradId} x1="45%" y1="15%" x2="52%" y2="88%">
+              <stop offset="0%" stopColor="#DDD6FE" stopOpacity="0.95" />
+              <stop offset="42%" stopColor="#60A5FA" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#34D399" stopOpacity="0.78" />
+            </linearGradient>
+            <radialGradient id={glowGradId} cx="64%" cy="38%" r="58%">
+              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.52" />
+              <stop offset="52%" stopColor="#2563EB" stopOpacity="0.34" />
+              <stop offset="88%" stopColor="#06B6D4" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          <path
+            d="M 88 128 C 215 78, 338 140, 312 248 C 292 332, 210 388, 178 442 C 138 398, 224 316, 232 232 C 238 172, 165 144, 88 128 Z"
+            fill={`url(#${glowGradId})`}
+          />
+          <path
+            d="M 148 112 C 266 96, 336 168, 294 268 C 266 334, 218 378, 184 430"
+            stroke={`url(#${arcGradId})`}
+            strokeWidth="22"
+            strokeLinecap="round"
+            opacity="0.48"
+          />
+          <path
+            d="M 188 114 C 282 114, 332 178, 292 268 C 264 330, 222 374, 194 416"
+            stroke={`url(#${rimGradId})`}
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+/** Magic UI animated conic BorderBeam tracing card edges on hover or persistently */
+export function MagicBorderBeam({ activeOnHover = true, className }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-ui="magicui-border-beam"
+      className={cn(
+        'magic-border-beam z-20 transition-opacity duration-500',
+        activeOnHover ? 'opacity-25 group-hover:opacity-100' : 'opacity-80',
+        className
+      )}
+    >
+      <span className="magic-border-beam-ring" />
+    </span>
+  );
+}
+
+/**
+ * React Bits interactive mouse-tracking spotlight + Magic UI BorderBeam container.
+ * Uses direct DOM CSS variables so pointer movement never triggers React re-renders.
+ */
+export function SpotlightCardShell({
+  children,
+  className,
+  enableBorderBeam = true,
+  enablePlume = true,
+  onMouseMove,
+  ...props
+}) {
+  const shellRef = useRef(null);
+
+  const handlePointerMove = (e) => {
+    const el = shellRef.current;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+      const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
+      el.style.setProperty('--spot-x', `${x.toFixed(1)}%`);
+      el.style.setProperty('--spot-y', `${y.toFixed(1)}%`);
+    }
+    onMouseMove?.(e);
+  };
+
+  return (
+    <div
+      ref={shellRef}
+      onMouseMove={handlePointerMove}
+      data-ui="reactbits-spotlight-shell"
+      className={cn('group relative overflow-hidden rounded-2xl', className)}
+      {...props}
+    >
+      <div
+        aria-hidden="true"
+        className="reactbits-spotlight-layer pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      />
+      {enablePlume ? <PrismaticAura variant="card" /> : null}
+      {enableBorderBeam ? <MagicBorderBeam activeOnHover /> : null}
+      {children}
+    </div>
+  );
+}
+
+/** Watermelon UI inspired frosted telemetry capsule pill */
+export function WatermelonGlassPill({ children, tone = 'neutral', className }) {
+  const toneClasses = {
+    neutral: 'border-white/15 text-white',
+    indigo: 'border-violet-400/35 text-violet-100',
+    emerald: 'border-emerald-400/35 text-emerald-100',
+    amber: 'border-amber-400/35 text-amber-100',
+    rose: 'border-rose-400/35 text-rose-100',
+  };
+
+  return (
+    <span
+      data-ui="watermelon-glass-pill"
+      className={cn(
+        'watermelon-glass-pill inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-tight transition-transform duration-300 group-hover:translate-y-[-1px]',
+        toneClasses[tone] || toneClasses.neutral,
+        className
+      )}
+    >
+      {children}
+    </span>
   );
 }

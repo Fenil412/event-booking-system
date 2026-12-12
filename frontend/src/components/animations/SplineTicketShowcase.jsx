@@ -1,6 +1,7 @@
 import { Box, Calendar, MapPin, RotateCw, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { Component, lazy, Suspense, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { MagicBorderBeam, PrismaticAura } from '@/components/animations/MagicEffects.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import { useLanguage } from '@/hooks/useLanguage.js';
 import { HERO_EVENT_IMAGE } from '@/utils/constants.js';
@@ -68,7 +69,7 @@ export function SplineTicketShowcase({ featuredEvent, totalUpcoming = 0, totalSe
       style={{ perspective: '1200px' }}
     >
       <div
-        className="relative overflow-hidden rounded-3xl border border-surface-border bg-surface-card p-3.5 shadow-2xl transition-transform duration-500 ease-out"
+        className="group relative overflow-hidden rounded-3xl border border-surface-border bg-surface-card p-3.5 shadow-2xl transition-transform duration-500 ease-out"
         style={{
           transform: flipped
             ? 'rotateY(180deg)'
@@ -76,12 +77,10 @@ export function SplineTicketShowcase({ featuredEvent, totalUpcoming = 0, totalSe
           transformStyle: 'preserve-3d',
         }}
       >
+        <MagicBorderBeam activeOnHover={false} />
         {/* Front Face */}
         <div style={{ backfaceVisibility: 'hidden' }}>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-brand-cyan/20 blur-2xl"
-          />
+          <PrismaticAura variant="card" className="opacity-55" />
 
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface-muted">
             <img

@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { PrismaticAura } from '@/components/animations/MagicEffects.jsx';
 import { useTheme } from '@/hooks/useTheme.js';
 import useUiStore from '@/store/uiStore.js';
 
@@ -11,6 +12,7 @@ export function AuroraBeamsBackground() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="bg-grid-pattern absolute inset-0 opacity-75 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
+      <PrismaticAura variant="hero" />
       <div
         className="animate-aurora absolute -left-24 -top-28 h-[420px] w-[420px] rounded-full blur-3xl"
         style={{ backgroundColor: 'var(--aurora-1)' }}
